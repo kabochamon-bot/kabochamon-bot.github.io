@@ -36,6 +36,8 @@
   </div>
   <div class="foot">KABOCHAMON — From Cambodia to the World!</div>
 <script>
+function stamp(k){try{var s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');if(!s[k]){s[k]=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(s));}}catch(e){}}
+
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var W = cv.width, H = cv.height;
 var ARTS = [
@@ -138,7 +140,7 @@ document.getElementById('save').addEventListener('click', function(){
   var a = document.createElement('a');
   a.download = 'kabochamon-coloring.png';
   a.href = cv.toDataURL('image/png');
-  a.click();
+  a.click(); stamp('color');
 });
 </script>
 </body>
