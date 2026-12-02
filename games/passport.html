@@ -32,11 +32,11 @@ h1{font-size:1.5rem;text-align:center;margin:8px 0 2px}
 <div class="wrap">
   <h1>🎫 カボチャモン<br>ワールドパスポート</h1>
   <p class="sub">FROM CAMBODIA TO THE WORLD</p>
-  <div class="count" id="count">スタンプ 0 / 7</div>
+  <div class="count" id="count">スタンプ 0 / 8</div>
   <div class="grid" id="grid"></div>
   <div class="cert" id="cert">
     <h2>🌟 笑顔マスター認定証 🌟</h2>
-    <p>7つのスタンプを集めました！</p>
+    <p>8つのスタンプを集めました！</p>
     <p>あなたはカボチャモンの笑顔マスターです。</p>
     <p style="font-weight:700">負けんばい！ Overcome!</p>
   </div>
@@ -51,6 +51,7 @@ var STAMPS=[
  {k:'spot',ico:'🔍',name:'名探偵',how:'間違い探しを2つともクリアしよう',link:'spot-the-difference.html',linkText:'遊ぶ'},
  {k:'color',ico:'🎨',name:'小さな芸術家',how:'オンラインぬりえを保存しよう',link:'coloring.html',linkText:'遊ぶ'},
  {k:'counting',ico:'🔢',name:'かずの達人',how:'かずかぞえ 1-10を最後まで遊ぼう',link:'counting.html',linkText:'遊ぶ'},
+ {k:'dragword',ico:'🖐️',name:'ことばの達人',how:'ことばをドラッグを最後まで遊ぼう',link:'dragword.html',linkText:'遊ぶ'},
  {k:'postcard',ico:'💌',name:'ポストカード作家',how:'ポストカードを作って保存しよう',link:'postcard-maker.html',linkText:'作る'},
  {k:'song',ico:'🎵',name:'歌の名人',how:'歌の広場で「きいたよ」を押そう',link:'../index.html#song',linkText:'歌を聞く'}
 ];
@@ -64,8 +65,8 @@ function render(){
      (got?'<div class="date">✓ '+s[t.k]+'</div>':'<p><a href="'+t.link+'">'+t.linkText+' →</a></p>');
    g.appendChild(d);
  });
- document.getElementById('count').textContent='スタンプ '+n+' / 7';
- document.getElementById('cert').style.display=(n===7)?'block':'none';
+ document.getElementById('count').textContent='スタンプ '+n+' / 8';
+ document.getElementById('cert').style.display=(n===8)?'block':'none';
 }
 document.getElementById('reset').addEventListener('click',function(){
  if(confirm('パスポートのスタンプを全部消しますか？')){try{localStorage.removeItem('kabo-passport');}catch(e){} render();}
