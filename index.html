@@ -58,6 +58,7 @@
     display:grid;place-items:center;font-size:20px;
     box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);
   }
+  .brand-face{height:42px;width:auto;flex:none}
   .brand small{display:block;font-size:.62rem;letter-spacing:.14em;color:var(--ink-soft);font-weight:700;line-height:1.2}
   nav.mainnav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
   nav.mainnav a{
@@ -267,7 +268,7 @@
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#top">
-      <span class="pumpkin" aria-hidden="true">🎃</span>
+      <img class="brand-face" src="assets/kabo-face.png" alt="" aria-hidden="true">
       <span>カボチャモン<small>KABOCHAMON OFFICIAL</small></span>
     </a>
     <nav class="mainnav" aria-label="メインメニュー">
@@ -321,6 +322,11 @@
       <div class="sec-head"><span class="ico" aria-hidden="true">📰</span><h2 data-i18n="news_h">最新情報</h2></div>
       <p class="sec-sub" data-i18n="news_sub">新しい写真・動画・お知らせを、新しい順にのせています。</p>
       <div class="news-list">
+        <article class="news-item">
+          <span class="news-date">2026.12.3</span>
+          <p data-i18n="news_5">カボチャモンクッキーが、Chez Shige のお店に並んだよ！</p>
+          <img src="assets/news-cookie-shop.jpg" alt="Chez Shige の店頭に並ぶカボチャモンクッキーとチラシ" loading="lazy" />
+        </article>
         <article class="news-item">
           <span class="news-date">2026.12.3</span>
           <p data-i18n="news_0">カボチャモンの誕生動画ができたよ！</p>
@@ -387,6 +393,23 @@
           <p data-i18n="story3_p">次の一歩はメッセージスタンプ。お土産屋さんのQRコードからこのサイトに来てもらい、Telegram・LINE・WhatsAppでカボチャモンを使ってもらう——「世界の日常会話にカボチャモン」が目標です。</p>
         </article>
       </div>
+      <h3 style="text-align:center;color:#B25F0E;font-size:1.1rem;margin:28px 0 2px;" data-i18n="hist_h">🎬 動画で見る、カボチャモンの歴史</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px;">
+        <article class="story-card">
+          <h3 data-i18n="hist1_h">熊本応援 第1弾『負けんけん ～希望の花～』</h3>
+          <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin:10px 0;">
+            <iframe src="https://www.youtube-nocookie.com/embed/06Uv_8QGWRg" title="熊本応援 第1弾『負けんけん ～希望の花～』" style="position:absolute;inset:0;width:100%;height:100%;border:0;" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <p data-i18n="hist1_p">カンボジアから熊本へ贈った、最初の応援ソング。</p>
+        </article>
+        <article class="story-card">
+          <h3 data-i18n="hist4_h">熊本応援 第4弾『カボチャモンの誕生秘話』</h3>
+          <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin:10px 0;">
+            <iframe src="https://www.youtube-nocookie.com/embed/ys191N10GXc" title="熊本応援 第4弾『カボチャモンの誕生秘話』" style="position:absolute;inset:0;width:100%;height:100%;border:0;" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <p data-i18n="hist4_p">名前の由来から、熊本県とのやり取りまで。カボチャモンがどう生まれたかの物語。</p>
+        </article>
+      </div>
       <div class="banner">
         <span class="flag" aria-hidden="true">🇰🇭🤝🇯🇵</span>
         <div>
@@ -447,7 +470,7 @@
         <button type="button" class="char-card" data-dialog="dlg-halloween">
           <img src="assets/kabo-img-08.webp" alt="ハロウィンカボチャモン" loading="lazy" />
           <span class="char-body">
-            <span class="tag" data-i18n="tag_season">季節限定</span>
+            <span class="tag" data-i18n="tag_jiro">変身</span>
             <h3 data-i18n="char_hallo_h">ハロウィンカボチャモン</h3>
             <p data-i18n="char_hallo_p">いたずら心で楽しい時間をとどけるよ！合言葉は「Trick or Smile!」</p>
           </span>
@@ -570,13 +593,28 @@
           <p><a class="btn btn-primary" href="games/memory-match.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
         </article>
         <article class="game-card">
+          <h4 data-i18n="game_memory_easy_h">🃏 メモリーマッチ（やさしい）</h4>
+          <p data-i18n="game_memory_easy_p">キャラクターを合わせる、小さい子向けのやさしい版だよ。</p>
+          <p><a class="btn btn-primary" href="games/memory-easy.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
+        </article>
+        <article class="game-card">
+          <h4 data-i18n="game_cert_h">🏅 感謝状メーカー</h4>
+          <p data-i18n="game_cert_p">大切な人へ、感謝状を作って贈ろう。特別な日じゃなくても大丈夫だよ。</p>
+          <p><a class="btn btn-primary" href="games/certificate.html" data-i18n="game_play_btn">▶ 作る</a></p>
+        </article>
+        <article class="game-card">
+          <h4 data-i18n="game_face_h">📸 顔はめパネル</h4>
+          <p data-i18n="game_face_p">カボチャモンと記念写真を撮ろう！写真はスマホの中だけで処理されるよ。</p>
+          <p><a class="btn btn-primary" href="games/face-panel.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
+        </article>
+        <article class="game-card">
           <h4 data-i18n="game_spot_h">🔍 間違い探し</h4>
-          <p data-i18n="game_spot_p">おしろの絵（5つ）とピクニックの絵（9つ）の2つあるよ。タップして見つけよう。</p>
+          <p data-i18n="game_spot_p">おしろの絵の間違いは5つ。タップして見つけよう。</p>
           <p><a class="btn btn-primary" href="games/spot-the-difference.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
         </article>
         <article class="game-card">
           <h4 data-i18n="game_color_h">🎨 オンラインぬりえ</h4>
-          <p data-i18n="game_color_p">ぬりえ2まいに、画面で色を塗ろう。保存もできるよ。</p>
+          <p data-i18n="game_color_p">ぬりえ7まいに、画面で色を塗ろう。熊本への応援の絵もあるよ。保存もできるよ。</p>
           <p><a class="btn btn-primary" href="games/coloring.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
         </article>
         <article class="game-card">
@@ -627,6 +665,7 @@
       <div class="goods-grid">
         <article class="good">
           <h3 data-i18n="good_cookie_h">🍪 カボチャモンクッキー</h3>
+          <img src="assets/cookie-closeup.jpg" alt="カボチャモンクッキー" style="width:100%;height:auto;border-radius:12px;margin:4px 0 8px;" loading="lazy">
           <p data-i18n="good_cookie_p">カンボジアの地元ケーキ屋さんと学校のコラボ商品。売り上げの一部を、2026年熊本地震の義援金として熊本へ送っています。</p>
           <div class="meta"><span class="pill on" data-i18n="pill_onsale">販売中</span><span class="pill on" data-i18n="pill_donation">寄付実施中</span></div>
         </article>
@@ -650,9 +689,19 @@
         </article>
       </div>
 
+      <div style="margin-top:26px;background:#fff;border:2px solid #F0C48A;border-radius:18px;padding:16px;text-align:center;">
+        <h3 style="color:#B25F0E;font-size:1.05rem;" data-i18n="flyer_h">📄 チャリティーコラボのチラシ</h3>
+        <p style="margin:6px 0 12px;" data-i18n="flyer_p">プノンペンのケーキ屋さん「Chez Shige」との、熊本支援チャリティーコラボのチラシです。</p>
+        <button type="button" data-dialog="dlg-flyer" style="background:none;border:none;padding:0;cursor:pointer;display:block;margin:0 auto;">
+          <img id="flyerThumb" src="assets/flyer-ja.jpg" alt="チャリティーコラボのチラシ" style="width:210px;max-width:70vw;height:auto;border-radius:10px;border:1px solid #EAD9BC;" loading="lazy">
+        </button>
+        <p style="margin:12px 0 0;"><button type="button" data-dialog="dlg-flyer" style="background:#F28C13;color:#fff;font-weight:800;padding:10px 22px;border-radius:999px;border:none;cursor:pointer;" data-i18n="flyer_btn">チラシを大きく見る</button></p>
+      </div>
+
       <div style="margin-top:26px;background:#fff;border:2px solid #F0C48A;border-radius:18px;padding:16px;">
         <h3 style="color:#B25F0E;font-size:1.05rem;" data-i18n="report_h">🤝 カンボジアから熊本へ — 支援の報告</h3>
         <p style="margin:6px 0 0;" data-i18n="report_p">カボチャモンクッキーなどの売り上げの一部を、2026年熊本地震の義援金として熊本へ送っています。実績の報告は、数字が確定し次第ここに載せます。</p>
+        <p style="margin:10px 0 0;" data-i18n="report_mail_p">熊本県くまモン課から返信をいただきました。カボチャモンを「とても可愛らしい」と言っていただき、感謝の言葉をいただきましたが、県ではくまモン以外のキャラクターの管理・運営は行っていないため、お受けすることはできないとのことでした。私たちはこの結果を受け止め、カンボジアで自分たちの手でカボチャモンを育てていくことにしました。</p>
       </div>
       <div style="margin-top:18px;background:#fff;border:2px solid #F0C48A;border-radius:18px;padding:20px 16px;text-align:center;">
         <img src="assets/kabo-img-12.webp" alt="SGI" style="width:130px;height:auto;">
@@ -679,6 +728,10 @@
 </footer>
 
 <!-- Character dialogs -->
+<dialog id="dlg-flyer" aria-label="チャリティーコラボのチラシ">
+  <img id="flyerFull" src="assets/flyer-ja.jpg" alt="チャリティーコラボのチラシ（拡大）" />
+  <button class="dlg-close" data-close data-i18n="close">閉じる</button>
+</dialog>
 <dialog id="dlg-basic" aria-labelledby="dlg-basic-h">
   <img src="assets/kabo-img-13.jpg" alt="基本のカボチャモンの設定画（拡大）" />
   <div class="dlg-body"><h3 id="dlg-basic-h" data-i18n="char_basic_h">カボチャモン</h3><p data-i18n="dlg_basic_p">基本のすがた（まえ・よこ・うしろ）、表情6種、ポーズ5種の設定画。カラーはカボチャオレンジと葉っぱグリーンが基調です。</p></div>
@@ -750,7 +803,7 @@
   /* ---- i18n ---- */
   var I18N = {
     en: {
-      nav_news:"News", news_h:"Latest News", news_sub:"New photos, videos and updates, newest first.", news_0:"The Birth of Kabochamon video is here!", news_1:"Six character videos are now in the plaza!", news_2:"Kabochamon World is open!", news_3:"Our Telegram stickers are out!", news_3_link:"Add the stickers", news_4:"Our official site is now kabochamon.com", nav_story:"Story", nav_char:"Characters", nav_sticker:"Stickers", nav_goods:"Goods",
+      nav_news:"News", news_h:"Latest News", news_sub:"New photos, videos and updates, newest first.", news_0:"The Birth of Kabochamon video is here!", news_1:"Six character videos are now in the plaza!", news_2:"Kabochamon World is open!", news_3:"Our Telegram stickers are out!", news_3_link:"Add the stickers", news_4:"Our official site is now kabochamon.com",news_5:"Kabochamon Cookies are now on the shelf at Chez Shige!", nav_story:"Story", nav_char:"Characters", nav_sticker:"Stickers", nav_goods:"Goods",
       hero_h1a:"The power of smiles,", hero_h1b:"from Cambodia to the world!",
       hero_lead:"Kabochamon is a pumpkin bear created together with children at a school in Cambodia. He delivers smiles in support of everyone affected by the 2026 Kumamoto earthquake.",
       hero_note:"The original Kabochamon — his vine, leaf and leafy collar are his charms",
@@ -758,7 +811,7 @@
       story_h:"The Kabochamon Story", story_sub:"Born in Cambodia, cheering for Kumamoto, heading into everyday chats worldwide.",
       story1_h:"Born at a school in Cambodia", story1_p:"Kabochamon was created together with children at a school in Cambodia. Bright, full of energy, kind and everyone's friend — always positive, and he loves everyone's smiles.",
       story2_h:"Cheering for Kumamoto", story2_p:"After the 2026 Kumamoto earthquake, a project began to send encouragement from Cambodia to Kumamoto. Kabochamon Cookies, made by a local cake shop together with the school, send part of their proceeds to Kumamoto as relief donations.",
-      story3_h:"Into everyday chats worldwide", story3_p:"The next step is messaging stickers. Scan the QR code at a souvenir shop, land on this site, and use Kabochamon on Telegram, LINE or WhatsApp — the goal is “Kabochamon in everyday conversations worldwide.”",
+      story3_h:"Into everyday chats worldwide", story3_p:"The next step is messaging stickers. Scan the QR code at a souvenir shop, land on this site, and use Kabochamon on Telegram, LINE or WhatsApp — the goal is “Kabochamon in everyday conversations worldwide.”",hist_h:"🎬 Kabochamon's History in Video",hist1_h:"Kumamoto Support Vol. 1 'Makenken – Flower of Hope'",hist1_p:"The first support song sent from Cambodia to Kumamoto.",hist4_h:"Kumamoto Support Vol. 4 'The Birth of Kabochamon'",hist4_p:"From the origin of the name to the exchange with Kumamoto Prefecture — the story of how Kabochamon was born.",
       banner_h:"Kabochamon Cookies — on sale now!", banner_p:"A collaboration between a Cambodian cake shop and the school. Part of the proceeds becomes a relief donation for Kumamoto. Let's spread the circle of kindness together!",
       char_h:"Characters", char_sub:"Tap a card to see the full design sheet.",zukan_btn:"📖 Character Guide — meet all 21 characters",
       tag_basic:"Original", tag_culture:"Cambodian tradition", tag_season:"Seasonal", tag_coming:"Coming Soon", tag_movie:"Movie",
@@ -791,8 +844,8 @@
       profile_catch:"Catchphrase", profile_catch_v:"Japanese 「負けんばい！」 / English “Overcome, overcome!” / ខ្មែរ តស៊ូ តស៊ូ / 中文 绝不认输！",
       profile_person:"Personality", profile_person_v:"Kind and warm-hearted. A little timid, but strong when it matters.",
       report_h:"🤝 From Cambodia to Kumamoto — Support Report",
-      report_p:"Part of the proceeds from Kabochamon Cookies and other goods is sent to Kumamoto as a relief donation for the 2026 earthquake. The figures will be published here once they are confirmed.",
-      op_h:"About the Operator", op_p:"Kabochamon was created with the children of Sopheakmongkol Global Institute (SGI), a school in Cambodia. This site is operated by the school.", op_addr:"Address", song_en_h:"🌎 English Version", song_en_title:"Susume! Kabochamon! (English Version)", tag_jiro:"Transformation", op_fb:"📘 See the school on Facebook", char_jiro_h:"Jiro-shin Kabochamon", char_jiro_p:"The star-guardian form Kabochamon transforms into by eating a pumpkin cookie. He protects everyone's smiles with courage and kindness!", dlg_jiro_p:"A pumpkin spirit who admires Jiro-shin (Erlang Shen). Motif: pumpkin x Jiro-shin; role: Guardian of the Stars. His weapon is the Star Spear, holding the power of the stars, and he bears the Star Eye on his forehead. His partner is the Star Dog. His dream is to protect the people of the world with courage and kindness, just like Jiro-shin. Kabochamon transforms into this form by eating a pumpkin cookie. After transforming, the Star Fever strikes, and he collapses into a deep sleep.", nav_world:"🎡 World", cta_world:"🎡 World Map", world_h:"Welcome to Kabochamon World!", world_sub:"Tap a place you want to visit!", world_play_h:"Play Park", world_play_p:"Play games!", world_meet_h:"Meeting Plaza", world_meet_p:"Meet Kabochamon!", world_make_h:"Craft Studio", world_make_p:"Coloring & spot-the-difference", world_learn_h:"Learning Room", world_learn_p:"Songs and words", world_shop_h:"Souvenir Street", world_shop_p:"Goods & support reports", meet_h:"🎬 Meeting Plaza", meet_sub:"Meet the Kabochamon friends in motion!", cap_birth:"🌟 The Birth of Kabochamon", cap_basic:"🎃 Kabochamon", cap_apsara:"🌸 Apsara Kabochamon", cap_hanuman:"🐒 Hanuman Kabochamon", cap_jr:"🎃 Kabochamon Jr.", cap_santa:"🎅 Santa Kabochamon", cap_halloween:"🎃 Halloween Kabochamon (with Mahorin & Kurorin)", flow_qr:"📷 QR Code", games_h:"🕹️ Play Online", games_sub:"Just tap to play — no downloads needed.", game_memory_h:"🃏 Memory Match", game_memory_p:"Match the same Kabochamon cards. When a pair matches, the word appears in English, Khmer and Chinese.", game_spot_h:"🔍 Spot the Difference", game_spot_p:"Two pictures: the castle (5 differences) and the picnic (9). Tap to find them!", game_color_h:"🎨 Online Coloring", game_color_p:"Color the 2 coloring pages on screen. You can save your work too.", game_pass_h:"🎫 World Passport", game_pass_p:"Play and collect stamps. Collect all 8 to earn the Smile Master certificate!", game_play_btn:"▶ Play", game_pass_btn:"▶ See my passport",game_post_h:"💌 Postcard Maker",game_post_p:"Choose a background, characters and a message, and make your own one-of-a-kind postcard. 12 characters to choose from!",game_count_h:"🔢 Counting 1-10",game_count_p:"How many Kabochamons are there? Count them and tap the right number. The number words appear in English, Khmer and Chinese!",game_drag_h:"🖐️ Drag the Word",game_drag_p:"Drag the English name to the right character. The name appears in English, Khmer and Chinese!", song_h:"Song Plaza", song_sub:"Theme song “Susume! Kabochamon!” — listen and sing along!", song_watch:"Watch on YouTube: ", song_title:"Susume! Kabochamon!", song_btn:"🎵 I listened to the song!",
+      report_p:"Part of the proceeds from Kabochamon Cookies and other goods is sent to Kumamoto as a relief donation for the 2026 earthquake. The figures will be published here once they are confirmed.",report_mail_p:"We received a reply from the Kumamon Division of Kumamoto Prefecture. They kindly called Kabochamon very cute and thanked us, but explained that the prefecture manages only Kumamon and cannot take on the management or operation of another character. We accepted this answer, and decided to nurture Kabochamon ourselves, here in Cambodia.",flyer_h:"📄 Charity Collaboration Flyer",flyer_p:"The flyer for our Kumamoto support charity collaboration with Chez Shige, a cake shop in Phnom Penh.",flyer_btn:"View the flyer",
+      op_h:"About the Operator", op_p:"Kabochamon was created with the children of Sopheakmongkol Global Institute (SGI), a school in Cambodia. This site is operated by the school.", op_addr:"Address", song_en_h:"🌎 English Version", song_en_title:"Susume! Kabochamon! (English Version)", tag_jiro:"Transformation", op_fb:"📘 See the school on Facebook", char_jiro_h:"Jiro-shin Kabochamon", char_jiro_p:"The star-guardian form Kabochamon transforms into by eating a pumpkin cookie. He protects everyone's smiles with courage and kindness!", dlg_jiro_p:"A pumpkin spirit who admires Jiro-shin (Erlang Shen). Motif: pumpkin x Jiro-shin; role: Guardian of the Stars. His weapon is the Star Spear, holding the power of the stars, and he bears the Star Eye on his forehead. His partner is the Star Dog. His dream is to protect the people of the world with courage and kindness, just like Jiro-shin. Kabochamon transforms into this form by eating a pumpkin cookie. After transforming, the Star Fever strikes, and he collapses into a deep sleep.", nav_world:"🎡 World", cta_world:"🎡 World Map", world_h:"Welcome to Kabochamon World!", world_sub:"Tap a place you want to visit!", world_play_h:"Play Park", world_play_p:"Play games!", world_meet_h:"Meeting Plaza", world_meet_p:"Meet Kabochamon!", world_make_h:"Craft Studio", world_make_p:"Coloring & spot-the-difference", world_learn_h:"Learning Room", world_learn_p:"Songs and words", world_shop_h:"Souvenir Street", world_shop_p:"Goods & support reports", meet_h:"🎬 Meeting Plaza", meet_sub:"Meet the Kabochamon friends in motion!", cap_birth:"🌟 The Birth of Kabochamon", cap_basic:"🎃 Kabochamon", cap_apsara:"🌸 Apsara Kabochamon", cap_hanuman:"🐒 Hanuman Kabochamon", cap_jr:"🎃 Kabochamon Jr.", cap_santa:"🎅 Santa Kabochamon", cap_halloween:"🎃 Halloween Kabochamon (with Mahorin & Kurorin)", flow_qr:"📷 QR Code", games_h:"🕹️ Play Online", games_sub:"Just tap to play — no downloads needed.", game_memory_h:"🃏 Memory Match", game_memory_p:"Match the same Kabochamon cards. When a pair matches, the word appears in English, Khmer and Chinese.",game_memory_easy_h:"🃏 Memory Match (Easy)",game_memory_easy_p:"An easy version for little kids — match the characters!",game_face_h:"📸 Face Panel",game_face_p:"Take a souvenir photo with Kabochamon! Your photo is processed only on your phone.",game_cert_h:"🏅 Certificate Maker",game_cert_p:"Make a certificate of appreciation for someone special — no special day needed.", game_spot_h:"🔍 Spot the Difference", game_spot_p:"The castle picture has 5 differences. Tap to find them!", game_color_h:"🎨 Online Coloring", game_color_p:"Color 7 pages on screen — including the children's drawings for Kumamoto. You can save your work too.", game_pass_h:"🎫 World Passport", game_pass_p:"Play and collect stamps. Collect all 8 to earn the Smile Master certificate!", game_play_btn:"▶ Play", game_pass_btn:"▶ See my passport",game_post_h:"💌 Postcard Maker",game_post_p:"Choose a background, characters and a message, and make your own one-of-a-kind postcard. 12 characters to choose from!",game_count_h:"🔢 Counting 1-10",game_count_p:"How many Kabochamons are there? Count them and tap the right number. The number words appear in English, Khmer and Chinese!",game_drag_h:"🖐️ Drag the Word",game_drag_p:"Drag the English name to the right character. The name appears in English, Khmer and Chinese!", song_h:"Song Plaza", song_sub:"Theme song “Susume! Kabochamon!” — listen and sing along!", song_watch:"Watch on YouTube: ", song_title:"Susume! Kabochamon!", song_btn:"🎵 I listened to the song!",
       foot_tag:"a happy future connected by the power of smiles",
       foot_note:"A character born with children at a school in Cambodia. Part of the goods' proceeds is donated to Kumamoto.",
       close:"Close",
@@ -810,7 +863,7 @@
       play_teacher:"For teachers & parents: answers here",
     },
     km: {
-      nav_news:"ព័ត៌មានថ្មី", news_h:"ព័ត៌មានថ្មីៗ", news_sub:"រូបថត វីដេអូ និងព័ត៌មានថ្មីៗ ដាក់តាមលំដាប់ថ្មីមុន។", news_0:"វីដេអូកំណើតរបស់កាប៉ូឆាម៉ុនបានមកដល់!", news_1:"វីដេអូតួអង្គ ៦ បានមកដល់ទីលានហើយ!", news_2:"ពិភពកាបូឆាម៉ុនបានបើកហើយ!", news_3:"ស្ទីកគ័រ Telegram បានចេញផ្សាយហើយ!", news_3_link:"បន្ថែមស្ទីកគ័រ", news_4:"គេហទំព័រផ្លូវការគឺ kabochamon.com ហើយ", nav_story:"រឿងរ៉ាវ", nav_char:"តួអង្គ", nav_sticker:"ស្ទីកគ័រ", nav_goods:"ទំនិញ",
+      nav_news:"ព័ត៌មានថ្មី", news_h:"ព័ត៌មានថ្មីៗ", news_sub:"រូបថត វីដេអូ និងព័ត៌មានថ្មីៗ ដាក់តាមលំដាប់ថ្មីមុន។", news_0:"វីដេអូកំណើតរបស់កាប៉ូឆាម៉ុនបានមកដល់!", news_1:"វីដេអូតួអង្គ ៦ បានមកដល់ទីលានហើយ!", news_2:"ពិភពកាបូឆាម៉ុនបានបើកហើយ!", news_3:"ស្ទីកគ័រ Telegram បានចេញផ្សាយហើយ!", news_3_link:"បន្ថែមស្ទីកគ័រ", news_4:"គេហទំព័រផ្លូវការគឺ kabochamon.com ហើយ",news_5:"នំខូគីកាបូឆាម៉ុង បានដាក់លក់នៅហាង Chez Shige ហើយ!", nav_story:"រឿងរ៉ាវ", nav_char:"តួអង្គ", nav_sticker:"ស្ទីកគ័រ", nav_goods:"ទំនិញ",
       hero_h1a:"ថាមពលនៃស្នាមញញឹម", hero_h1b:"ពីកម្ពុជាទៅកាន់ពិភពលោក!",
       hero_lead:"កាបូឆាម៉ុន គឺជាខ្លាឃ្មុំល្ពៅ ដែលបានបង្កើតជាមួយកុមារនៅសាលារៀនមួយក្នុងប្រទេសកម្ពុជា។ វាបញ្ជូនស្នាមញញឹម ដើម្បីគាំទ្រអ្នកដែលរងផលប៉ះពាល់ដោយការរញ្ជួយដី Kumamoto ឆ្នាំ ២០២៦។",
       hero_note:"កាបូឆាម៉ុនដើម — វល្លិ៍ ស្លឹក និងកអាវស្លឹកឈើ គឺជាចំណុចទាក់ទាញរបស់វា",
@@ -818,7 +871,7 @@
       story_h:"រឿងរ៉ាវរបស់កាបូឆាម៉ុន", story_sub:"កើតនៅកម្ពុជា លើកទឹកចិត្ត Kumamoto ហើយឆ្ពោះទៅការសន្ទនាប្រចាំថ្ងៃទូទាំងពិភពលោក។",
       story1_h:"កើតនៅសាលារៀនក្នុងប្រទេសកម្ពុជា", story1_p:"កាបូឆាម៉ុនត្រូវបានបង្កើតឡើងជាមួយកុមារនៅសាលារៀនមួយក្នុងប្រទេសកម្ពុជា។ រីករាយ ពោរពេញដោយថាមពល ចិត្តល្អ និងជាមិត្តរបស់មនុស្សគ្រប់គ្នា។",
       story2_h:"លើកទឹកចិត្ត Kumamoto", story2_p:"បន្ទាប់ពីការរញ្ជួយដី Kumamoto ឆ្នាំ ២០២៦ គម្រោងបញ្ជូនការលើកទឹកចិត្តពីកម្ពុជាទៅ Kumamoto បានចាប់ផ្ដើម។ នំខូគីកាបូឆាម៉ុន ដែលផលិតដោយហាងនំក្នុងស្រុកជាមួយសាលារៀន បញ្ជូនចំណូលមួយផ្នែកទៅ Kumamoto ជាជំនួយសង្គ្រោះ។",
-      story3_h:"ចូលទៅក្នុងការសន្ទនាប្រចាំថ្ងៃទូទាំងពិភពលោក", story3_p:"ជំហានបន្ទាប់គឺស្ទីកគ័រសារ។ ស្កេនកូដ QR នៅហាងលក់វត្ថុអនុស្សាវរីយ៍ មកដល់គេហទំព័រនេះ ហើយប្រើកាបូឆាម៉ុននៅលើ Telegram, LINE ឬ WhatsApp។",
+      story3_h:"ចូលទៅក្នុងការសន្ទនាប្រចាំថ្ងៃទូទាំងពិភពលោក", story3_p:"ជំហានបន្ទាប់គឺស្ទីកគ័រសារ។ ស្កេនកូដ QR នៅហាងលក់វត្ថុអនុស្សាវរីយ៍ មកដល់គេហទំព័រនេះ ហើយប្រើកាបូឆាម៉ុននៅលើ Telegram, LINE ឬ WhatsApp។",hist_h:"🎬 ប្រវត្តិកាបូឆាម៉ុងតាមវីដេអូ",hist1_h:"ការគាំទ្រគូម៉ាម៉ូតុ វគ្គទី១ «ម៉ាកេងគេង ~ផ្កានៃក្តីសង្ឃឹម~»",hist1_p:"ចម្រៀងគាំទ្រដំបូង ដែលផ្ញើពីកម្ពុជាទៅគូម៉ាម៉ូតុ។",hist4_h:"ការគាំទ្រគូម៉ាម៉ូតុ វគ្គទី៤ «ប្រវត្តិកំណើតកាបូឆាម៉ុង»",hist4_p:"ពីប្រភពនៃឈ្មោះ ដល់ការឆ្លើយឆ្លងជាមួយខេត្តគូម៉ាម៉ូតុ — រឿងរ៉ាវនៃកំណើតកាបូឆាម៉ុង។",
       banner_h:"នំខូគីកាបូឆាម៉ុន កំពុងដាក់លក់!", banner_p:"ផលិតផលសហការរវាងហាងនំកម្ពុជា និងសាលារៀន។ ចំណូលមួយផ្នែកក្លាយជាជំនួយសង្គ្រោះសម្រាប់ Kumamoto។",
       char_h:"តួអង្គ", char_sub:"ចុចលើកាត ដើម្បីមើលគំនូររចនាទំហំធំ។",zukan_btn:"📖 សៀវភៅណែនាំតួអង្គ — ស្គាល់តួអង្គទាំង ២១",
       tag_basic:"ដើម", tag_culture:"ប្រពៃណីកម្ពុជា", tag_season:"រដូវកាល", tag_coming:"ឆាប់ៗនេះ",
@@ -851,8 +904,8 @@
       profile_catch:"ពាក្យប្រចាំ", profile_catch_v:"ជប៉ុន 「負けんばい！」 / English “Overcome, overcome!” / ខ្មែរ តស៊ូ តស៊ូ / 中文 绝不认输！",
       profile_person:"ចរិតលក្ខណៈ", profile_person_v:"ចិត្តល្អ និងកក់ក្តៅ។ ខ្លាចបន្តិច តែរឹងមាំនៅពេលចាំបាច់។",
       report_h:"🤝 ពីកម្ពុជាទៅ Kumamoto — របាយការណ៍ជំនួយ",
-      report_p:"ចំណូលមួយផ្នែកពីនំខូគីកាបូឆាម៉ុន និងទំនិញផ្សេងទៀត ត្រូវបានបញ្ជូនទៅ Kumamoto ជាជំនួយសង្គ្រោះសម្រាប់ការរញ្ជួយដីឆ្នាំ ២០២៦។ តួលេខនឹងផ្សព្វផ្សាយនៅទីនេះ នៅពេលបញ្ជាក់រួច។",
-      op_h:"អំពីយើង", op_p:"គេហទំព័រនេះ គ្រប់គ្រងដោយ សាលាពង្រីកសុភមង្គល (SGI)។", op_addr:"អាសយដ្ឋាន", song_en_h:"🌎 ជំនាន់ភាសាអង់គ្លេស", song_en_title:"Susume! Kabochamon! (ជំនាន់ភាសាអង់គ្លេស)", tag_jiro:"ការផ្លាស់រូប", op_fb:"📘 មើល Facebook របស់សាលា", char_jiro_h:"កាបូឆាម៉ុន ជីរ៉ូសិន", char_jiro_p:"រូបរាងអ្នកការពារផ្កាយ ដែលកាបូឆាម៉ុនផ្លាស់ប្តូរដោយការញ៉ាំនំខុកឃីល្ពៅ។ គាត់ការពារស្នាមញញឹមរបស់មនុស្សគ្រប់គ្នា ដោយភាពក្លាហាន និងចិត្តល្អ!", dlg_jiro_p:"វិញ្ញាណល្ពៅដែលកោតសរសើរជីរ៉ូសិន។ ប្រធានបទ៖ ល្ពៅ x ជីរ៉ូសិន តួនាទី៖ អ្នកការពារផ្កាយ។ អាវុធរបស់គាត់គឺ លំពែងផ្កាយ ដែលមានថាមពលផ្កាយ ហើយគាត់មានភ្នែកផ្កាយនៅលើថ្ងាស។ ដៃគូរបស់គាត់គឺ ឆ្កែផ្កាយ។ ក្តីស្រមៃរបស់គាត់គឺការពារមនុស្សនៅលើពិភពលោកដោយភាពក្លាហាន និងចិត្តល្អ ដូចជីរ៉ូសិន។ កាបូឆាម៉ុនផ្លាស់ប្តូរទៅជារូបរាងនេះដោយការញ៉ាំនំខុកឃីល្ពៅ។ បន្ទាប់ពីផ្លាស់ប្តូរ គ្រុនផ្កាយនឹងវាយប្រហារ ហើយគាត់នឹងដេកលក់យ៉ាងជ្រៅ។", tag_movie:"វីដេអូ", nav_world:"🎡 ពិភព", cta_world:"🎡 ផែនទីពិភព", world_h:"សូមស្វាគមន៍មកកាន់ពិភពកាប៉ូឆាម៉ុន!", world_sub:"ចុចកន្លែងដែលអ្នកចង់ទៅ!", world_play_h:"សួនលេង", world_play_p:"លេងហ្គេម!", world_meet_h:"ទីលានជួបគ្នា", world_meet_p:"ជួបកាប៉ូឆាម៉ុន!", world_make_h:"សាលាសិប្បកម្ម", world_make_p:"គូររូប និង រកភាពខុសគ្នា", world_learn_h:"ថ្នាក់រៀន", world_learn_p:"រៀនចម្រៀង និង ពាក្យ", world_shop_h:"ផ្លូវអនុស្សាវរីយ៍", world_shop_p:"ទំនិញ និង របាយការណ៍ជំនួយ", meet_h:"🎬 ទីលានជួបគ្នា", meet_sub:"មកជួបមិត្តកាប៉ូឆាម៉ុនដែលកំពុងផ្លាស់ទី!", cap_birth:"🌟 កំណើតរបស់កាប៉ូឆាម៉ុន", cap_basic:"🎃 កាប៉ូឆាម៉ុន", cap_apsara:"🌸 អប្សរាកាប៉ូឆាម៉ុន", cap_hanuman:"🐒 ហនុមានកាប៉ូឆាម៉ុន", cap_jr:"🎃 កាប៉ូឆាម៉ុន Jr.", cap_santa:"🎅 សានតាកាប៉ូឆាម៉ុន", cap_halloween:"🎃 ហាឡូវីនកាប៉ូឆាម៉ុន (ជាមួយ Mahorin និង Kurorin)", flow_qr:"📷 កូដ QR", games_h:"🕹️ លេងអនឡាញ", games_sub:"គ្រាន់តែចុចដើម្បីលេង មិនបាច់ទាញយកទេ។", game_memory_h:"🃏 ហ្គេមចងចាំ", game_memory_p:"ផ្គូផ្គងកាតកាប៉ូឆាម៉ុនដូចគ្នា។ ពេលផ្គូផ្គងបាន ពាក្យនឹងបង្ហាញជាភាសាអង់គ្លេស ខ្មែរ និងចិន។", game_spot_h:"🔍 រកភាពខុសគ្នា", game_spot_p:"រូបភាព ២៖ ប្រាសាទ (ខុសគ្នា ៥) និង ពិកនិក (ខុសគ្នា ៩)។ ចុចដើម្បីរក!", game_color_h:"🎨 គូររូបអនឡាញ", game_color_p:"គូររូប ២ ទំព័រនៅលើអេក្រង់។ អ្នកអាចរក្សាទុកបានផងដែរ។", game_pass_h:"🎫 លិខិតឆ្លងដែនពិភព", game_pass_p:"លេងហើយប្រមូលតែម។ ប្រមូលបាន ៨ នឹងទទួលបានវិញ្ញាបនបត្រ Smile Master!", game_play_btn:"▶ លេង", game_pass_btn:"▶ មើលលិខិតឆ្លងដែន",game_post_h:"💌 កម្មវិធីធ្វើកាតប៉ុស្តាល់",game_post_p:"ជ្រើសរើសផ្ទៃខាងក្រោយ តួអង្គ និងសារ ដើម្បីធ្វើកាតប៉ុស្តាល់ផ្ទាល់ខ្លួនរបស់អ្នក។ មានតួអង្គ ១២ នាក់!",game_count_h:"🔢 រាប់លេខ ១-១០",game_count_p:"តើមានកាបូឆាម៉ុងប៉ុន្មាននាក់? រាប់ហើយចុចលេខដែលត្រឹមត្រូវ។ ពាក្យលេខនឹងចេញជាភាសាអង់គ្លេស ខ្មែរ និងចិន!",game_drag_h:"🖐️ អូសពាក្យ",game_drag_p:"អូសឈ្មោះភាសាអង់គ្លេសទៅតួអង្គដែលត្រឹមត្រូវ។ ឈ្មោះនឹងចេញជាភាសាអង់គ្លេស ខ្មែរ និងចិន!", song_h:"ទីលានចម្រៀង", song_sub:"បទចម្រៀងប្រធានបទ “Susume! Kabochamon!” — ស្តាប់ ហើយច្រៀងជាមួយគ្នា!", song_watch:"មើលនៅ YouTube៖ ", song_title:"Susume! Kabochamon!", song_btn:"🎵 ខ្ញុំបានស្តាប់ចម្រៀងហើយ!",
+      report_p:"ចំណូលមួយផ្នែកពីនំខូគីកាបូឆាម៉ុន និងទំនិញផ្សេងទៀត ត្រូវបានបញ្ជូនទៅ Kumamoto ជាជំនួយសង្គ្រោះសម្រាប់ការរញ្ជួយដីឆ្នាំ ២០២៦។ តួលេខនឹងផ្សព្វផ្សាយនៅទីនេះ នៅពេលបញ្ជាក់រួច។",report_mail_p:"ពួកយើងបានទទួលលិខិតឆ្លើយពីផ្នែកគូម៉ាម៉ុងនៃខេត្តគូម៉ាម៉ូតុ។ ពួកគេបានហៅកាបូឆាម៉ុងថា «គួរឱ្យស្រលាញ់ណាស់» និងបានថ្លែងអំណរគុណ ប៉ុន្តែបានពន្យល់ថា ខេត្តគ្រប់គ្រងតែគូម៉ាម៉ុងប៉ុណ្ណោះ មិនអាចគ្រប់គ្រងតួអង្គដទៃបានទេ។ ពួកយើងបានទទួលយកចម្លើយនេះ ហើយសម្រេចចិត្តថែរក្សាកាបូឆាម៉ុងដោយដៃខ្លួនឯង នៅប្រទេសកម្ពុជា។",flyer_h:"📄 ផ្ទាំងផ្សាយកិច្ចសហការសប្បុរសធម៌",flyer_p:"ផ្ទាំងផ្សាយកិច្ចសហការសប្បុរសធម៌ ដើម្បីជួយគាំទ្រខេត្តគូម៉ាម៉ូតុ ជាមួយហាងនំ Chez Shige នៅភ្នំពេញ។",flyer_btn:"មើលផ្ទាំងផ្សាយធំ",
+      op_h:"អំពីយើង", op_p:"គេហទំព័រនេះ គ្រប់គ្រងដោយ សាលាពង្រីកសុភមង្គល (SGI)។", op_addr:"អាសយដ្ឋាន", song_en_h:"🌎 ជំនាន់ភាសាអង់គ្លេស", song_en_title:"Susume! Kabochamon! (ជំនាន់ភាសាអង់គ្លេស)", tag_jiro:"ការផ្លាស់រូប", op_fb:"📘 មើល Facebook របស់សាលា", char_jiro_h:"កាបូឆាម៉ុន ជីរ៉ូសិន", char_jiro_p:"រូបរាងអ្នកការពារផ្កាយ ដែលកាបូឆាម៉ុនផ្លាស់ប្តូរដោយការញ៉ាំនំខុកឃីល្ពៅ។ គាត់ការពារស្នាមញញឹមរបស់មនុស្សគ្រប់គ្នា ដោយភាពក្លាហាន និងចិត្តល្អ!", dlg_jiro_p:"វិញ្ញាណល្ពៅដែលកោតសរសើរជីរ៉ូសិន។ ប្រធានបទ៖ ល្ពៅ x ជីរ៉ូសិន តួនាទី៖ អ្នកការពារផ្កាយ។ អាវុធរបស់គាត់គឺ លំពែងផ្កាយ ដែលមានថាមពលផ្កាយ ហើយគាត់មានភ្នែកផ្កាយនៅលើថ្ងាស។ ដៃគូរបស់គាត់គឺ ឆ្កែផ្កាយ។ ក្តីស្រមៃរបស់គាត់គឺការពារមនុស្សនៅលើពិភពលោកដោយភាពក្លាហាន និងចិត្តល្អ ដូចជីរ៉ូសិន។ កាបូឆាម៉ុនផ្លាស់ប្តូរទៅជារូបរាងនេះដោយការញ៉ាំនំខុកឃីល្ពៅ។ បន្ទាប់ពីផ្លាស់ប្តូរ គ្រុនផ្កាយនឹងវាយប្រហារ ហើយគាត់នឹងដេកលក់យ៉ាងជ្រៅ។", tag_movie:"វីដេអូ", nav_world:"🎡 ពិភព", cta_world:"🎡 ផែនទីពិភព", world_h:"សូមស្វាគមន៍មកកាន់ពិភពកាប៉ូឆាម៉ុន!", world_sub:"ចុចកន្លែងដែលអ្នកចង់ទៅ!", world_play_h:"សួនលេង", world_play_p:"លេងហ្គេម!", world_meet_h:"ទីលានជួបគ្នា", world_meet_p:"ជួបកាប៉ូឆាម៉ុន!", world_make_h:"សាលាសិប្បកម្ម", world_make_p:"គូររូប និង រកភាពខុសគ្នា", world_learn_h:"ថ្នាក់រៀន", world_learn_p:"រៀនចម្រៀង និង ពាក្យ", world_shop_h:"ផ្លូវអនុស្សាវរីយ៍", world_shop_p:"ទំនិញ និង របាយការណ៍ជំនួយ", meet_h:"🎬 ទីលានជួបគ្នា", meet_sub:"មកជួបមិត្តកាប៉ូឆាម៉ុនដែលកំពុងផ្លាស់ទី!", cap_birth:"🌟 កំណើតរបស់កាប៉ូឆាម៉ុន", cap_basic:"🎃 កាប៉ូឆាម៉ុន", cap_apsara:"🌸 អប្សរាកាប៉ូឆាម៉ុន", cap_hanuman:"🐒 ហនុមានកាប៉ូឆាម៉ុន", cap_jr:"🎃 កាប៉ូឆាម៉ុន Jr.", cap_santa:"🎅 សានតាកាប៉ូឆាម៉ុន", cap_halloween:"🎃 ហាឡូវីនកាប៉ូឆាម៉ុន (ជាមួយ Mahorin និង Kurorin)", flow_qr:"📷 កូដ QR", games_h:"🕹️ លេងអនឡាញ", games_sub:"គ្រាន់តែចុចដើម្បីលេង មិនបាច់ទាញយកទេ។", game_memory_h:"🃏 ហ្គេមចងចាំ", game_memory_p:"ផ្គូផ្គងកាតកាប៉ូឆាម៉ុនដូចគ្នា។ ពេលផ្គូផ្គងបាន ពាក្យនឹងបង្ហាញជាភាសាអង់គ្លេស ខ្មែរ និងចិន។",game_memory_easy_h:"🃏 ល្បែងចងចាំ (ងាយ)",game_memory_easy_p:"សម្រាប់ក្មេងតូចៗ — ផ្គូផ្គងតួអង្គឱ្យត្រូវ!",game_face_h:"📸 ផ្ទាំងដាក់មុខ",game_face_p:"ថតរូបអនុស្សាវរីយ៍ជាមួយកាបូឆាម៉ុង! រូបថតរបស់អ្នកត្រូវបានដំណើរការតែលើទូរសព្ទរបស់អ្នកប៉ុណ្ណោះ។",game_cert_h:"🏅 បង្កើតលិខិតថ្លែងអំណរគុណ",game_cert_p:"ធ្វើលិខិតថ្លែងអំណរគុណជូនមនុស្សពិសេសរបស់អ្នក — មិនចាំបាច់ជាថ្ងៃពិសេសក៏បានដែរ។", game_spot_h:"🔍 រកភាពខុសគ្នា", game_spot_p:"រូបភាពប្រាសាទ ខុសគ្នា ៥ កន្លែង។ ចុចដើម្បីរក!", game_color_h:"🎨 គូររូបអនឡាញ", game_color_p:"គូររូប ៧ ទំព័រនៅលើអេក្រង់ — រួមទាំងរូបគូរសម្រាប់គូម៉ាម៉ូតុផងដែរ។ អ្នកអាចរក្សាទុកបានផងដែរ។", game_pass_h:"🎫 លិខិតឆ្លងដែនពិភព", game_pass_p:"លេងហើយប្រមូលតែម។ ប្រមូលបាន ៨ នឹងទទួលបានវិញ្ញាបនបត្រ Smile Master!", game_play_btn:"▶ លេង", game_pass_btn:"▶ មើលលិខិតឆ្លងដែន",game_post_h:"💌 កម្មវិធីធ្វើកាតប៉ុស្តាល់",game_post_p:"ជ្រើសរើសផ្ទៃខាងក្រោយ តួអង្គ និងសារ ដើម្បីធ្វើកាតប៉ុស្តាល់ផ្ទាល់ខ្លួនរបស់អ្នក។ មានតួអង្គ ១២ នាក់!",game_count_h:"🔢 រាប់លេខ ១-១០",game_count_p:"តើមានកាបូឆាម៉ុងប៉ុន្មាននាក់? រាប់ហើយចុចលេខដែលត្រឹមត្រូវ។ ពាក្យលេខនឹងចេញជាភាសាអង់គ្លេស ខ្មែរ និងចិន!",game_drag_h:"🖐️ អូសពាក្យ",game_drag_p:"អូសឈ្មោះភាសាអង់គ្លេសទៅតួអង្គដែលត្រឹមត្រូវ។ ឈ្មោះនឹងចេញជាភាសាអង់គ្លេស ខ្មែរ និងចិន!", song_h:"ទីលានចម្រៀង", song_sub:"បទចម្រៀងប្រធានបទ “Susume! Kabochamon!” — ស្តាប់ ហើយច្រៀងជាមួយគ្នា!", song_watch:"មើលនៅ YouTube៖ ", song_title:"Susume! Kabochamon!", song_btn:"🎵 ខ្ញុំបានស្តាប់ចម្រៀងហើយ!",
       foot_tag:"អនាគតដ៏រីករាយ ដែលតភ្ជាប់ដោយថាមពលនៃស្នាមញញឹម",
       foot_note:"តួអង្គដែលកើតជាមួយកុមារនៅសាលារៀនក្នុងប្រទេសកម្ពុជា។ ចំណូលមួយផ្នែកពីទំនិញត្រូវបានបរិច្ចាគទៅ Kumamoto។",
       close:"បិទ",
@@ -877,7 +930,7 @@
         "news_2": "南瓜萌世界开幕啦！",
         "news_3": "Telegram贴纸已发布",
         "news_3_link": "添加贴纸",
-        "news_4": "官方网站已迁至 kabochamon.com",
+        "news_4": "官方网站已迁至 kabochamon.com", "news_5": "南瓜萌饼干已经在 Chez Shige 店里上架啦！",
         "nav_story": "故事",
         "nav_char": "角色",
         "nav_sticker": "贴纸",
@@ -895,7 +948,7 @@
         "story2_h": "声援熊本",
         "story2_p": "2026年熊本地震发生后，从柬埔寨向熊本送去声援的行动开始了。当地蛋糕店与学校合作的「南瓜萌饼干」，会把部分销售额作为赈灾捐款送往熊本。",
         "story3_h": "走向全世界的日常对话",
-        "story3_p": "下一步是聊天贴纸。扫描纪念品商店的二维码来到这个网站，在 Telegram、LINE、WhatsApp 上使用南瓜萌——目标是「让南瓜萌走进全世界的日常对话」。",
+        "story3_p": "下一步是聊天贴纸。扫描纪念品商店的二维码来到这个网站，在 Telegram、LINE、WhatsApp 上使用南瓜萌——目标是「让南瓜萌走进全世界的日常对话」。", "hist_h": "🎬 用视频看南瓜萌的历史", "hist1_h": "熊本应援 第1弹《负けんけん ～希望之花～》", "hist1_p": "从柬埔寨送往熊本的第一首应援歌曲。", "hist4_h": "熊本应援 第4弹《南瓜萌诞生秘话》", "hist4_p": "从名字的由来到与熊本县的往来——南瓜萌诞生的故事。",
         "banner_h": "南瓜萌饼干，热卖中！",
         "banner_p": "柬埔寨蛋糕店与学校合作的商品。部分销售额将成为给熊本的赈灾捐款。让我们一起把善意的圈子扩大吧！",
         "char_h": "角色",
@@ -964,7 +1017,7 @@
         "profile_person": "性格",
         "profile_person_v": "温柔又有一颗温暖的心。有点胆小，但在关键时刻很坚强。",
         "report_h": "🤝 从柬埔寨到熊本 — 声援报告",
-        "report_p": "南瓜萌饼干等商品的部分销售额，作为2026年熊本地震的赈灾捐款送往熊本。实际成果的数字确定后，会在这里公布。",
+        "report_p": "南瓜萌饼干等商品的部分销售额，作为2026年熊本地震的赈灾捐款送往熊本。实际成果的数字确定后，会在这里公布。", "report_mail_p": "我们收到了熊本县熊本熊课的回复。他们称赞南瓜萌「非常可爱」并表达了感谢，但说明县政府只负责管理熊本熊，无法承接其他角色的管理与运营。我们接受了这个结果，决定在柬埔寨用自己的双手培育南瓜萌。", "flyer_h": "📄 慈善合作宣传单", "flyer_p": "与金边蛋糕店「Chez Shige」合作的熊本支援慈善项目的宣传单。", "flyer_btn": "查看大图",
         "op_h": "关于运营方",
         "op_p": "南瓜萌是与柬埔寨学校 Sopheakmongkol Global Institute（SGI）的孩子们一起诞生的角色。本网站由该校运营。",
         "op_addr": "地址",
@@ -1001,11 +1054,11 @@
         "games_h": "🕹️ 在线游戏",
         "games_sub": "点一点就能玩。不用下载哦。",
         "game_memory_h": "🃏 记忆配对",
-        "game_memory_p": "把相同的南瓜萌配成一对。配对成功后，会出现英语、高棉语和中文的词语哦。",
+        "game_memory_p": "把相同的南瓜萌配成一对。配对成功后，会出现英语、高棉语和中文的词语哦。", "game_memory_easy_h": "🃏 记忆配对（简单版）", "game_memory_easy_p": "适合小朋友的简单版——把角色配成一对吧！", "game_face_h": "📸 脸孔纪念牌", "game_face_p": "和南瓜萌一起拍纪念照吧！照片只在你的手机里处理。", "game_cert_h": "🏅 感谢状制作", "game_cert_p": "为重要的人制作一张感谢状吧——不需要特别的日子也可以。",
         "game_spot_h": "🔍 找不同",
-        "game_spot_p": "有城堡图（5处）和野餐图（9处）两幅。点一点，把它们找出来吧。",
+        "game_spot_p": "城堡图里有5处不同。点一点找出来吧！",
         "game_color_h": "🎨 在线涂色",
-        "game_color_p": "2张涂色页，在屏幕上涂颜色。还可以保存哦。",
+        "game_color_p": "在屏幕上给7张图涂色吧——还有孩子们为熊本画的应援图。可以保存作品。",
         "game_pass_h": "🎫 世界护照",
         "game_pass_p": "边玩边集印章。集满8个，就能获得微笑大师证书哦。",
         "game_play_btn": "▶ 玩",
@@ -1061,6 +1114,10 @@
     document.querySelectorAll(".langs button").forEach(function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
     });
+    var FLY = {ja: "assets/flyer-ja.jpg", en: "assets/flyer-en.jpg", km: "assets/flyer-km.jpg", zh: "assets/flyer-en.jpg"};
+    var fsrc = FLY[lang] || FLY.ja;
+    var ft = document.getElementById("flyerThumb"); if (ft) { ft.src = fsrc; }
+    var ff = document.getElementById("flyerFull"); if (ff) { ff.src = fsrc; }
   }
   document.querySelectorAll(".langs button").forEach(function(b){
     b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
