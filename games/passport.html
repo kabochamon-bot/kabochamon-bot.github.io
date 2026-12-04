@@ -48,7 +48,7 @@ h1{font-size:1.5rem;text-align:center;margin:8px 0 2px}
 var STAMPS=[
  {k:'welcome',ico:'🎃',name:'はじめまして',how:'カボチャモンワールドに来たよ',link:'../index.html',linkText:'ワールドへ行く'},
  {k:'memory',ico:'🃏',name:'記憶の達人',how:'メモリーマッチをクリアしよう',link:'memory-match.html',linkText:'遊ぶ'},
- {k:'spot',ico:'🔍',name:'名探偵',how:'間違い探しを2つともクリアしよう',link:'spot-the-difference.html',linkText:'遊ぶ'},
+ {k:'spot',ico:'🔍',name:'名探偵',how:'間違い探し（お城）をクリアしよう',link:'spot-the-difference.html',linkText:'遊ぶ'},
  {k:'color',ico:'🎨',name:'小さな芸術家',how:'オンラインぬりえを保存しよう',link:'coloring.html',linkText:'遊ぶ'},
  {k:'counting',ico:'🔢',name:'かずの達人',how:'かずかぞえ 1-10を最後まで遊ぼう',link:'counting.html',linkText:'遊ぶ'},
  {k:'dragword',ico:'🖐️',name:'ことばの達人',how:'ことばをドラッグを最後まで遊ぼう',link:'dragword.html',linkText:'遊ぶ'},
@@ -65,6 +65,11 @@ function render(){
      (got?'<div class="date">✓ '+s[t.k]+'</div>':'<p><a href="'+t.link+'">'+t.linkText+' →</a></p>');
    g.appendChild(d);
  });
+ if(s.happy){
+   var b=document.createElement('div'); b.className='stamp got'; b.style.gridColumn='1 / -1'; b.style.background='#FFE9A8';
+   b.innerHTML='<div class="ico">🎁</div><h3>ハッピー・ボーナス</h3><p>Happy Card・クッキーのQRから来てくれた人だけの特別スタンプ</p><div class="date">✓ '+s.happy+'</div>';
+   g.appendChild(b);
+ }
  document.getElementById('count').textContent='スタンプ '+n+' / 8';
  document.getElementById('cert').style.display=(n===8)?'block':'none';
 }
