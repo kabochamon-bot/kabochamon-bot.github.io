@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kabochamon Happy — ようこそ！</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;background:#FFF8EC;color:#4a3421;text-align:center;padding:18px 12px 44px;}
+  .face{width:140px;height:auto;}
+  h1{font-size:30px;margin:6px 0 2px;color:#e07b1f;}
+  .sub{font-size:15px;margin-bottom:8px;}
+  .cert{max-width:520px;margin:12px auto;background:#fffdf6;border:3px double #c9a227;border-radius:10px;padding:20px 18px;box-shadow:0 4px 14px rgba(160,120,40,.18);}
+  .cert h2{font-size:24px;color:#8a6d1f;letter-spacing:.2em;margin-bottom:10px;}
+  .cert p{font-size:15.5px;line-height:1.8;}
+  .cert .from{margin-top:14px;font-size:14px;color:#8a6d4a;line-height:1.7;}
+  .cert .date{margin-top:6px;font-size:13px;color:#b0924f;}
+  .gift{display:none;max-width:520px;margin:10px auto;background:#FFD97A;border:2px solid #E8830C;border-radius:16px;padding:12px;font-weight:800;font-size:16px;}
+  .langs{margin:10px 0 16px;}
+  .langs button{font-size:15px;padding:7px 14px;margin:0 3px;border-radius:999px;border:2px solid #e07b1f;background:#fff;color:#e07b1f;font-weight:700;}
+  .langs button.on{background:#e07b1f;color:#fff;}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto 8px;}
+  a.tile{display:block;background:#fff;border:3px solid #ffd9a0;border-radius:18px;padding:14px 4px 10px;text-decoration:none;color:#4a3421;box-shadow:0 3px 0 #f3cf9a;}
+  .tile .ico{font-size:40px;display:block;}
+  .tile .lbl{font-size:14px;font-weight:800;letter-spacing:.06em;}
+  section{max-width:520px;margin:22px auto 0;text-align:left;}
+  section h2{font-size:20px;color:#3e7040;margin-bottom:10px;text-align:center;}
+  a.btn{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #ffd9a0;border-radius:16px;padding:12px 16px;margin-bottom:10px;text-decoration:none;color:#4a3421;font-weight:700;font-size:17px;box-shadow:0 3px 0 #f3cf9a;}
+  a.btn .ico{font-size:30px;}
+  .foot{margin-top:26px;font-size:13px;color:#9a7b55;}
+  .foot a{color:#e07b1f;font-weight:700;}
+</style>
+</head>
+<body>
+  <img class="face" src="assets/kabo-face.png" alt="Kabochamon">
+  <h1 data-i18n="welcome">ようこそ！</h1>
+  <p class="sub" data-i18n="sub">カボチャモンが待ってたよ！</p>
+  <div class="cert">
+    <h2 data-i18n="cert_h">感謝状</h2>
+    <p data-i18n="cert_p">カボチャモンクッキーをお買い上げいただき、ありがとうございます。売り上げの一部は、2026年熊本地震の支援として、熊本へ送らせていただきます。あなたのお気持ちが、遠くの誰かの笑顔につながります。</p>
+    <p class="from" data-i18n="cert_from">カンボジアの子どもたちと、カボチャモンより<br>Sopheakmongkol Global Institute</p>
+    <p class="date" id="certDate"></p>
+  </div>
+  <div class="gift" id="gift">🎁 <span data-i18n="gift">ボーナススタンプをプレゼント！パスポートを見てね</span></div>
+  <div class="langs">
+    <button data-lang="ja" class="on">日本語</button><button data-lang="en">English</button><button data-lang="km">ខ្មែរ</button><button data-lang="zh">中文</button>
+  </div>
+
+  <div class="tiles">
+    <a class="tile" href="#play"><span class="ico">🎮</span><span class="lbl">PLAY</span></a>
+    <a class="tile" href="#watch"><span class="ico">🎬</span><span class="lbl">WATCH</span></a>
+    <a class="tile" href="#read"><span class="ico">📖</span><span class="lbl">READ</span></a>
+    <a class="tile" href="#listen"><span class="ico">🎵</span><span class="lbl">LISTEN</span></a>
+    <a class="tile" href="#learn"><span class="ico">🎓</span><span class="lbl">LEARN</span></a>
+    <a class="tile" href="#smile"><span class="ico">😊</span><span class="lbl">SMILE</span></a>
+  </div>
+
+  <section id="play"><h2>🎮 PLAY</h2>
+    <a class="btn" href="games/memory-easy.html"><span class="ico">🃏</span><span data-i18n="g_memory">メモリーゲーム（やさしい）</span></a>
+    <a class="btn" href="games/postcard-maker.html"><span class="ico">💌</span><span data-i18n="g_post">ポストカード作り</span></a>
+    <a class="btn" href="games/face-panel.html"><span class="ico">📸</span><span data-i18n="g_face">顔はめ写真</span></a>
+    <a class="btn" href="games/coloring.html"><span class="ico">🎨</span><span data-i18n="g_color">ぬりえ</span></a>
+    <a class="btn" href="games/spot-the-difference.html"><span class="ico">🔍</span><span data-i18n="g_spot">間違い探し</span></a>
+    <a class="btn" href="games/passport.html"><span class="ico">🎫</span><span data-i18n="g_pass">ワールドパスポート</span></a>
+  </section>
+
+  <section id="watch"><h2>🎬 WATCH</h2>
+    <a class="btn" href="https://youtu.be/ys191N10GXc" target="_blank" rel="noopener"><span class="ico">🌟</span><span data-i18n="v_birth">カボチャモンの誕生物語</span></a>
+    <a class="btn" href="https://youtu.be/elC_rSeh1qk" target="_blank" rel="noopener"><span class="ico">🎵</span><span data-i18n="v_song">テーマソング（ミュージックビデオ）</span></a>
+    <a class="btn" href="index.html"><span class="ico">🎃</span><span data-i18n="v_more">キャラクター動画（公式サイト）</span></a>
+  </section>
+
+  <section id="read"><h2>📖 READ</h2>
+    <a class="btn" href="index.html#story"><span class="ico">📖</span><span data-i18n="r_story">カボチャモンの物語</span></a>
+    <a class="btn" href="zukan.html"><span class="ico">📚</span><span data-i18n="r_zukan">キャラクター図鑑</span></a>
+  </section>
+
+  <section id="listen"><h2>🎵 LISTEN</h2>
+    <a class="btn" href="https://youtu.be/elC_rSeh1qk" target="_blank" rel="noopener"><span class="ico">🎤</span><span data-i18n="s_song">すすめ！カボチャモン！</span></a>
+    <a class="btn" href="https://youtube.com/shorts/vDKekhn45XI" target="_blank" rel="noopener"><span class="ico">🌎</span><span data-i18n="s_en">英語版テーマソング</span></a>
+    <a class="btn" href="index.html#song"><span class="ico">🎶</span><span data-i18n="s_plaza">歌の広場</span></a>
+  </section>
+
+  <section id="learn"><h2>🎓 LEARN</h2>
+    <a class="btn" href="games/dragword.html"><span class="ico">🖐️</span><span data-i18n="l_drag">ことばをドラッグ</span></a>
+    <a class="btn" href="games/counting.html"><span class="ico">🔢</span><span data-i18n="l_count">かずかぞえ 1-10</span></a>
+    <a class="btn" href="zukan.html"><span class="ico">📚</span><span data-i18n="r_zukan">キャラクター図鑑</span></a>
+  </section>
+
+  <section id="smile"><h2>😊 SMILE</h2>
+    <a class="btn" href="games/certificate.html"><span class="ico">🏅</span><span data-i18n="m_cert">感謝状を作る</span></a>
+    <a class="btn" href="games/postcard-maker.html"><span class="ico">💌</span><span data-i18n="g_post">ポストカード作り</span></a>
+    <a class="btn" href="index.html#goods"><span class="ico">🍪</span><span data-i18n="m_cookie">カボチャモンクッキー</span></a>
+  </section>
+
+  <p class="foot">Kabochamon — From Cambodia to the World!<br><a href="index.html" data-i18n="home">公式サイトへ</a></p>
+
+<script>
+/* Certificate date */
+(function(){var d=new Date();function p(n){return (n<10?'0':'')+n;}var el=document.getElementById('certDate');if(el)el.textContent=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());})();
+/* Bonus stamp for Happy Card / cookie QR visitors */
+(function(){
+  try{
+    var s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');
+    if(!s.happy){
+      var d=new Date(); function p(n){return (n<10?'0':'')+n;}
+      s.happy=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());
+      localStorage.setItem('kabo-passport',JSON.stringify(s));
+    }
+    document.getElementById('gift').style.display='block';
+  }catch(e){}
+})();
+const D={
+en:{cert_h:"Certificate of Appreciation",cert_p:"Thank you for buying Kabochamon Cookies. Part of the proceeds will be sent to Kumamoto as support for the 2026 earthquake relief. Your kindness will become a smile for someone far away.",cert_from:"From the children of Cambodia and Kabochamon<br>Sopheakmongkol Global Institute",welcome:"Welcome!",sub:"Kabochamon was waiting for you!",gift:"A bonus stamp for you! Check your passport!",g_memory:"Memory Game (Easy)",g_post:"Make a Postcard",g_face:"Face Panel Photo",g_color:"Coloring",g_spot:"Spot the Difference",g_pass:"World Passport",v_birth:"The Birth of Kabochamon",v_song:"Theme Song (Music Video)",v_more:"Character Videos (Official Site)",r_story:"The Kabochamon Story",r_zukan:"Character Guide",s_song:"Susume! Kabochamon!",s_en:"Theme Song (English)",s_plaza:"Song Plaza",l_drag:"Drag the Word",l_count:"Counting 1-10",m_cert:"Make a Certificate",m_cookie:"Kabochamon Cookies",home:"Official Site"},
+km:{cert_h:"លិខិតថ្លែងអំណរគុណ",cert_p:"សូមអរគុណដែលបានទិញនំខូគីកាបូឆាម៉ុន។ ចំណូលមួយផ្នែកនឹងត្រូវបញ្ជូនទៅ Kumamoto ជាជំនួយសម្រាប់គ្រោះរញ្ជួយដីឆ្នាំ 2026។ ទឹកចិត្តរបស់អ្នកនឹងក្លាយជាស្នាមញញឹមសម្រាប់នរណាម្នាក់នៅឆ្ងាយ។",cert_from:"ពីកុមារកម្ពុជា និងកាបូឆាម៉ុន<br>Sopheakmongkol Global Institute",welcome:"សូមស្វាគមន៍!",sub:"កាបូឆាម៉ុនកំពុងរង់ចាំអ្នក!",gift:"ត្រាប្រាក់រង្វាន់សម្រាប់អ្នក! មើលលិខិតឆ្លងដែនរបស់អ្នក!",g_memory:"ហ្គេមចងចាំ (ងាយ)",g_post:"ធ្វើកាតប៉ុស្តាល់",g_face:"ថតរូបផ្ទាំងមុខ",g_color:"លាបពណ៌",g_spot:"រកភាពខុសគ្នា",g_pass:"លិខិតឆ្លងដែនពិភពលោក",v_birth:"រឿងកំណើតកាបូឆាម៉ុន",v_song:"បទចម្រៀងប្រធានបទ (វីដេអូ)",v_more:"វីដេអូតួអង្គ (គេហទំព័រផ្លូវការ)",r_story:"រឿងកាបូឆាម៉ុន",r_zukan:"សៀវភៅតួអង្គ",s_song:"ទៅមុខ កាបូឆាម៉ុន!",s_en:"បទចម្រៀងប្រធានបទ (អង់គ្លេស)",s_plaza:"ទីលានចម្រៀង",l_drag:"អូសពាក្យ",l_count:"រាប់លេខ 1-10",m_cert:"ធ្វើលិខិតថ្លែងអំណរគុណ",m_cookie:"នំខូគីកាបូឆាម៉ុន",home:"គេហទំព័រផ្លូវការ"},
+zh:{cert_h:"感谢状",cert_p:"感谢您购买南瓜萌饼干。部分销售额将作为2026年熊本地震的支援送往熊本。您的心意，将化作远方某个人的笑容。",cert_from:"柬埔寨的孩子们与南瓜萌敬上<br>Sopheakmongkol Global Institute",welcome:"欢迎！",sub:"南瓜萌一直在等你！",gift:"送你一枚奖励印章！快看你的护照！",g_memory:"记忆游戏（简单）",g_post:"制作明信片",g_face:"脸部合影",g_color:"涂色",g_spot:"找不同",g_pass:"世界护照",v_birth:"南瓜萌的诞生物语",v_song:"主题曲（音乐视频）",v_more:"角色视频（官方网站）",r_story:"南瓜萌的故事",r_zukan:"角色图鉴",s_song:"前进！南瓜萌！",s_en:"主题曲（英文版）",s_plaza:"歌曲广场",l_drag:"拖动词语",l_count:"数数 1-10",m_cert:"制作感谢状",m_cookie:"南瓜萌饼干",home:"官方网站"}
+};
+const JA={};document.querySelectorAll('[data-i18n]').forEach(e=>JA[e.dataset.i18n]=e.textContent);
+function setLang(l){document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;e.textContent=(l==='ja'?JA[k]:(D[l]&&D[l][k])||JA[k]);});document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));try{localStorage.setItem('kabo-happy-lang',l);}catch(e){}}
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+(function(){let l='ja';try{l=localStorage.getItem('kabo-happy-lang')||((navigator.language||'ja').slice(0,2));}catch(e){}
+ if(l.startsWith('en'))l='en';else if(l.startsWith('km'))l='km';else if(l.startsWith('zh'))l='zh';else l='ja';setLang(l);})();
+</script>
+</body>
+</html>
