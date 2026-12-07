@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>かずカード | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:10px 0}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 14px}
+.modes{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.modes button{font:inherit;font-size:18px;font-weight:800;padding:10px 22px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.modes button.on{background:#FF8A1E;color:#fff}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
+.chip{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:3px 12px 3px 3px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.chip svg{display:block}
+.cards{display:flex;align-items:center;justify-content:center;gap:10px}
+.card{background:#fff;border:3px solid #FFD9A8;border-radius:20px;min-height:130px;min-width:120px;flex:1;
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px;padding:14px}
+.plus{font-size:34px;font-weight:900;color:#FF8A1E;flex:none}
+.face{display:inline-block;animation:pop .3s}
+.face svg,.face img{display:block}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.q{font-size:20px;font-weight:700;margin:16px 0 8px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:30px;font-weight:800;padding:14px;border:3px solid #FF8A1E;
+  border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer}
+.choices button:disabled{opacity:.45}
+.choices button.right{background:#D8F5C8;border-color:#58A700}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:16px;min-height:120px}
+.feedback .big{font-size:52px;font-weight:900;color:#FF8A1E}
+.feedback .words{font-size:17px;line-height:1.7}
+.feedback .words b{color:#FF8A1E}
+.feedback .breakdown{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:12px;margin:10px 0;
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px}
+.nextbtn{margin-top:10px;font-size:18px;font-weight:700;padding:12px 28px;border:none;
+  border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">🎃 カボチャモン かずカード</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">Jr.は1、カボチャモンは5、二郎神カボチャモンは10！顔を数えて、かずを当てよう！</p>
+<div class="modes">
+  <button type="button" id="modeRead" class="on" data-i18n="mode_read">📖 よむ</button>
+  <button type="button" id="modeAdd" data-i18n="mode_add">➕ たす</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="bar"><span class="pill" id="round">ラウンド 1 / 10</span><span class="pill" id="stars">⭐ 0</span></div>
+<div id="game">
+  <div class="cards" id="cards"></div>
+  <p class="q" id="q" data-i18n="q_read">カードは いくつかな？</p>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="fb"></div>
+</div>
+<div id="end" class="endcard hidden">
+  <div style="font-size:56px" id="endface">🎉</div>
+  <div class="score" id="endscore"></div>
+  <p id="endmsg"></p>
+  <button class="nextbtn" onclick="startGame()" data-i18n="again">もういちど遊ぶ</button>
+</div>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ---- */
+var STR={"again":{"en":"Play again","ja":"もういちど遊ぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"correct":{"en":"Correct! Great job! 🎉","ja":"せいかい！すごいね！🎉","km":"ត្រូវហើយ! ពូកែណាស់! 🎉","zh":"答对啦！你真棒！🎉"},"end_good":{"en":"Good job! Let's try again!","ja":"よくがんばったね！もういちど挑戦してみよう！","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真棒！再挑战一次吧！"},"end_great":{"en":"Amazing! Almost perfect!","ja":"すごい！あと少しでパーフェクト！","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"太棒啦！就差一点点满分了！"},"end_perfect":{"en":"Perfect! Even Kabochamon is surprised! 🏆","ja":"パーフェクト！カボチャモンもびっくり！🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"满分！连南瓜萌都惊呆啦！🏆"},"end_try":{"en":"Good try! Let's practice together with Kabochamon!","ja":"がんばったね！カボチャモンと一緒に練習しよう！","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很棒哦！和南瓜萌一起再练练吧！"},"h1":{"en":"🎃 Kabochamon Number Cards","ja":"🎃 カボチャモン かずカード","km":"🎃 កាតលេខកាបូឆាម៉ុន","zh":"🎃 南瓜萌数字卡"},"how":{"en":"A big face is 5, a small face is 1","ja":"大きい顔は5、小さい顔は1だよ","km":"មុខធំ = 5 មុខតូច = 1","zh":"大脸是5，小脸是1"},"jiro_is":{"en":"A golden face is 10!","ja":"金の顔は10だよ！","km":"មុខពណ៌មាស = 10!","zh":"金色的脸是10哦！"},"legend_jr":{"en":"Jr. = 1","ja":"Jr. = 1","km":"Jr. = 1","zh":"Jr. = 1"},"legend_kabo":{"en":"Kabochamon = 5","ja":"カボチャモン = 5","km":"កាបូឆាម៉ុន = 5","zh":"南瓜萌 = 5"},"legend_jiro":{"en":"Jiro-shin = 10","ja":"二郎神 = 10","km":"ជីរ៉ូសិន = 10","zh":"二郎神 = 10"},"mode_add":{"en":"➕ Add","ja":"➕ たす","km":"➕ បូក","zh":"➕ 加一加"},"mode_read":{"en":"📖 Read","ja":"📖 よむ","km":"📖 អាន","zh":"📖 读一读"},"next":{"en":"Next →","ja":"つぎへ →","km":"បន្ទាប់ →","zh":"下一题 →"},"q_add":{"en":"What is the total of the two cards?","ja":"2まいの カードを たすと？","km":"បូកកាតទាំងពីរ បានប៉ុន្មាន?","zh":"两张卡片加起来是几？"},"q_read":{"en":"What number is on the card?","ja":"カードは いくつかな？","km":"នៅលើកាតជាលេខប៉ុន្មាន?","zh":"卡片上是几呢？"},"round":{"en":"Round {n} / 10","ja":"ラウンド {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} / 10 轮"},"sub":{"en":"Jr. is 1, Kabochamon is 5, Jiro-shin is 10! Count the faces and guess the number!","ja":"Jr.は1、カボチャモンは5、二郎神カボチャモンは10！顔を数えて、かずを当てよう！","km":"ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10! តោះរាប់មុខ ហើយទាយលេខ!","zh":"Jr. 是1，南瓜萌是5，二郎神是10！数一数脸蛋，猜猜是几吧！"},"sum_show":{"en":"{a} + {b} = {s}","ja":"{a} + {b} = {s}","km":"{a} + {b} = {s}","zh":"{a} + {b} = {s}"},"title":{"en":"Number Cards | Kabochamon","ja":"かずカード | カボチャモン","km":"កាតលេខ | កាបូឆាម៉ុន","zh":"数字卡 | 南瓜萌"},"visual_eq":{"en":"{t} ten(s), {r} left over","ja":"10が {t}こ、のこり {r}","km":"មាន 10 ចំនួន {t} ហើយសល់ {r}","zh":"有 {t} 个10，还剩 {r}"},"visual_is":{"en":"Look — {s} looks like this!","ja":"「{s}」は、こう見えるよ！","km":"«{s}» មើលទៅបែបនេះ!","zh":"「{s}」看起来是这样的！"},"wrong":{"en":"Not quite. Look again! 👀","ja":"ちがうよ。もういちど よく見てみてね 👀","km":"មិនទាន់ត្រូវទេ។ មើលម្ដងទៀតណា! 👀","zh":"还没答对哦，再仔细看看吧！👀"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+renderLegend();
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+/* ---- faces (inline SVG, CHARACTER LOCK: orange round pumpkin head, bear ears, green vine/leaves, big friendly eyes, reddish cheeks) ---- */
+function faceKabo(size){
+return '<img src="face-kabo.webp" width="'+size+'" alt="Kabochamon" style="height:auto">';
+}
+function faceJr(size){
+return '<img src="face-jr.webp" width="'+size+'" alt="Kabochamon Jr." style="height:auto">';
+}
+function faceJiro(size){
+return '<img src="face-jiro.webp" width="'+size+'" alt="Jiro-shin Kabochamon" style="height:auto">';
+}
+/* value n (1-9) = floor(n/5) big Kabochamon faces + n%5 small Jr. faces */
+function facesFor(n){
+var bigs=Math.floor(n/5),smalls=n%5,h="";
+for(var i=0;i<bigs;i++){h+='<span class="face">'+faceKabo(72)+'</span>';}
+for(var j=0;j<smalls;j++){h+='<span class="face">'+faceJr(50)+'</span>';}
+return h;
+}
+/* sum s (2-18) = Jiro faces (10s) + Kabochamon faces (5s) + Jr. faces (1s) */
+function sumParts(s){
+var tens=Math.floor(s/10),rem=s%10,bigs=Math.floor(rem/5),smalls=rem%5,h="";
+for(var i=0;i<tens;i++){h+='<span class="face">'+faceJiro(72)+'</span>';}
+for(var j=0;j<bigs;j++){h+='<span class="face">'+faceKabo(72)+'</span>';}
+for(var k=0;k<smalls;k++){h+='<span class="face">'+faceJr(50)+'</span>';}
+return {html:h,tens:tens,rem:rem};
+}
+function renderLegend(){
+var el=document.getElementById("legend");if(!el)return;
+el.innerHTML='<span class="chip"><span class="face">'+faceJr(30)+'</span>'+t("legend_jr")+'</span>'
++'<span class="chip"><span class="face">'+faceKabo(30)+'</span>'+t("legend_kabo")+'</span>'
++'<span class="chip"><span class="face">'+faceJiro(30)+'</span>'+t("legend_jiro")+'</span>';
+}
+/* ---- game ---- */
+var MODE="read",order=[],pairs=[],round=0,score=0,answer=0,answered=false,lastAB=null;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function setMode(m){
+MODE=(m==="add")?"add":"read";
+document.getElementById("modeRead").classList.toggle("on",MODE==="read");
+document.getElementById("modeAdd").classList.toggle("on",MODE==="add");
+startGame();
+}
+document.getElementById("modeRead").addEventListener("click",function(){setMode("read");});
+document.getElementById("modeAdd").addEventListener("click",function(){setMode("add");});
+function startGame(){
+if(MODE==="read"){
+  order=shuffle([1,2,3,4,5,6,7,8,9]);order.push(1+Math.floor(Math.random()*9));
+}else{
+  pairs=[];for(var i=0;i<10;i++){pairs.push([1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9)]);}
+}
+round=0;score=0;lastAB=null;
+document.getElementById("end").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+nextRound();
+}
+function makeChoices(ans,min,max){
+var opts=new Set([ans]);
+var guard=0;
+while(opts.size<4&&guard<200){guard++;
+  var d=[-2,-1,1,2,3,-3][Math.floor(Math.random()*6)];
+  var c=ans+d;
+  if(c>=min&&c<=max){opts.add(c);}
+}
+while(opts.size<4){var r=min+Math.floor(Math.random()*(max-min+1));opts.add(r);}
+return shuffle(Array.from(opts));
+}
+function nextRound(){
+answered=false;lastAB=null;
+document.getElementById("round").textContent=t("round",{n:round+1});
+document.getElementById("stars").textContent="⭐ "+score;
+document.getElementById("fb").innerHTML="";
+var cards=document.getElementById("cards");
+var q=document.getElementById("q");
+var opts;
+if(MODE==="read"){
+  answer=order[round];
+  cards.innerHTML='<div class="card">'+facesFor(answer)+'</div>';
+  q.setAttribute("data-i18n","q_read");q.textContent=t("q_read");
+  opts=makeChoices(answer,1,9);
+}else{
+  var a=pairs[round][0],b=pairs[round][1];
+  answer=a+b;lastAB={a:a,b:b,s:answer};
+  cards.innerHTML='<div class="card">'+facesFor(a)+'</div><span class="plus">+</span><div class="card">'+facesFor(b)+'</div>';
+  q.setAttribute("data-i18n","q_add");q.textContent=t("q_add");
+  opts=makeChoices(answer,2,18);
+}
+var ch=document.getElementById("choices");ch.innerHTML="";
+opts.forEach(function(n){
+  var btn=document.createElement("button");btn.textContent=n;
+  btn.onclick=function(){pick(btn,n);};ch.appendChild(btn);
+});
+}
+function pick(btn,n){
+if(answered)return;
+if(n===answer){
+  answered=true;score++;
+  btn.classList.add("right");
+  document.querySelectorAll("#choices button").forEach(function(b){b.disabled=true;});
+  document.getElementById("stars").textContent="⭐ "+score;
+  var html='<div class="big">'+answer+'</div><div class="words">'+t("correct")+'</div>';
+  if(MODE==="add"&&lastAB){
+    var p=sumParts(lastAB.s);
+    html+='<div class="words">'+t("visual_is",{s:lastAB.s})+'</div>'
+      +'<div class="breakdown">'+p.html+'</div>'
+      +'<div class="words"><b>'+t("sum_show",{a:lastAB.a,b:lastAB.b,s:lastAB.s})+'</b>'
+      +(lastAB.s>=10?'<br>'+t("visual_eq",{t:p.tens,r:p.rem}):"")+'</div>';
+  }
+  html+='<button class="nextbtn" onclick="afterRound()">'+t("next")+'</button>';
+  document.getElementById("fb").innerHTML=html;
+}else{
+  btn.classList.add("wrong");btn.disabled=true;
+  document.getElementById("fb").innerHTML='<div class="words">'+t("wrong")+'</div>';
+}
+}
+function afterRound(){
+round++;
+if(round>=10){showEnd();}else{nextRound();}
+}
+function showEnd(){
+document.getElementById("game").classList.add("hidden");
+var e=document.getElementById("end");e.classList.remove("hidden");
+document.getElementById("endscore").textContent=score+" / 10";
+var msg=score===10?t("end_perfect"):
+  score>=7?t("end_great"):
+  score>=4?t("end_good"):t("end_try");
+document.getElementById("endmsg").textContent=msg;
+document.getElementById("endface").textContent=score>=7?"🎉":"😊";
+}
+startGame();
+window.onLangChange=function(){
+document.getElementById("round").textContent=t("round",{n:round+1});
+renderLegend();
+var q=document.getElementById("q");
+q.textContent=t(MODE==="read"?"q_read":"q_add");
+};
+(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;applyLang();})();
+</script></body></html>
