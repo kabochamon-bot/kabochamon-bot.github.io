@@ -26,25 +26,45 @@ h1{font-size:1.5rem;text-align:center;margin:8px 0 2px}
 .note{text-align:center;font-size:.8rem;color:#8A6D4A;margin-top:16px;line-height:1.6}
 .reset{text-align:center;margin-top:10px}
 .reset button{background:none;border:none;color:#B0A090;font-size:.8rem;text-decoration:underline;cursor:pointer}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎫 カボチャモン<br>ワールドパスポート</h1>
+  <h1 data-i18n="h1">🎫 カボチャモン<br>ワールドパスポート</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
   <p class="sub">FROM CAMBODIA TO THE WORLD</p>
   <div class="count" id="count">スタンプ 0 / 8</div>
   <div class="grid" id="grid"></div>
   <div class="cert" id="cert">
-    <h2>🌟 笑顔マスター認定証 🌟</h2>
-    <p>8つのスタンプを集めました！</p>
-    <p>あなたはカボチャモンの笑顔マスターです。</p>
-    <p style="font-weight:700">負けんばい！ Overcome!</p>
+    <h2 data-i18n="cert_h">🌟 笑顔マスター認定証 🌟</h2>
+    <p data-i18n="cert_p1">8つのスタンプを集めました！</p>
+    <p data-i18n="cert_p2">あなたはカボチャモンの笑顔マスターです。</p>
+    <p style="font-weight:700" data-i18n="cert_p3">負けんばい！ Overcome!</p>
   </div>
-  <p class="note">スタンプは、この端末の中だけに保存されます。<br>アカウント登録はいりません。個人情報は集めません。</p>
-  <a class="back" href="../index.html">← カボチャモンワールドへもどる</a>
-  <div class="reset"><button id="reset">パスポートをリセットする</button></div>
+  <p class="note"><span data-i18n="note1">スタンプは、この端末の中だけに保存されます。</span><br><span data-i18n="note2">アカウント登録はいりません。個人情報は集めません。</span></p>
+  <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドへもどる</a>
+  <div class="reset"><button id="reset" data-i18n="reset">パスポートをリセットする</button></div>
 </div>
 <script>
+/* ---- i18n (ja/en/km/zh) ---- */
+var STR={"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドへもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"cert_h":{"en":"🌟 Smile Master Certificate 🌟","ja":"🌟 笑顔マスター認定証 🌟","km":"🌟 បណ្ណទទួលស្គាល់អ្នកពូកែញញឹម (Smile Master) 🌟","zh":"🌟 微笑大师荣誉证书 🌟"},"cert_p1":{"en":"You collected all 8 stamps!","ja":"8つのスタンプを集めました！","km":"ប្រមូលបានត្រាគ្រប់ទាំង 8 ហើយ!","zh":"恭喜你集齐了全部 8 枚印章！"},"cert_p2":{"en":"You are Kabochamon's Smile Master.","ja":"あなたはカボチャモンの笑顔マスターです。","km":"អ្នកបានក្លាយជាអ្នកពូកែញញឹមរបស់កាបូឆាម៉ុនហើយ!","zh":"恭喜你成为南瓜萌世界的微笑大师！"},"cert_p3":{"en":"Overcome! Overcome!","ja":"負けんばい！ Overcome!","km":"តស៊ូតស៊ូ! Overcome!","zh":"绝不认输！Overcome!"},"confirm":{"en":"Delete all passport stamps?","ja":"パスポートのスタンプを全部消しますか？","km":"តើអ្នកពិតជាចង់លុបត្រាទាំងអស់ក្នុងលិខិតឆ្លងដែនមែនទេ?","zh":"确定要清除护照上的所有印章吗？"},"count":{"en":"Stamps {n} / 8","ja":"スタンプ {n} / 8","km":"ត្រា {n} / 8","zh":"印章：{n} / 8"},"h1":{"en":"🎫 Kabochamon<br>World Passport","ja":"🎫 カボチャモン<br>ワールドパスポート","km":"🎫 លិខិតឆ្លងដែន<br>ពិភពកាបូឆាម៉ុន","zh":"🎫 南瓜萌<br>世界护照"},"happy_how":{"en":"A special stamp only for those who came from the Happy Card or cookie QR code","ja":"Happy Card・クッキーのQRから来てくれた人だけの特別スタンプ","km":"ត្រាពិសេសសម្រាប់តែអ្នកដែលបានចូលមកតាមរយៈការស្កេនកូដ QR នៅលើ Happy Card ឬនំខូគីប៉ុណ្ណោះ។","zh":"扫描 Happy Card 或曲奇饼干上的二维码，即可获得专属特别印章！"},"happy_name":{"en":"Happy Bonus","ja":"ハッピー・ボーナス","km":"រង្វាន់ពិសេស Happy","zh":"快乐奖励"},"listen":{"en":"Listen","ja":"歌を聞く","km":"ស្ដាប់ចម្រៀង","zh":"听歌"},"make":{"en":"Make","ja":"作る","km":"បង្កើត","zh":"动手制作"},"note1":{"en":"Stamps are saved only on this device.","ja":"スタンプは、この端末の中だけに保存されます。","km":"ត្រាទាំងអស់ត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។","zh":"所有印章仅保存在当前设备上。"},"note2":{"en":"No account needed. We collect no personal information.","ja":"アカウント登録はいりません。個人情報は集めません。","km":"មិនចាំបាច់បង្កើតគណនីទេ។ យើងមិនប្រមូលព័ត៌មានផ្ទាល់ខ្លួនឡើយ។","zh":"无需注册账号，我们不会收集个人信息。"},"play":{"en":"Play","ja":"遊ぶ","km":"លេង","zh":"去玩吧"},"reset":{"en":"Reset passport","ja":"パスポートをリセットする","km":"កំណត់លិខិតឆ្លងដែនឡើងវិញ","zh":"重置护照"},"stamp_color_how":{"en":"Save an online coloring page","ja":"オンラインぬりえを保存しよう","km":"ផាត់ពណ៌អនឡាញ រួចរក្សាទុករូបភាពណា!","zh":"完成并保存一幅在线涂色作品吧！"},"stamp_color_name":{"en":"Little Artist","ja":"小さな芸術家","km":"វិចិត្រករតូច","zh":"小小艺术家"},"stamp_counting_how":{"en":"Play Counting 1-10 to the end","ja":"かずかぞえ 1-10を最後まで遊ぼう","km":"លេងល្បែងរាប់លេខពី 1 ដល់ 10 រហូតដល់ចប់ណា!","zh":"完成「快乐数数 1-10」的全部挑战吧！"},"stamp_counting_name":{"en":"Counting Master","ja":"かずの達人","km":"អ្នកពូកែរាប់លេខ","zh":"数数达人"},"stamp_dragword_how":{"en":"Play Drag the Word to the end","ja":"ことばをドラッグを最後まで遊ぼう","km":"លេងល្បែងអូសពាក្យផ្គូផ្គងរូបភាពរហូតដល់ចប់ណា!","zh":"完成「词语拖拖乐」的全部挑战吧！"},"stamp_dragword_name":{"en":"Word Master","ja":"ことばの達人","km":"អ្នកពូកែពាក្យ","zh":"词语达人"},"stamp_memory_how":{"en":"Clear Memory Match","ja":"メモリーマッチをクリアしよう","km":"ផ្គូផ្គងកាតឱ្យបានគ្រប់គូណា!","zh":"完成「记忆翻翻乐」挑战吧！"},"stamp_memory_name":{"en":"Memory Master","ja":"記憶の達人","km":"អ្នកពូកែចងចាំ","zh":"记忆达人"},"stamp_postcard_how":{"en":"Make and save a postcard","ja":"ポストカードを作って保存しよう","km":"បង្កើតកាតប៉ុស្តាល់ រួចរក្សាទុកណា!","zh":"制作并保存一张属于自己的明信片吧！"},"stamp_postcard_name":{"en":"Postcard Maker","ja":"ポストカード作家","km":"អ្នកច្នៃកាតប៉ុស្តាល់","zh":"明信片设计师"},"stamp_song_how":{"en":"Tap \"I listened!\" in the Song Plaza","ja":"歌の広場で「きいたよ」を押そう","km":"ចុច «បានស្ដាប់ហើយ!» នៅក្នុងសួនចម្រៀងណា!","zh":"在歌曲广场点击「听完啦」！"},"stamp_song_name":{"en":"Song Master","ja":"歌の名人","km":"អ្នកពូកែចម្រៀង","zh":"歌唱达人"},"stamp_spot_how":{"en":"Clear Spot the Difference (Castle)","ja":"間違い探し（お城）をクリアしよう","km":"រកចំណុចខុសគ្នាទាំងអស់ក្នុងល្បែងរូបប្រាសាទណា!","zh":"找出「城堡找不同」中的所有不同之处吧！"},"stamp_spot_name":{"en":"Detective","ja":"名探偵","km":"អ្នកស៊ើបអង្កេតដ៏ឆ្នើម","zh":"名侦探"},"stamp_welcome_how":{"en":"You came to Kabochamon World","ja":"カボチャモンワールドに来たよ","km":"បានមកដល់ពិភពកាបូឆាម៉ុនហើយ!","zh":"欢迎来到南瓜萌世界！"},"stamp_welcome_link":{"en":"Go to World","ja":"ワールドへ行く","km":"ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"前往南瓜萌世界"},"stamp_welcome_name":{"en":"Nice to meet you","ja":"はじめまして","km":"រីករាយដែលបានស្គាល់!","zh":"初次见面"},"title":{"en":"Kabochamon World Passport","ja":"カボチャモン ワールドパスポート","km":"លិខិតឆ្លងដែននៃពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界护照"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+var STAMPS_T={"welcome":{"en":{"name":"Nice to meet you","how":"You came to Kabochamon World","linkText":"Go to World"},"km":{"name":"រីករាយដែលបានស្គាល់","how":"អ្នកបានមកដល់ពិភពកាបូឆាម៉ុនហើយ","linkText":"ទៅកាន់ពិភព"},"zh":{"name":"初次见面","how":"你来到了南瓜萌世界","linkText":"去世界"}},"memory":{"en":{"name":"Memory Master","how":"Clear Memory Match","linkText":"Play"},"km":{"name":"អ្នកជំនាញការចងចាំ","how":"សូមឆ្លងកាត់ល្បែងផ្គូផ្គងកាត","linkText":"លេង"},"zh":{"name":"记忆达人","how":"通关记忆配对","linkText":"玩"}},"spot":{"en":{"name":"Detective","how":"Clear Spot the Difference (Castle)","linkText":"Play"},"km":{"name":"អ្នកស៊ើបអង្កេត","how":"សូមឆ្លងកាត់ហ្គេមរកចំណុចខុសគ្នា (ប្រាសាទ)","linkText":"លេង"},"zh":{"name":"名侦探","how":"通关找不同（城堡）","linkText":"玩"}},"color":{"en":{"name":"Little Artist","how":"Save an online coloring page","linkText":"Play"},"km":{"name":"វិចិត្រករតូច","how":"សូមរក្សាទុករូបផាត់ពណ៌អនឡាញ","linkText":"លេង"},"zh":{"name":"小小艺术家","how":"保存一幅在线涂色作品","linkText":"玩"}},"counting":{"en":{"name":"Counting Master","how":"Play Counting 1-10 to the end","linkText":"Play"},"km":{"name":"អ្នកជំនាញការរាប់","how":"សូមលេងការរាប់ 1-10 រហូតដល់ចប់","linkText":"លេង"},"zh":{"name":"数数达人","how":"玩数数 1-10 到最后","linkText":"玩"}},"dragword":{"en":{"name":"Word Master","how":"Play Drag the Word to the end","linkText":"Play"},"km":{"name":"អ្នកជំនាញភាសា","how":"សូមលេងហ្គេមអូសពាក្យរហូតដល់ចប់","linkText":"លេង"},"zh":{"name":"语言达人","how":"玩拖动词语到最后","linkText":"玩"}},"postcard":{"en":{"name":"Postcard Maker","how":"Make and save a postcard","linkText":"Make"},"km":{"name":"អ្នកបង្កើតកាតប៉ុស្តាល់","how":"សូមបង្កើត និងរក្សាទុកកាតប៉ុស្តាល់មួយ","linkText":"បង្កើត"},"zh":{"name":"明信片作家","how":"制作并保存一张明信片","linkText":"制作"}},"song":{"en":{"name":"Song Master","how":"Tap \"I listened!\" in the Song Plaza","linkText":"Listen"},"km":{"name":"អ្នកជំនាញចម្រៀង","how":"សូមចុច \"ខ្ញុំបានស្តាប់ហើយ!\" នៅទីលានចម្រៀង","linkText":"ស្តាប់"},"zh":{"name":"歌曲名人","how":"在歌曲广场点击「我听了」","linkText":"听歌"}}};function st2(o){if(LANG=="ja")return{name:o.name,how:o.how,linkText:o.linkText};var d=(STAMPS_T[o.k]||{})[LANG];return d||{name:o.name,how:o.how,linkText:o.linkText};}
 var STAMPS=[
  {k:'welcome',ico:'🎃',name:'はじめまして',how:'カボチャモンワールドに来たよ',link:'../index.html',linkText:'ワールドへ行く'},
  {k:'memory',ico:'🃏',name:'記憶の達人',how:'メモリーマッチをクリアしよう',link:'memory-match.html',linkText:'遊ぶ'},
@@ -61,22 +81,24 @@ function render(){
  STAMPS.forEach(function(t){
    var got=!!s[t.k]; if(got) n++;
    var d=document.createElement('div'); d.className='stamp'+(got?' got':'');
-   d.innerHTML='<div class="ico">'+t.ico+'</div><h3>'+t.name+'</h3><p>'+t.how+'</p>'+
-     (got?'<div class="date">✓ '+s[t.k]+'</div>':'<p><a href="'+t.link+'">'+t.linkText+' →</a></p>');
+   var tx=st2(t);d.innerHTML='<div class="ico">'+t.ico+'</div><h3>'+tx.name+'</h3><p>'+tx.how+'</p>'+
+     (got?'<div class="date">✓ '+s[t.k]+'</div>':'<p><a href="'+withLang(t.link)+'">'+tx.linkText+' →</a></p>');
    g.appendChild(d);
  });
  if(s.happy){
    var b=document.createElement('div'); b.className='stamp got'; b.style.gridColumn='1 / -1'; b.style.background='#FFE9A8';
-   b.innerHTML='<div class="ico">🎁</div><h3>ハッピー・ボーナス</h3><p>Happy Card・クッキーのQRから来てくれた人だけの特別スタンプ</p><div class="date">✓ '+s.happy+'</div>';
+   b.innerHTML='<div class="ico">🎁</div><h3>'+t('happy_name')+'</h3><p>'+t('happy_how')+'</p><div class="date">✓ '+s.happy+'</div>';
    g.appendChild(b);
  }
- document.getElementById('count').textContent='スタンプ '+n+' / 8';
+ document.getElementById('count').textContent=t('count',{n:n});
  document.getElementById('cert').style.display=(n===8)?'block':'none';
 }
 document.getElementById('reset').addEventListener('click',function(){
- if(confirm('パスポートのスタンプを全部消しますか？')){try{localStorage.removeItem('kabo-passport');}catch(e){} render();}
+ if(confirm(t('confirm'))){try{localStorage.removeItem('kabo-passport');}catch(e){} render();}
 });
 render();
+window.onLangChange=function(){render();};
+(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;applyLang();})();
 </script>
 </body>
 </html>

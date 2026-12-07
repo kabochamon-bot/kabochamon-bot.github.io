@@ -23,27 +23,41 @@
 </style>
 </head>
 <body>
-  <h1>🏅 感謝状メーカー<span class="sub">CERTIFICATE MAKER</span></h1>
+  <h1><span data-i18n="h1">🏅 感謝状メーカー</span><span class="sub">CERTIFICATE MAKER</span></h1>
   <canvas id="cv" width="1280" height="905"></canvas>
   <div class="panel">
-    <label>感謝状のことば（Language）</label>
+    <label data-i18n="label_lang">感謝状のことば（Language）</label>
     <div class="langs">
       <button type="button" data-lang="ja" class="on">日本語</button>
       <button type="button" data-lang="en">English</button>
       <button type="button" data-lang="km">ខ្មែរ</button>
       <button type="button" data-lang="zh">中文</button>
     </div>
-    <label>相手の名前</label>
-    <input type="text" id="toName" placeholder="例：おかあさん">
-    <label>メッセージ</label>
+    <label data-i18n="label_to">相手の名前</label>
+    <input type="text" id="toName" placeholder="例：おかあさん" data-i18n-ph="ph_to">
+    <label data-i18n="label_msg">メッセージ</label>
     <select id="preset"></select>
     <textarea id="body"></textarea>
-    <label>贈り主</label>
-    <input type="text" id="fromName" placeholder="例：カボチャモンと学校のみんな">
+    <label data-i18n="label_from">贈り主</label>
+    <input type="text" id="fromName" placeholder="例：カボチャモンと学校のみんな" data-i18n-ph="ph_from">
   </div>
-  <button type="button" class="btn" id="save">💾 感謝状を保存する</button>
-  <p class="links"><a href="../index.html#play">← あそび・まなびに もどる</a></p>
+  <button type="button" class="btn" id="save" data-i18n="save">💾 感謝状を保存する</button>
+  <p class="links"><a href="../index.html#play" data-back="../index.html" data-hash="#play" data-i18n="back_play">← あそび・まなびに もどる</a></p>
 <script>
+/* ---- i18n (ja/en/km/zh) ---- */
+var STR={"back_play":{"en":"← Back to Play & Learn","ja":"← あそび・まなびに もどる","km":"← ត្រឡប់ទៅកន្លែងលេង និងរៀន","zh":"← 返回游玩与学习"},"h1":{"en":"🏅 Certificate Maker","ja":"🏅 感謝状メーカー","km":"🏅 បង្កើតបណ្ណថ្លែងអំណរគុណ","zh":"🏅 感谢状制作"},"label_from":{"en":"From","ja":"贈り主","km":"អ្នកជូន","zh":"赠送人"},"label_lang":{"en":"Certificate language (Language)","ja":"感謝状のことば（Language）","km":"ភាសាសម្រាប់បណ្ណថ្លែងអំណរគុណ (Language)","zh":"感谢状语言（Language）"},"label_msg":{"en":"Message","ja":"メッセージ","km":"សារ","zh":"寄语"},"label_to":{"en":"To (name)","ja":"相手の名前","km":"ឈ្មោះអ្នកទទួល","zh":"受赠人姓名"},"ph_from":{"en":"e.g. Kabochamon and everyone at school","ja":"例：カボチャモンと学校のみんな","km":"ឧទាហរណ៍៖ កាបូឆាម៉ុន និងអ្នកទាំងអស់គ្នានៅសាលា","zh":"例如：南瓜萌和学校里的小伙伴们"},"ph_to":{"en":"e.g. Mom","ja":"例：おかあさん","km":"ឧទាហរណ៍៖ ម៉ាក់","zh":"例如：妈妈"},"save":{"en":"💾 Save the certificate","ja":"💾 感謝状を保存する","km":"💾 រក្សាទុកបណ្ណថ្លែងអំណរគុណ","zh":"💾 保存感谢状"},"title":{"en":"Kabochamon Certificate Maker","ja":"カボチャモン 感謝状メーカー | Kabochamon Certificate Maker","km":"បង្កើតបណ្ណថ្លែងអំណរគុណជាមួយកាបូឆាម៉ុន | Kabochamon Certificate Maker","zh":"南瓜萌感谢状制作 | Kabochamon Certificate Maker"}};
+function t(k,v){var s=(STR[k]&&(STR[k][lang]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(lang==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+lang+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(lang==="km")?"km":(lang==="en"?"en":(lang==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===lang);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(lang==="ja"?"":"?lang="+lang)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
 var TEXTS = {
   ja: { title: "感謝状", sama: "様", presets: [
       "いつも笑顔と優しさをありがとう。あなたの温かい心に、心から感謝します。",
@@ -134,7 +148,7 @@ document.getElementById('preset').addEventListener('change', function(){
 document.querySelectorAll('.langs button').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('.langs button').forEach(function(x){ x.classList.remove('on'); });
-    b.classList.add('on'); lang = b.dataset.lang; fillPresets();
+    b.classList.add('on'); lang = b.dataset.lang; fillPresets(); applyLang();
   });
 });
 ['toName', 'fromName', 'body'].forEach(function(id){ document.getElementById(id).addEventListener('input', render); });
@@ -147,6 +161,7 @@ document.getElementById('save').addEventListener('click', function(){
   }, 'image/png');
 });
 fillPresets();
+(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh")){lang=q;document.querySelectorAll(".langs button").forEach(function(x){x.classList.toggle("on",x.dataset.lang===q);});fillPresets();}applyLang();})();
 </script>
 </body>
 </html>

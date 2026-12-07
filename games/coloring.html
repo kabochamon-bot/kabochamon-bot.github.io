@@ -21,21 +21,41 @@
   #tabs button { border:2px solid #E8871E; background:#fff; color:#B25F0E; border-radius:999px; padding:8px 16px; font-weight:800; font-size:.92rem; cursor:pointer; min-height:44px; }
   #tabs button.on { background:#E8871E; color:#fff; }
   .foot { margin-top:16px; font-size:.75rem; color:#A98B5F; text-align:center; }
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
 </style>
 </head>
 <body>
-  <h1>🎨 カボチャモン オンラインぬりえ<span class="sub">KABOCHAMON COLORING — ぬりえ 7まい</span></h1>
-  <div class="hintline">色を選んで、塗りたいところをタップしてね</div>
-  <div id="tabs"><button type="button" data-p="0" class="on">① カボチャモン（かんたん）</button><button type="button" data-p="1">② みんなと いっしょ</button><button type="button" data-p="2">③ おいのり</button><button type="button" data-p="3">④ ハート</button><button type="button" data-p="4">⑤ みんなの旗</button><button type="button" data-p="5">⑥ にじ</button><button type="button" data-p="6">⑦ LOVE</button></div>
+  <h1><span data-i18n="h1">🎨 カボチャモン オンラインぬりえ</span><span class="sub" data-i18n="sub">KABOCHAMON COLORING — ぬりえ 7まい</span></h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+  <div class="hintline" data-i18n="hint">色を選んで、塗りたいところをタップしてね</div>
+  <div id="tabs"><button type="button" data-p="0" class="on" data-i18n="tab_0">① カボチャモン（かんたん）</button><button type="button" data-p="1" data-i18n="tab_1">② みんなと いっしょ</button><button type="button" data-p="2" data-i18n="tab_2">③ おいのり</button><button type="button" data-p="3" data-i18n="tab_3">④ ハート</button><button type="button" data-p="4" data-i18n="tab_4">⑤ みんなの旗</button><button type="button" data-p="5" data-i18n="tab_5">⑥ にじ</button><button type="button" data-p="6" data-i18n="tab_6">⑦ LOVE</button></div>
   <canvas id="cv" width="900" height="985"></canvas>
   <div id="pal"></div>
   <div class="bar">
-    <button id="undo" type="button">↩️ もどす</button>
-    <button id="reset" type="button">🔀 白紙にもどす</button>
-    <button id="save" type="button">💾 保存する</button>
+    <button id="undo" type="button" data-i18n="undo">↩️ もどす</button>
+    <button id="reset" type="button" data-i18n="reset">🔀 白紙にもどす</button>
+    <button id="save" type="button" data-i18n="save">💾 保存する</button>
   </div>
   <div class="foot">KABOCHAMON — From Cambodia to the World!</div>
 <script>
+/* ---- i18n (ja/en/km/zh) ---- */
+var STR={"color_0":{"en":"Orange","ja":"オレンジ","km":"ពណ៌ទឹកក្រូច","zh":"橙色"},"color_1":{"en":"Yellow","ja":"きいろ","km":"ពណ៌លឿង","zh":"黄色"},"color_10":{"en":"Cream","ja":"クリーム","km":"ពណ៌ក្រែម","zh":"奶油色"},"color_11":{"en":"Gray","ja":"はいいろ","km":"ពណ៌ប្រផេះ","zh":"灰色"},"color_2":{"en":"Green","ja":"みどり","km":"ពណ៌បៃតង","zh":"绿色"},"color_3":{"en":"Dark green","ja":"こいみどり","km":"ពណ៌បៃតងចាស់","zh":"深绿色"},"color_4":{"en":"Brown","ja":"ちゃいろ","km":"ពណ៌ត្នោត","zh":"棕色"},"color_5":{"en":"Pink","ja":"ピンク","km":"ពណ៌ផ្កាឈូក","zh":"粉色"},"color_6":{"en":"Red","ja":"あか","km":"ពណ៌ក្រហម","zh":"红色"},"color_7":{"en":"Sky blue","ja":"そらいろ","km":"ពណ៌ខៀវមេឃ","zh":"天蓝色"},"color_8":{"en":"Blue","ja":"あお","km":"ពណ៌ខៀវ","zh":"蓝色"},"color_9":{"en":"Purple","ja":"むらさき","km":"ពណ៌ស្វាយ","zh":"紫色"},"color_white":{"en":"White","ja":"白","km":"ពណ៌ស","zh":"白色"},"eraser":{"en":"Eraser (White)","ja":"けしゴム（白）","km":"ជ័រលុប (ពណ៌ស)","zh":"橡皮擦（白色）"},"h1":{"en":"🎨 Kabochamon Online Coloring","ja":"🎨 カボチャモン オンラインぬりえ","km":"🎨 ផាត់ពណ៌អនឡាញជាមួយកាបូឆាម៉ុន","zh":"🎨 南瓜萌在线涂色"},"hint":{"en":"Pick a color, then tap the area you want to paint!","ja":"色を選んで、塗りたいところをタップしてね","km":"ជ្រើសរើសពណ៌ រួចចុចលើកន្លែងដែលចង់ផាត់ណា!","zh":"选好颜色，点击想涂色的地方吧！"},"reset":{"en":"🔀 Start over","ja":"🔀 白紙にもどす","km":"🔀 លុបពណ៌ទាំងអស់","zh":"🔀 清除所有颜色"},"save":{"en":"💾 Save","ja":"💾 保存する","km":"💾 រក្សាទុក","zh":"💾 保存"},"sub":{"en":"KABOCHAMON COLORING — 7 pages","ja":"KABOCHAMON COLORING — ぬりえ 7まい","km":"KABOCHAMON COLORING — រូបសម្រាប់ផាត់ពណ៌ 7 សន្លឹក","zh":"KABOCHAMON COLORING — 共 7 张涂色画"},"tab_0":{"en":"① Kabochamon (Easy)","ja":"① カボチャモン（かんたん）","km":"① កាបូឆាម៉ុន (ងាយស្រួល)","zh":"南瓜萌（简单）"},"tab_1":{"en":"② With everyone","ja":"② みんなと いっしょ","km":"② ជុំគ្នាជាមួយមិត្តភក្តិ","zh":"和大家在一起"},"tab_2":{"en":"③ Prayer","ja":"③ おいのり","km":"③ ការអធិស្ឋាន","zh":"祈祷"},"tab_3":{"en":"④ Heart","ja":"④ ハート","km":"④ បេះដូង","zh":"爱心"},"tab_4":{"en":"⑤ Flags of everyone","ja":"⑤ みんなの旗","km":"⑤ ទង់របស់យើងទាំងអស់គ្នា","zh":"我们的旗帜"},"tab_5":{"en":"⑥ Rainbow","ja":"⑥ にじ","km":"⑥ ឥន្ទធនូ","zh":"彩虹"},"tab_6":{"en":"⑦ LOVE","ja":"⑦ LOVE","km":"⑦ LOVE","zh":"LOVE"},"title":{"en":"Kabochamon Online Coloring","ja":"カボチャモン オンラインぬりえ | Kabochamon Coloring","km":"ផាត់ពណ៌អនឡាញជាមួយកាបូឆាម៉ុន | Kabochamon Coloring","zh":"南瓜萌在线涂色 | Kabochamon Coloring"},"undo":{"en":"↩️ Undo","ja":"↩️ もどす","km":"↩️ ត្រឡប់មួយជំហានក្រោយ","zh":"↩️ 撤销上一步"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+function cname(c){return LANG=="ja"?c[0]:c[LANG==="en"?1:(LANG==="km"?2:3)];}
 function stamp(k){try{var s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');if(!s[k]){s[k]=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(s));}}catch(e){}}
 
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -66,16 +86,16 @@ document.querySelectorAll('#tabs button').forEach(function(b){
   b.addEventListener('click', function(){ if (page !== +b.getAttribute('data-p')) setPage(+b.getAttribute('data-p')); });
 });
 var COLORS = [
-  ["オレンジ", 232, 122, 26], ["きいろ", 245, 197, 49], ["みどり", 95, 168, 60],
-  ["こいみどり", 46, 125, 50], ["ちゃいろ", 121, 85, 72], ["ピンク", 244, 143, 177],
-  ["あか", 229, 57, 53], ["そらいろ", 100, 181, 246], ["あお", 30, 136, 229],
-  ["むらさき", 149, 117, 205], ["クリーム", 255, 241, 205], ["はいいろ", 176, 190, 197]
+  ["オレンジ", "Orange", "ពណ៌ទឹកក្រូច", "橙色", 232, 122, 26], ["きいろ", "Yellow", "ពណ៌លឿង", "黄色", 245, 197, 49], ["みどり", "Green", "ពណ៌បៃតង", "绿色", 95, 168, 60],
+  ["こいみどり", "Dark green", "ពណ៌បៃតងចាស់", "深绿色", 46, 125, 50], ["ちゃいろ", "Brown", "ពណ៌ត្នោត", "棕色", 121, 85, 72], ["ピンク", "Pink", "ពណ៌ផ្កាឈូក", "粉色", 244, 143, 177],
+  ["あか", "Red", "ពណ៌ក្រហម", "红色", 229, 57, 53], ["そらいろ", "Sky blue", "ពណ៌ខៀវមេឃ", "天蓝色", 100, 181, 246], ["あお", "Blue", "ពណ៌ខៀវ", "蓝色", 30, 136, 229],
+  ["むらさき", "Purple", "ពណ៌ស្វាយ", "紫色", 149, 117, 205], ["クリーム", "Cream", "ពណ៌ក្រែម", "奶油色", 255, 241, 205], ["はいいろ", "Gray", "ពណ៌ប្រផេះ", "灰色", 176, 190, 197]
 ];
 var cur = COLORS[0], hist = [];
 var pal = document.getElementById('pal');
 COLORS.forEach(function(c, i){
   var b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (i === 0 ? ' on' : '');
-  b.title = c[0]; b.style.background = 'rgb(' + c[1] + ',' + c[2] + ',' + c[3] + ')';
+  b.title = c[0]; b._c = c; b.style.background = 'rgb(' + c[4] + ',' + c[5] + ',' + c[6] + ')';
   b.addEventListener('click', function(){
     cur = c;
     pal.querySelectorAll('.sw').forEach(function(x){ x.classList.remove('on'); });
@@ -85,7 +105,7 @@ COLORS.forEach(function(c, i){
 });
 var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'sw erase'; eb.textContent = '🧽'; eb.title = 'けしゴム（白）';
 eb.addEventListener('click', function(){
-  cur = ["白", 255, 255, 255];
+  cur = ["白", "White", "ពណ៌ស", "白色", 255, 255, 255];
   pal.querySelectorAll('.sw').forEach(function(x){ x.classList.remove('on'); });
   eb.classList.add('on');
 });
@@ -95,7 +115,7 @@ function fill(sx, sy){
   var data = ctx.getImageData(0, 0, W, H), px = data.data;
   var si = (sy * W + sx) * 4;
   var sr = px[si], sg = px[si+1], sb = px[si+2];
-  var fr = cur[1], fg = cur[2], fb = cur[3];
+  var fr = cur[4], fg = cur[5], fb = cur[6];
   if (sr === fr && sg === fg && sb === fb) return;
   hist.push(ctx.getImageData(0, 0, W, H));
   if (hist.length > 25) hist.shift();
@@ -147,6 +167,8 @@ document.getElementById('save').addEventListener('click', function(){
   a.href = cv.toDataURL('image/png');
   a.click(); stamp('color');
 });
+window.onLangChange=function(){pal.querySelectorAll('.sw').forEach(function(x){if(x._c)x.title=cname(x._c);});eb.title=t('eraser');};
+(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;applyLang();})();
 </script>
 </body>
 </html>

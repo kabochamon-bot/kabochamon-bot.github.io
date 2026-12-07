@@ -31,14 +31,16 @@ h1{font-size:24px;margin:8px 0 2px}
 .endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
 .back{display:inline-block;margin-top:18px;color:#8a6a4a}
 .hidden{display:none}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
 </style></head>
 <body><div class="wrap">
-<h1>🔢 かずかぞえ 1&ndash;10</h1>
-<p class="sub">カボチャモンを数えて、正しい数字をタップしよう！</p>
+<h1 data-i18n="h1">🔢 かずかぞえ 1&ndash;10</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">カボチャモンを数えて、正しい数字をタップしよう！</p>
 <div class="bar"><span class="pill" id="round">ラウンド 1 / 10</span><span class="pill" id="stars">⭐ 0</span></div>
 <div id="game">
   <div class="stage" id="stage"></div>
-  <p class="q">カボチャモンは何人いるかな？</p>
+  <p class="q" data-i18n="q">カボチャモンは何人いるかな？</p>
   <div class="choices" id="choices"></div>
   <div class="feedback" id="fb"></div>
 </div>
@@ -47,11 +49,28 @@ h1{font-size:24px;margin:8px 0 2px}
   <div class="score" id="endscore"></div>
   <p id="endmsg"></p>
   <p id="stampmsg" style="color:#B25F0E;font-weight:700"></p>
-  <button class="nextbtn" onclick="startGame()">もういちど遊ぶ</button>
+  <button class="nextbtn" onclick="startGame()" data-i18n="again">もういちど遊ぶ</button>
 </div>
-<a class="back" href="../index.html">← カボチャモンワールドにもどる</a>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
 <script>
+/* ---- i18n (ja/en/km/zh) ---- */
+var STR={"again":{"en":"Play again","ja":"もういちど遊ぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"alt":{"en":"Kabochamon","ja":"カボチャモン","km":"កាបូឆាម៉ុន","zh":"南瓜萌"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"correct":{"en":"Correct! Great job! 🎉","ja":"せいかい！すごいね！🎉","km":"ត្រូវហើយ! ពូកែណាស់! 🎉","zh":"答对啦！你真棒！🎉"},"end_good":{"en":"Good job! Let's try again!","ja":"よくがんばったね！もういちど挑戦してみよう！","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真棒！再挑战一次吧！"},"end_perfect":{"en":"Perfect! Even Kabochamon is surprised! 🏆","ja":"パーフェクト！カボチャモンもびっくり！🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"满分！连南瓜萌都惊呆啦！🏆"},"end_try":{"en":"Good try! Let's practice together with Kabochamon!","ja":"がんばったね！カボチャモンと一緒に練習しよう！","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很棒哦！和南瓜萌一起再练练吧！"},"h1":{"en":"🔢 Counting 1–10","ja":"🔢 かずかぞえ 1–10","km":"🔢 រាប់លេខពី 1 ដល់ 10","zh":"🔢 快乐数数 1–10"},"next":{"en":"Next →","ja":"つぎへ →","km":"បន្ទាប់ →","zh":"下一题 →"},"q":{"en":"How many Kabochamons are there?","ja":"カボチャモンは何人いるかな？","km":"តើមានកាបូឆាម៉ុនប៉ុន្មាននាក់?","zh":"这里有几只南瓜萌呢？"},"round":{"en":"Round {n} / 10","ja":"ラウンド {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} / 10 轮"},"stamp":{"en":"🎫 You got the \"Counting Master\" stamp in your passport!","ja":"🎫 パスポートに「かずの達人」スタンプが押されたよ！","km":"🎫 ទទួលបានត្រា «អ្នកពូកែរាប់លេខ» ក្នុងលិខិតឆ្លងដែនហើយ!","zh":"🎫 你的护照上盖上「数数达人」印章啦！"},"sub":{"en":"Count the Kabochamons and tap the right number!","ja":"カボチャモンを数えて、正しい数字をタップしよう！","km":"រាប់ចំនួនកាបូឆាម៉ុន រួចចុចលើលេខដែលត្រឹមត្រូវណា!","zh":"数一数有几只南瓜萌，再点击正确的数字吧！"},"title":{"en":"Counting 1-10 | Kabochamon","ja":"かずかぞえ 1-10 | カボチャモン","km":"រាប់លេខពី 1 ដល់ 10 | កាបូឆាម៉ុន","zh":"快乐数数 1-10 | 南瓜萌"},"wrong":{"en":"Not quite. Count again! 👀","ja":"ちがうよ。もういちど数えてみてね 👀","km":"មិនទាន់ត្រូវទេ។ សាករាប់ម្ដងទៀតណា! 👀","zh":"还没答对哦，再数一数吧！👀"},"end_great":{"ja":"すごい！あと少しでパーフェクト！","en":"Amazing! Almost perfect!","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"太棒啦！就差一点点满分了！"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
 var NUMS=[{n:1,en:"one",km:"មួយ",zh:"一"},
 {n:2,en:"two",km:"ពីរ",zh:"二"},
 {n:3,en:"three",km:"បី",zh:"三"},
@@ -74,11 +93,11 @@ function startGame(){
 function nextRound(){
   answered=false;
   answer=order[round];
-  document.getElementById('round').textContent='ラウンド '+(round+1)+' / 10';
+  document.getElementById('round').textContent=t('round',{n:round+1});
   document.getElementById('stars').textContent='⭐ '+score;
   document.getElementById('fb').innerHTML='';
   var st=document.getElementById('stage');st.innerHTML='';
-  for(var i=0;i<answer;i++){var im=document.createElement('img');im.src=KABO;im.alt='カボチャモン';st.appendChild(im);}
+  for(var i=0;i<answer;i++){var im=document.createElement('img');im.src=KABO;im.alt=t('alt');st.appendChild(im);}
   var opts=new Set([answer]);
   while(opts.size<4){opts.add(1+Math.floor(Math.random()*10));}
   var ch=document.getElementById('choices');ch.innerHTML='';
@@ -97,11 +116,11 @@ function pick(btn,n){
     document.getElementById('stars').textContent='⭐ '+score;
     document.getElementById('fb').innerHTML=
       '<div class="big">'+answer+'</div>'+
-      '<div class="words"><b>'+info.en+'</b> ・ '+info.km+' ・ '+info.zh+'<br>せいかい！すごいね！🎉</div>'+
-      '<button class="nextbtn" onclick="afterRound()">つぎへ →</button>';
+      '<div class="words"><b>'+info.en+'</b> ・ '+info.km+' ・ '+info.zh+'<br>'+t('correct')+'</div>'+
+      '<button class="nextbtn" onclick="afterRound()">'+t('next')+'</button>';
   }else{
     btn.classList.add('wrong');btn.disabled=true;
-    document.getElementById('fb').innerHTML='<div class="words">ちがうよ。もういちど数えてみてね 👀</div>';
+    document.getElementById('fb').innerHTML='<div class="words">'+t('wrong')+'</div>';
   }
 }
 function afterRound(){
@@ -112,14 +131,16 @@ function showEnd(){
   document.getElementById('game').classList.add('hidden');
   var e=document.getElementById('end');e.classList.remove('hidden');
   document.getElementById('endscore').textContent=score+' / 10';
-  var msg=score===10?'パーフェクト！カボチャモンもびっくり！🏆':
-    score>=7?'すごい！あと少しでパーフェクト！':
-    score>=4?'よくがんばったね！もういちど挑戦してみよう！':'がんばったね！カボチャモンと一緒に練習しよう！';
+  var msg=score===10?t('end_perfect'):
+    score>=7?t('end_great'):
+    score>=4?t('end_good'):t('end_try');
   document.getElementById('endmsg').textContent=msg;
   document.getElementById('endface').textContent=score>=7?'🎉':'😊';
   try{var pp=JSON.parse(localStorage.getItem('kabo-passport')||'{}');
     if(!pp.counting){pp.counting=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(pp));
-    document.getElementById('stampmsg').textContent='🎫 パスポートに「かずの達人」スタンプが押されたよ！';}}catch(e){}
+    document.getElementById('stampmsg').textContent=t('stamp');}}catch(e){}
 }
 startGame();
+window.onLangChange=function(){document.getElementById('round').textContent=t('round',{n:round+1});};
+(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;applyLang();})();
 </script></body></html>
