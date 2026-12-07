@@ -1119,6 +1119,7 @@
     var fsrc = FLY[lang] || FLY.ja;
     var ft = document.getElementById("flyerThumb"); if (ft) { ft.src = fsrc; }
     var ff = document.getElementById("flyerFull"); if (ff) { ff.src = fsrc; }
+    document.querySelectorAll('a[href^="games/"]').forEach(function(a){var u=a.getAttribute("href").split("?")[0];a.href=u+(lang==="ja"?"":"?lang="+lang);});
   }
   document.querySelectorAll(".langs button").forEach(function(b){
     b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
