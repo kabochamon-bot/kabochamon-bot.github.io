@@ -18,6 +18,8 @@ h1{font-size:24px;margin:8px 0 2px}
 .chip{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:3px 12px 3px 3px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
 .chip img{display:block}
 .grid .cell.hd img{display:block;margin:0 auto}
+.hdFaces{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;line-height:0}
+.hdFaces img{display:block}
 .grid{display:grid;gap:3px;margin:8px auto;max-width:600px}
 .grid .cell{aspect-ratio:1;border:2px solid #FFD9A8;border-radius:8px;background:#fff;
   font:inherit;font-weight:800;color:#5A3E2B;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
@@ -66,6 +68,7 @@ h1{font-size:24px;margin:8px 0 2px}
   <button type="button" id="challengeBtn" data-i18n="challenge">🏆 3かいチャレンジ</button>
 </div>
 <div class="legend" id="legend"></div>
+<p class="hint" data-i18n="legend_note">ひとつの顔が、1・5・10の数だよ。Jr.は小さく、カボチャモンは大きく描いてあるよ。顔をぜんぶ数えて、たしてね！</p>
 <div class="bar">
   <span class="pill"><img src="face-jr.webp" width="24" alt="Jr." style="height:auto"><span id="timer">⏱ 0:00</span></span>
   <span class="pill" id="mistakes">❌ 0</span>
@@ -103,7 +106,7 @@ h1{font-size:24px;margin:8px 0 2px}
 </div>
 <script>
 /* ---- i18n (ja/en/km/zh) ---- */
-var STR={"attempt_lbl":{"en":"Try {n}","ja":"{n}かいめ","km":"លើកទី {n}","zh":"第 {n} 次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"best":{"en":"🏆 Best {t}","ja":"🏆 ベスト {t}","km":"🏆 ល្អបំផុត {t}","zh":"🏆 最佳用时 {t}"},"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳用时 —"},"challenge":{"en":"🏆 3-Round Challenge","ja":"🏆 3かいチャレンジ","km":"🏆 បញ្ហាប្រឈម 3 ជុំ","zh":"🏆 3次挑战"},"clear":{"en":"⌫ Delete","ja":"⌫ けす","km":"⌫ លុប","zh":"⌫ 删除"},"enter":{"en":"✅ OK","ja":"✅ けってい","km":"✅ យល់ព្រម","zh":"✅ 确定"},"faster":{"en":"{s} seconds faster than last time!","ja":"まえより {s}びょう はやい！","km":"លឿនជាងលើកមុន {s} វិនាទី!","zh":"比上次快了 {s} 秒！"},"finish_msg":{"en":"All done! Amazing! 🎉","ja":"ぜんぶできたよ！すごいね！🎉","km":"ធ្វើបានទាំងអស់ហើយ! ពូកែណាស់! 🎉","zh":"全部做完啦！你真棒！🎉"},"game_short":{"en":"Picture-Grid Calculation","ja":"えマスけいさん","km":"គណនាក្រឡារូបភាព","zh":"看图方格计算"},"h1":{"en":"🎃 Kabochamon Picture-Grid Calculation","ja":"🎃 カボチャモン えマスけいさん","km":"🎃 កាបូឆាម៉ុន គណនាក្រឡារូបភាព","zh":"🎃 南瓜萌看图方格计算"},"hist_title":{"en":"Times for this grid","ja":"この問題のきろく","km":"កំណត់ត្រាសម្រាប់លំហាត់នេះ","zh":"本组练习记录"},"how":{"en":"Tap a cell, then tap the number buttons! Add the two faces' numbers!","ja":"マスをタップして、数字ボタンで答えを入れよう！顔の数をたしてね！","km":"ចុចក្រឡាមួយ រួចចុចប៊ូតុងលេខដើម្បីបញ្ចូលចម្លើយ! តោះបូកលេខរបស់មុខទាំងពីរ!","zh":"点击格子，再用数字按钮输入答案！把两个头像代表的数加起来吧！"},"legend_jiro":{"en":"Jiro-shin = 10","ja":"二郎神 = 10","km":"ជីរ៉ូសិន = 10","zh":"二郎神 = 10"},"legend_jr":{"en":"Jr. = 1","ja":"Jr. = 1","km":"Jr. = 1","zh":"Jr. = 1"},"legend_kabo":{"en":"Kabochamon = 5","ja":"カボチャモン = 5","km":"កាបូឆាម៉ុន = 5","zh":"南瓜萌 = 5"},"mistakes":{"en":"❌ Mistakes {n}","ja":"❌ まちがい {n}","km":"❌ ខុស {n}","zh":"❌ 答错 {n} 次"},"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},"newgrid":{"en":"🔀 New grid","ja":"🔀 あたらしい問題","km":"🔀 លំហាត់ថ្មី","zh":"🔀 换新题"},"nextround":{"en":"Next round →","ja":"つぎのラウンドへ →","km":"ទៅជុំបន្ទាប់ →","zh":"下一轮 →"},"progress":{"en":"{n} / {total} cells","ja":"{n} / {total} マス","km":"{n} / {total} ក្រឡា","zh":"{n} / {total} 格"},"ready":{"en":"The timer starts when you enter your first number!","ja":"数字を入れたら、タイマーがスタートするよ！","km":"នាឡិកានឹងចាប់ផ្តើម នៅពេលអ្នកបញ្ចូលលេខដំបូង!","zh":"输入第一个数字后，就开始计时啦！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_from":{"en":"Kabochamon World","ja":"カボチャモンワールド","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_level":{"en":"Level","ja":"レベル","km":"កម្រិត","zh":"难度"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_mode":{"en":"Mode","ja":"モード","km":"របៀប","zh":"模式"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_time":{"en":"Time","ja":"タイム","km":"ពេលវេលា","zh":"用时"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_lbl":{"en":"Round {n} / 3","ja":"ラウンド {n} / 3","km":"ជុំទី {n} / 3","zh":"第 {n} 轮 / 共 3 轮"},"same":{"en":"Same problem again","ja":"おなじ もんだいにもういちど","km":"លំហាត់ដដែលម្ដងទៀត","zh":"再做一次这组题"},"size_easy":{"en":"🌱 Easy 5×5","ja":"🌱 やさしい 5×5","km":"🌱 ងាយៗ 5×5","zh":"🌱 简单 5×5"},"size_first":{"en":"🌱 First steps 3×3","ja":"🌱 はじめて 3×3","km":"🌱 ដំបូង 3×3","zh":"🌱 入门 3×3"},"slower":{"en":"{s} seconds slower than last time.","ja":"まえより {s}びょう おそかったよ","km":"យឺតជាងលើកមុន {s} វិនាទី។","zh":"这次比上次多用了 {s} 秒哦！"},"sub":{"en":"Add the faces in the row and column and fill all the cells! Look at the faces and find the number!","ja":"たてとよこの顔をたして、マスを全部うめよう！顔を見て、数を当てよう！","km":"តោះបូកមុខក្នុងជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! មើលមុខ ហើយទាយលេខ!","zh":"把横行和竖列的头像所代表的数相加，填满所有格子！看一看头像，算出正确的答案吧！"},"timer":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},"title":{"en":"Picture-Grid Calculation | Kabochamon","ja":"えマスけいさん | カボチャモン","km":"គណនាក្រឡារូបភាព | កាបូឆាម៉ុន","zh":"看图方格计算 | 南瓜萌"},"total_gain":{"en":"{s} seconds faster than round 1!","ja":"1かいめより {s}びょう はやくなったよ！","km":"លឿនជាងជុំទី 1 ចំនួន {s} វិនាទី!","zh":"比第一次快了 {s} 秒！"}};
+var STR={"attempt_lbl":{"en":"Try {n}","ja":"{n}かいめ","km":"លើកទី {n}","zh":"第 {n} 次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"best":{"en":"🏆 Best {t}","ja":"🏆 ベスト {t}","km":"🏆 ល្អបំផុត {t}","zh":"🏆 最佳用时 {t}"},"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳用时 —"},"challenge":{"en":"🏆 3-Round Challenge","ja":"🏆 3かいチャレンジ","km":"🏆 បញ្ហាប្រឈម 3 ជុំ","zh":"🏆 3次挑战"},"clear":{"en":"⌫ Delete","ja":"⌫ けす","km":"⌫ លុប","zh":"⌫ 删除"},"enter":{"en":"✅ OK","ja":"✅ けってい","km":"✅ យល់ព្រម","zh":"✅ 确定"},"faster":{"en":"{s} seconds faster than last time!","ja":"まえより {s}びょう はやい！","km":"លឿនជាងលើកមុន {s} វិនាទី!","zh":"比上次快了 {s} 秒！"},"finish_msg":{"en":"All done! Amazing! 🎉","ja":"ぜんぶできたよ！すごいね！🎉","km":"ធ្វើបានទាំងអស់ហើយ! ពូកែណាស់! 🎉","zh":"全部做完啦！你真棒！🎉"},"game_short":{"en":"Picture-Grid Calculation","ja":"えマスけいさん","km":"គណនាក្រឡារូបភាព","zh":"看图方格计算"},"h1":{"en":"🎃 Kabochamon Picture-Grid Calculation","ja":"🎃 カボチャモン えマスけいさん","km":"🎃 កាបូឆាម៉ុន គណនាក្រឡារូបភាព","zh":"🎃 南瓜萌看图方格计算"},"hist_title":{"en":"Times for this grid","ja":"この問題のきろく","km":"កំណត់ត្រាសម្រាប់លំហាត់នេះ","zh":"本组练习记录"},"how":{"en":"Tap a cell, then tap the number buttons! Add the two faces' numbers!","ja":"マスをタップして、数字ボタンで答えを入れよう！顔の数をたしてね！","km":"ចុចក្រឡាមួយ រួចចុចប៊ូតុងលេខដើម្បីបញ្ចូលចម្លើយ! តោះបូកលេខរបស់មុខទាំងពីរ!","zh":"点击格子，再用数字按钮输入答案！把两个头像代表的数加起来吧！"},"legend_jiro":{"en":"Jiro-shin = 10","ja":"二郎神 = 10","km":"ជីរ៉ូសិន = 10","zh":"二郎神 = 10"},"legend_note":{"en":"One face stands for 1, 5 or 10. Jr. is drawn small and Kabochamon big. Count all the faces and add them up!","ja":"ひとつの顔が、1・5・10の数だよ。Jr.は小さく、カボチャモンは大きく描いてあるよ。顔をぜんぶ数えて、たしてね！","km":"មុខមួយតំណាងឱ្យ 1, 5 ឬ 10។ Jr. គូរតូច ហើយកាបូឆាម៉ុងគូរធំ។ តោះរាប់មុខទាំងអស់ ហើយបូកវា!","zh":"一张脸代表 1、5 或 10。Jr. 画得小，南瓜萌画得大。把所有的脸数一数，加起来吧！"},"legend_jr":{"en":"Jr. = 1","ja":"Jr. = 1","km":"Jr. = 1","zh":"Jr. = 1"},"legend_kabo":{"en":"Kabochamon = 5","ja":"カボチャモン = 5","km":"កាបូឆាម៉ុន = 5","zh":"南瓜萌 = 5"},"mistakes":{"en":"❌ Mistakes {n}","ja":"❌ まちがい {n}","km":"❌ ខុស {n}","zh":"❌ 答错 {n} 次"},"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},"newgrid":{"en":"🔀 New grid","ja":"🔀 あたらしい問題","km":"🔀 លំហាត់ថ្មី","zh":"🔀 换新题"},"nextround":{"en":"Next round →","ja":"つぎのラウンドへ →","km":"ទៅជុំបន្ទាប់ →","zh":"下一轮 →"},"progress":{"en":"{n} / {total} cells","ja":"{n} / {total} マス","km":"{n} / {total} ក្រឡា","zh":"{n} / {total} 格"},"ready":{"en":"The timer starts when you enter your first number!","ja":"数字を入れたら、タイマーがスタートするよ！","km":"នាឡិកានឹងចាប់ផ្តើម នៅពេលអ្នកបញ្ចូលលេខដំបូង!","zh":"输入第一个数字后，就开始计时啦！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_from":{"en":"Kabochamon World","ja":"カボチャモンワールド","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_level":{"en":"Level","ja":"レベル","km":"កម្រិត","zh":"难度"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_mode":{"en":"Mode","ja":"モード","km":"របៀប","zh":"模式"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_time":{"en":"Time","ja":"タイム","km":"ពេលវេលា","zh":"用时"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_lbl":{"en":"Round {n} / 3","ja":"ラウンド {n} / 3","km":"ជុំទី {n} / 3","zh":"第 {n} 轮 / 共 3 轮"},"same":{"en":"Same problem again","ja":"おなじ もんだいにもういちど","km":"លំហាត់ដដែលម្ដងទៀត","zh":"再做一次这组题"},"size_easy":{"en":"🌱 Easy 5×5 (1–10)","ja":"🌱 やさしい 5×5（1〜10）","km":"🌱 ងាយៗ 5×5 (1–10)","zh":"🌱 简单 5×5（1–10）"},"size_first":{"en":"🌱 First steps 3×3 (1–3)","ja":"🌱 はじめて 3×3（1〜3）","km":"🌱 ដំបូង 3×3 (1–3)","zh":"🌱 入门 3×3（1–3）"},"slower":{"en":"{s} seconds slower than last time.","ja":"まえより {s}びょう おそかったよ","km":"យឺតជាងលើកមុន {s} វិនាទី។","zh":"这次比上次多用了 {s} 秒哦！"},"sub":{"en":"Add the faces in the row and column and fill all the cells! Look at the faces and find the number!","ja":"たてとよこの顔をたして、マスを全部うめよう！顔を見て、数を当てよう！","km":"តោះបូកមុខក្នុងជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! មើលមុខ ហើយទាយលេខ!","zh":"把横行和竖列的头像所代表的数相加，填满所有格子！看一看头像，算出正确的答案吧！"},"timer":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},"title":{"en":"Picture-Grid Calculation | Kabochamon","ja":"えマスけいさん | カボチャモン","km":"គណនាក្រឡារូបភាព | កាបូឆាម៉ុន","zh":"看图方格计算 | 南瓜萌"},"total_gain":{"en":"{s} seconds faster than round 1!","ja":"1かいめより {s}びょう はやくなったよ！","km":"លឿនជាងជុំទី 1 ចំនួន {s} វិនាទី!","zh":"比第一次快了 {s} 秒！"}};
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
@@ -122,10 +125,11 @@ function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
 document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
 /* ---- game ---- */
 var SIZE=3;
-var FACES=[{k:"jr",v:1,img:"face-jr.webp"},{k:"kabo",v:5,img:"face-kabo.webp"},{k:"jiro",v:10,img:"face-jiro.webp"}];
-function faceVal(k){for(var i=0;i<FACES.length;i++){if(FACES[i].k===k)return FACES[i].v;}return 0;}
-function faceImg(k){for(var i=0;i<FACES.length;i++){if(FACES[i].k===k)return FACES[i].img;}return "";}
-function pickFace(){return FACES[Math.floor(Math.random()*FACES.length)].k;}
+/* number -> faces: Jr.=1 (small), Kabochamon=5 (big), Jiro-shin=10 (big) */
+var NUMFACES={1:["jr"],2:["jr","jr"],3:["jr","jr","jr"],4:["jr","jr","jr","jr"],5:["kabo"],6:["kabo","jr"],7:["kabo","jr","jr"],8:["kabo","jr","jr","jr"],9:["kabo","jr","jr","jr","jr"],10:["jiro"]};
+var FACEIMG={jr:"face-jr.webp",kabo:"face-kabo.webp",jiro:"face-jiro.webp"};
+function pickNum(max){return 1+Math.floor(Math.random()*max);}
+function maxNum(){return SIZE===3?3:10;}
 var rowH=[],colH=[],ans=[],done=[],sel=null,buf="";
 var started=false,startTs=0,timerId=null,elapsed=0,mistakes=0,doneCount=0,maxDigits=2;
 var endShown=false,endTimeSec=0,endMistakes=0,endIsBest=false;
@@ -137,7 +141,7 @@ function bestKey(){return "kabo_facemasu_best_"+SIZE;}
 function getBest(){try{var v=localStorage.getItem(bestKey());return v===null?null:parseFloat(v);}catch(e){return null;}}
 function setBest(v){try{localStorage.setItem(bestKey(),String(v));}catch(e){}}
 /* grid ID = mode + size + header arrangement; attempt history lives under this key */
-function gridId(){return SIZE+"_"+rowH.join("")+"_"+colH.join("");}
+function gridId(){return SIZE+"_"+rowH.join(",")+"_"+colH.join(",");}
 function histKey(){return "kabo_facemasu_hist_"+gridId();}
 function getHist(){try{var v=localStorage.getItem(histKey());return v?JSON.parse(v):[];}catch(e){return [];}}
 function saveHist(h){try{localStorage.setItem(histKey(),JSON.stringify(h.slice(-10)));}catch(e){}}
@@ -145,11 +149,11 @@ function saveHist(h){try{localStorage.setItem(histKey(),JSON.stringify(h.slice(-
 function startGrid(keepHeaders){
   if(!keepHeaders){
     rowH=[];colH=[];
-    for(var i=0;i<SIZE;i++){rowH.push(pickFace());colH.push(pickFace());}
+    for(var i=0;i<SIZE;i++){rowH.push(pickNum(maxNum()));colH.push(pickNum(maxNum()));}
   }
   ans=[];done=[];maxDigits=1;
   for(var r=0;r<SIZE;r++){ans.push([]);done.push([]);
-    for(var c=0;c<SIZE;c++){var v=faceVal(rowH[r])+faceVal(colH[c]);ans[r].push(v);done[r].push(false);
+    for(var c=0;c<SIZE;c++){var v=rowH[r]+colH[c];ans[r].push(v);done[r].push(false);
       var d=String(v).length;if(d>maxDigits)maxDigits=d;}}
   sel=null;buf="";started=false;elapsed=0;mistakes=0;doneCount=0;endShown=false;
   if(timerId){clearInterval(timerId);timerId=null;}
@@ -188,7 +192,7 @@ function buildGrid(){
   }
 }
 function hdCell(v){var d=document.createElement("div");d.className="cell hd";d.textContent=v;return d;}
-function hdFaceCell(k){var d=document.createElement("div");d.className="cell hd";var im=document.createElement("img");im.src=faceImg(k);im.width=(SIZE===3?46:36);im.alt="";im.style.height="auto";d.appendChild(im);return d;}
+function hdFaceCell(n){var d=document.createElement("div");d.className="cell hd";var w=document.createElement("div");w.className="hdFaces";NUMFACES[n].forEach(function(k){var im=document.createElement("img");im.src=FACEIMG[k];im.width=(k==="jr"?(SIZE===3?24:16):(SIZE===3?40:26));im.alt="";im.style.height="auto";w.appendChild(im);});d.appendChild(w);return d;}
 function cellEl(r,c){return document.getElementById("cell-"+r+"-"+c);}
 function selectCell(r,c){
   if(done[r][c]||endShown)return;
@@ -395,9 +399,9 @@ document.getElementById("repCopy").addEventListener("click",function(){copyRepor
 document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
 function renderLegend(){
 var el=document.getElementById("legend");if(!el)return;
-el.innerHTML='<span class="chip"><img src="face-jr.webp" width="30" alt="Jr." style="height:auto">'+t("legend_jr")+'</span>'
-+'<span class="chip"><img src="face-kabo.webp" width="30" alt="Kabochamon" style="height:auto">'+t("legend_kabo")+'</span>'
-+'<span class="chip"><img src="face-jiro.webp" width="30" alt="Jiro-shin" style="height:auto">'+t("legend_jiro")+'</span>';
+el.innerHTML='<span class="chip"><img src="face-jr.webp" width="22" alt="Jr." style="height:auto">'+t("legend_jr")+'</span>'
++'<span class="chip"><img src="face-kabo.webp" width="34" alt="Kabochamon" style="height:auto">'+t("legend_kabo")+'</span>'
++'<span class="chip"><img src="face-jiro.webp" width="34" alt="Jiro-shin" style="height:auto">'+t("legend_jiro")+'</span>';
 }
 (function(){
   var pad=document.getElementById("pad");
