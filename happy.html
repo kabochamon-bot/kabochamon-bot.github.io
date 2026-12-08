@@ -69,6 +69,13 @@
   .park .card h3{font-size:17px;color:#ffd97a;margin-bottom:6px;text-align:center;}
   .park .card p{font-size:14px;color:#fff;}
   .park .card .note{font-size:12.5px;color:#d8c8f5;}
+  .wp-row{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,217,122,.4);border-radius:12px;padding:10px;margin-top:10px;}
+  .wp-row canvas{width:54px;height:96px;border-radius:8px;flex:none;background:#fff;}
+  .wp-row .nm{font-weight:700;color:#fff;}
+  .wp-row .cd{font-size:12.5px;color:#d8c8f5;}
+  .wp-row .dl{margin-left:auto;flex:none;}
+  .secface{width:96px;height:96px;cursor:pointer;border-radius:50%;border:3px solid #ffd97a;background:#fff3d6;display:block;margin:8px auto;}
+  .secface:active{transform:scale(.92);}
   .qbtn{display:block;width:100%;text-align:left;background:#fff;color:#4a3421;border:none;border-radius:12px;padding:12px 14px;margin-top:8px;font-size:15px;font-weight:700;cursor:pointer;}
   .qbtn.right{background:#b8e6b8;}
   .qbtn.wrong{background:#f5c6c6;}
@@ -166,7 +173,27 @@
       <button class="sbtn" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})" data-i18n="park_open_btn">カードを登録しに行く</button>
     </div>
     <div class="inner" id="parkInner">
-      <p data-i18n="park_welcome">ようこそ、秘密のハッピーパークへ！ここだけの3つのお楽しみだよ。</p>
+      <p data-i18n="park_welcome">ようこそ、秘密のハッピーパークへ！ここだけのお楽しみだよ。</p>
+      <div class="card">
+        <h3>🎃 今日のカボチャモン</h3>
+        <p>毎日1回、カボチャモンからのひとことだよ</p>
+        <img id="dailyFace" class="secface" src="assets/kabo-face.png" alt="Kabochamon">
+        <div id="dailyBefore">
+          <p style="text-align:center">タップして、今日の運勢をみる</p>
+          <p class="note" style="text-align:center">今日のラッキーなかまと、ひとことが出るよ</p>
+        </div>
+        <div id="dailyResult" style="display:none;text-align:center">
+          <p id="dailyDate" style="font-size:13px;color:#d8c8f5"></p>
+          <p id="dailyLuck" style="font-size:18px;font-weight:800;color:#ffd97a"></p>
+          <p id="dailyFriendLbl" style="font-size:13px;color:#d8c8f5;margin-top:10px">今日のラッキーなかま</p>
+          <p id="dailyFriend" style="font-size:17px;font-weight:800"></p>
+          <p id="dailyMsgLbl" style="font-size:13px;color:#d8c8f5;margin-top:10px">今日のことば</p>
+          <p id="dailyMsg" style="font-size:16px;font-weight:800;line-height:1.7"></p>
+          <p id="dailyWho" style="font-size:13px;color:#d8c8f5"></p>
+          <p id="dailyAgain" style="font-size:13px;color:#d8c8f5;margin-top:10px">また明日も来てね。明日は新しいひとことだよ。</p>
+        </div>
+        <p id="dailyNote" class="note">※ クメール語と中国語は下書きで、先生のチェックが必要だよ。日本語と英語の今日のひとことは、「カボチャモン ことばカレンダー」と同じ言葉だよ。</p>
+      </div>
       <div class="card">
         <h3 data-i18n="quiz_h">🎮 カボチャモンクイズ（10問）</h3>
         <div class="quizbox" id="quizBox">
@@ -185,6 +212,15 @@
         <div id="storyBody"></div>
         <p class="theend" data-i18n="story_end">— おわり —</p>
         <p class="note" data-i18n="story_note">※ クメール語・中国語は、先生チェック中です。</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="wp_h">🎨 カードだけの壁紙</h3>
+        <p data-i18n="wp_p">カードを集めると、特別な壁紙がダウンロードできるよ。</p>
+        <div id="wpList"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="sec_h">🔍 ひみつのスタンプ</h3>
+        <div id="secBody"></div>
       </div>
     </div>
   </section>
@@ -248,18 +284,18 @@
 })();
 const D={
 en:{cert_h:"Certificate of Appreciation",cert_p:"Thank you for picking up a Kabochamon item. Kabochamon was born together with the children of Cambodia to cheer on Kumamoto after the 2026 earthquake. Your kindness will become a smile for someone far away.",cert_from:"From the children of Cambodia and Kabochamon<br>Sopheakmongkol Global Institute",welcome:"Welcome!",sub:"Kabochamon was waiting for you!",gift:"A bonus stamp for you! Check your passport!",g_memory:"Memory Game (Easy)",g_post:"Make a Postcard",g_face:"Face Panel Photo",g_color:"Coloring",g_spot:"Spot the Difference",g_pass:"World Passport",v_birth:"The Birth of Kabochamon",v_birth_en:"The Birth of Kabochamon (English)",v_song:"Theme Song (Music Video)",v_more:"Character Videos (Official Site)",r_story:"The Kabochamon Story",r_zukan:"Character Guide",s_song:"Susume! Kabochamon!",s_en:"Theme Song (English)",s_plaza:"Song Plaza",l_drag:"Drag the Word",l_count:"Counting 1-10",m_cert:"Make a Certificate",m_cookie:"Kabochamon Cookies",home:"Official Site",
-tile_coll:"Collection",tile_park:"Secret Park",tile_pass:"Passport",coll_h:"🎫 My Collection",coll_p:"Collect the World Tickets you bought here. Tap a card picture to register one. You can register the same design as many times as you like.",coll_total:"Collected",coll_cards:"cards",coll_cards2:"cards",coll_designs:"designs",coll_note:"* Today's cards all share one QR code, so please tap to register. From the next print run, each design can have its own QR code and scanning will register it automatically. If you tap by mistake, press “−1” on that card.",title5:"Smile Friends",title10:"Happy Master",title20:"Kabochamon Ambassador",award_p:"Congratulations! You are now a friend of Kabochamon. Please save this certificate.",award_save:"Save certificate as image",park_h:"㊙️ Secret Happy Park",park_locked:"This is a special place only for people who bought a World Ticket. Register one card and the door will open.",park_open_btn:"Go register a card",park_welcome:"Welcome to the Secret Happy Park! Three treats, only here.",quiz_h:"🎮 Kabochamon Quiz (10 questions)",quiz_p:"How well do you know Kabochamon?",quiz_start:"Start the quiz",video_h:"🎬 Special Video",video_p:"The children's “thank you” video is being made right now. When it is ready, you will see it here first. Until then, please watch the story of Kabochamon's birth.",story_h:"📖 A Story Only Here: “The Star Ticket”",story_end:"— The End —",story_note:"* Khmer and Chinese are being checked by teachers.",set_sale:"On sale",set_ended:"Sale ended",set_gone:"No longer available",rare:"Rare",missed:"Missed it…",coll_rule:"Only cards on sale now can be registered. Once a set has sold out, its designs can no longer be registered — but cards you already registered stay in your collection forever.",complete_badge:"Complete",complete_line:"{set} complete! You collected all {n} designs. Amazing!",cert_complete:"Complete: {set}"},
+tile_coll:"Collection",tile_park:"Secret Park",tile_pass:"Passport",coll_h:"🎫 My Collection",coll_p:"Collect the World Tickets you bought here. Tap a card picture to register one. You can register the same design as many times as you like.",coll_total:"Collected",coll_cards:"cards",coll_cards2:"cards",coll_designs:"designs",coll_note:"* Today's cards all share one QR code, so please tap to register. From the next print run, each design can have its own QR code and scanning will register it automatically. If you tap by mistake, press “−1” on that card.",title5:"Smile Friends",title10:"Happy Master",title20:"Kabochamon Ambassador",award_p:"Congratulations! You are now a friend of Kabochamon. Please save this certificate.",award_save:"Save certificate as image",park_h:"㊙️ Secret Happy Park",park_locked:"This is a special place only for people who bought a World Ticket. Register one card and the door will open.",park_open_btn:"Go register a card",park_welcome:"Welcome to the Secret Happy Park! Treats only here.",quiz_h:"🎮 Kabochamon Quiz (10 questions)",quiz_p:"How well do you know Kabochamon?",quiz_start:"Start the quiz",video_h:"🎬 Special Video",video_p:"The children's “thank you” video is being made right now. When it is ready, you will see it here first. Until then, please watch the story of Kabochamon's birth.",story_h:"📖 A Story Only Here: “The Star Ticket”",story_end:"— The End —",story_note:"* Khmer and Chinese are being checked by teachers.",set_sale:"On sale",set_ended:"Sale ended",set_gone:"No longer available",rare:"Rare",missed:"Missed it…",coll_rule:"Only cards on sale now can be registered. Once a set has sold out, its designs can no longer be registered — but cards you already registered stay in your collection forever.",complete_badge:"Complete",complete_line:"{set} complete! You collected all {n} designs. Amazing!",cert_complete:"Complete: {set}",wp_h:"🎨 Wallpapers, Only for Card Owners",wp_p:"Collect cards to unlock special wallpapers you can download.",wp1_name:"First Wallpaper",wp2_name:"Smile Friends Wallpaper",wp3_name:"Complete Collection Wallpaper",wp1_cond:"Unlocks with 1 card",wp2_cond:"Unlocks with 5 cards",wp3_cond:"Unlocks when you complete all 12 designs",wp_dl:"Download",sec_h:"🔍 Secret Stamp",sec_p:"Hint: tap Kabochamon's face 5 times!",sec_got:"You did it! You got the secret stamp! Check your passport.",sec_have:"You already have the secret stamp"},
 km:{cert_h:"លិខិតថ្លែងអំណរគុណ",cert_p:"សូមអរគុណដែលបានយកផលិតផលកាបូឆាម៉ុន។ កាបូឆាម៉ុនបានកើតឡើងជាមួយកុមារកម្ពុជា ដើម្បីលើកទឹកចិត្ត Kumamoto បន្ទាប់ពីគ្រោះរញ្ជួយដីឆ្នាំ 2026។ ទឹកចិត្តរបស់អ្នកនឹងក្លាយជាស្នាមញញឹមសម្រាប់នរណាម្នាក់នៅឆ្ងាយ។",cert_from:"ពីកុមារកម្ពុជា និងកាបូឆាម៉ុន<br>Sopheakmongkol Global Institute",welcome:"សូមស្វាគមន៍!",sub:"កាបូឆាម៉ុនកំពុងរង់ចាំអ្នក!",gift:"ត្រាប្រាក់រង្វាន់សម្រាប់អ្នក! មើលលិខិតឆ្លងដែនរបស់អ្នក!",g_memory:"ហ្គេមចងចាំ (ងាយ)",g_post:"ធ្វើកាតប៉ុស្តាល់",g_face:"ថតរូបផ្ទាំងមុខ",g_color:"លាបពណ៌",g_spot:"រកភាពខុសគ្នា",g_pass:"លិខិតឆ្លងដែនពិភពលោក",v_birth:"រឿងកំណើតកាបូឆាម៉ុន",v_birth_en:"រឿងកំណើតកាបូឆាម៉ុន (ជាភាសាអង់គ្លេស)",v_song:"បទចម្រៀងប្រធានបទ (វីដេអូ)",v_more:"វីដេអូតួអង្គ (គេហទំព័រផ្លូវការ)",r_story:"រឿងកាបូឆាម៉ុន",r_zukan:"សៀវភៅតួអង្គ",s_song:"ទៅមុខ កាបូឆាម៉ុន!",s_en:"បទចម្រៀងប្រធានបទ (អង់គ្លេស)",s_plaza:"ទីលានចម្រៀង",l_drag:"អូសពាក្យ",l_count:"រាប់លេខ 1-10",m_cert:"ធ្វើលិខិតថ្លែងអំណរគុណ",m_cookie:"នំខូគីកាបូឆាម៉ុន",home:"គេហទំព័រផ្លូវការ",
-tile_coll:"កម្រង",tile_park:"ឧទ្យានសម្ងាត់",tile_pass:"លិខិតឆ្លងដែន",coll_h:"🎫 កម្រងរបស់ខ្ញុំ",coll_p:"ប្រមូលសំបុត្រពិភពលោកដែលអ្នកបានទិញនៅទីនេះ។ ចុចលើរូបកាតដើម្បីចុះឈ្មោះមួយសន្លឹក។ រូបដូចគ្នាអាចចុះឈ្មោះបានច្រើនដង។",coll_total:"បានប្រមូល",coll_cards:"សន្លឹក",coll_cards2:"សន្លឹក",coll_designs:"រូប",coll_note:"* កាតសព្វថ្ងៃមាន QR ដូចគ្នាទាំងអស់ ដូច្នេះសូមចុចដើម្បីចុះឈ្មោះ។ ចាប់ពីការបោះពុម្ពលើកក្រោយ រូបនិមួយៗអាចមាន QR ផ្ទាល់ខ្លួន ហើយការស្កេននឹងចុះឈ្មោះដោយស្វ័យប្រវត្តិ។ បើចុចខុស សូមចុច “−1” នៅលើកាតនោះ។",title5:"មិត្តញញឹម",title10:"ម្ចាស់សប្បាយ",title20:"ទូតកាបូឆាម៉ុន",award_p:"អបអរសាទរ! ឥឡូវអ្នកជាមិត្តរបស់កាបូឆាម៉ុនហើយ។ សូមរក្សាទុកលិខិតបញ្ជាក់នេះ។",award_save:"រក្សាទុកលិខិតបញ្ជាក់ជារូបភាព",park_h:"㊙️ ឧទ្យានសប្បាយសម្ងាត់",park_locked:"នេះជាកន្លែងពិសេសសម្រាប់តែអ្នកដែលបានទិញសំបុត្រពិភពលោក។ ចុះឈ្មោះកាតមួយសន្លឹក ទ្វារនឹងបើក។",park_open_btn:"ទៅចុះឈ្មោះកាត",park_welcome:"សូមស្វាគមន៍មកកាន់ឧទ្យានសប្បាយសម្ងាត់! មានរបស់ពិសេស 3 យ៉ាង មានតែនៅទីនេះ។",quiz_h:"🎮 សំណួរកាបូឆាម៉ុន (10 សំណួរ)",quiz_p:"តើអ្នកស្គាល់កាបូឆាម៉ុងច្បាស់ប៉ុណ្ណា?",quiz_start:"ចាប់ផ្តើមសំណួរ",video_h:"🎬 វីដេអូពិសេស",video_p:"វីដេអូ “អរគុណ” ពីកុមារកំពុងផលិត។ ពេលរួចរាល់ អ្នកនឹងបានឃើញនៅទីនេះមុនគេ។ សិននេះ សូមមើលរឿងកំណើតកាបូឆាម៉ុន។",story_h:"📖 រឿងមានតែនៅទីនេះ៖ “សំបុត្រផ្កាយ”",story_end:"— ចប់ —",story_note:"* ភាសាខ្មែរ និងចិនកំពុងត្រូវបានគ្រូពិនិត្យ។",set_sale:"កំពុងលក់",set_ended:"បញ្ចប់ការលក់",set_gone:"មិនអាចទិញបានទៀតទេ",rare:"កម្រ",missed:"មិនបានទទួល…",coll_rule:"មានតែកាតដែលកំពុងលក់ទេ ដែលអាចចុះឈ្មោះបាន។ ពេលស៊េរីមួយលក់អស់ហើយ រូបរបស់វាមិនអាចចុះឈ្មោះបានទៀតទេ — ប៉ុន្តែកាតដែលអ្នកបានចុះឈ្មោះហើយ នឹងនៅជារៀងរហូត។",complete_badge:"បានប្រមូលគ្រប់",complete_line:"{set} បានប្រមូលគ្រប់! អ្នកបានប្រមូលរូបទាំង {n} ហើយ។ អស្ចារ្យ!",cert_complete:"បានប្រមូលគ្រប់៖ {set}"},
+tile_coll:"កម្រង",tile_park:"ឧទ្យានសម្ងាត់",tile_pass:"លិខិតឆ្លងដែន",coll_h:"🎫 កម្រងរបស់ខ្ញុំ",coll_p:"ប្រមូលសំបុត្រពិភពលោកដែលអ្នកបានទិញនៅទីនេះ។ ចុចលើរូបកាតដើម្បីចុះឈ្មោះមួយសន្លឹក។ រូបដូចគ្នាអាចចុះឈ្មោះបានច្រើនដង។",coll_total:"បានប្រមូល",coll_cards:"សន្លឹក",coll_cards2:"សន្លឹក",coll_designs:"រូប",coll_note:"* កាតសព្វថ្ងៃមាន QR ដូចគ្នាទាំងអស់ ដូច្នេះសូមចុចដើម្បីចុះឈ្មោះ។ ចាប់ពីការបោះពុម្ពលើកក្រោយ រូបនិមួយៗអាចមាន QR ផ្ទាល់ខ្លួន ហើយការស្កេននឹងចុះឈ្មោះដោយស្វ័យប្រវត្តិ។ បើចុចខុស សូមចុច “−1” នៅលើកាតនោះ។",title5:"មិត្តញញឹម",title10:"ម្ចាស់សប្បាយ",title20:"ទូតកាបូឆាម៉ុន",award_p:"អបអរសាទរ! ឥឡូវអ្នកជាមិត្តរបស់កាបូឆាម៉ុនហើយ។ សូមរក្សាទុកលិខិតបញ្ជាក់នេះ។",award_save:"រក្សាទុកលិខិតបញ្ជាក់ជារូបភាព",park_h:"㊙️ ឧទ្យានសប្បាយសម្ងាត់",park_locked:"នេះជាកន្លែងពិសេសសម្រាប់តែអ្នកដែលបានទិញសំបុត្រពិភពលោក។ ចុះឈ្មោះកាតមួយសន្លឹក ទ្វារនឹងបើក។",park_open_btn:"ទៅចុះឈ្មោះកាត",park_welcome:"សូមស្វាគមន៍មកកាន់ឧទ្យានសប្បាយសម្ងាត់! មានរបស់ពិសេស មានតែនៅទីនេះ។",quiz_h:"🎮 សំណួរកាបូឆាម៉ុន (10 សំណួរ)",quiz_p:"តើអ្នកស្គាល់កាបូឆាម៉ុងច្បាស់ប៉ុណ្ណា?",quiz_start:"ចាប់ផ្តើមសំណួរ",video_h:"🎬 វីដេអូពិសេស",video_p:"វីដេអូ “អរគុណ” ពីកុមារកំពុងផលិត។ ពេលរួចរាល់ អ្នកនឹងបានឃើញនៅទីនេះមុនគេ។ សិននេះ សូមមើលរឿងកំណើតកាបូឆាម៉ុន។",story_h:"📖 រឿងមានតែនៅទីនេះ៖ “សំបុត្រផ្កាយ”",story_end:"— ចប់ —",story_note:"* ភាសាខ្មែរ និងចិនកំពុងត្រូវបានគ្រូពិនិត្យ។",set_sale:"កំពុងលក់",set_ended:"បញ្ចប់ការលក់",set_gone:"មិនអាចទិញបានទៀតទេ",rare:"កម្រ",missed:"មិនបានទទួល…",coll_rule:"មានតែកាតដែលកំពុងលក់ទេ ដែលអាចចុះឈ្មោះបាន។ ពេលស៊េរីមួយលក់អស់ហើយ រូបរបស់វាមិនអាចចុះឈ្មោះបានទៀតទេ — ប៉ុន្តែកាតដែលអ្នកបានចុះឈ្មោះហើយ នឹងនៅជារៀងរហូត។",complete_badge:"បានប្រមូលគ្រប់",complete_line:"{set} បានប្រមូលគ្រប់! អ្នកបានប្រមូលរូបទាំង {n} ហើយ។ អស្ចារ្យ!",cert_complete:"បានប្រមូលគ្រប់៖ {set}",wp_h:"🎨 ផ្ទាំងរូបភាពសម្រាប់តែអ្នកមានកាត",wp_p:"ប្រមូលកាតដើម្បីដោះសោផ្ទាំងរូបភាពពិសេសដែលអ្នកអាចទាញយកបាន។",wp1_name:"ផ្ទាំងរូបភាពដំបូង",wp2_name:"ផ្ទាំងរូបភាពមិត្តញញឹម",wp3_name:"ផ្ទាំងរូបភាពប្រមូលគ្រប់",wp1_cond:"ដោះសោជាមួយកាត 1 សន្លឹក",wp2_cond:"ដោះសោជាមួយកាត 5 សន្លឹក",wp3_cond:"ដោះសោពេលប្រមូលរូបទាំង 12 បានគ្រប់",wp_dl:"ទាញយក",sec_h:"🔍 ត្រាសម្ងាត់",sec_p:"តម្រុយ៖ ចុចលើមុខកាបូឆាម៉ុង 5 ដង!",sec_got:"អ្នកធ្វើបានហើយ! អ្នកបានត្រាសម្ងាត់! សូមមើលលិខិតឆ្លងដែនរបស់អ្នក។",sec_have:"អ្នកមានត្រាសម្ងាត់ហើយ"},
 zh:{cert_h:"感谢状",cert_p:"感谢您拿起南瓜萌的商品。南瓜萌是与柬埔寨的孩子们一起诞生的，为了声援2026年熊本地震后的熊本。您的心意，将化作远方某个人的笑容。",cert_from:"柬埔寨的孩子们与南瓜萌敬上<br>Sopheakmongkol Global Institute",welcome:"欢迎！",sub:"南瓜萌一直在等你！",gift:"送你一枚奖励印章！快看你的护照！",g_memory:"记忆游戏（简单）",g_post:"制作明信片",g_face:"脸部合影",g_color:"涂色",g_spot:"找不同",g_pass:"世界护照",v_birth:"南瓜萌的诞生物语",v_birth_en:"南瓜萌的诞生物语（英文版）",v_song:"主题曲（音乐视频）",v_more:"角色视频（官方网站）",r_story:"南瓜萌的故事",r_zukan:"角色图鉴",s_song:"前进！南瓜萌！",s_en:"主题曲（英文版）",s_plaza:"歌曲广场",l_drag:"拖动词语",l_count:"数数 1-10",m_cert:"制作感谢状",m_cookie:"南瓜萌饼干",home:"官方网站",
-tile_coll:"收藏",tile_park:"秘密乐园",tile_pass:"护照",coll_h:"🎫 我的收藏",coll_p:"把你买到的世界票收集在这里。点一下卡片图案，就能登记一张。同一图案可以登记很多张。",coll_total:"已收集",coll_cards:"张",coll_cards2:"张",coll_designs:"种图案",coll_note:"※ 现在的卡片二维码都是一样的，所以请点按登记。从下次印刷起，每个图案会有不同的二维码，扫一扫就能自动登记。如果点错了，请按卡片上的“−1”。",title5:"微笑朋友",title10:"快乐大师",title20:"南瓜萌大使",award_p:"恭喜！你现在是南瓜萌的朋友了。请保存这张认定证书。",award_save:"把认定证书保存为图片",park_h:"㊙️ 秘密快乐乐园",park_locked:"这里是只有买了世界票的人才能进的特别地方。登记一张卡片，大门就会打开。",park_open_btn:"去登记卡片",park_welcome:"欢迎来到秘密快乐乐园！只有这里才有的3个惊喜。",quiz_h:"🎮 南瓜萌问答（10题）",quiz_p:"你对南瓜萌了解多少呢？",quiz_start:"开始问答",video_h:"🎬 特别视频",video_p:"孩子们的“谢谢”视频正在制作中。完成后，你会在这里第一个看到。在那之前，请先看看南瓜萌的诞生物语。",story_h:"📖 只有这里的故事：《星星车票》",story_end:"— 完 —",story_note:"※ 高棉语和中文正在请老师检查。",set_sale:"在售",set_ended:"已停售",set_gone:"已经买不到了",rare:"稀有",missed:"没能得到…",coll_rule:"只有正在销售的卡片可以登记。一套售完后，它的图案就不能再登记了——但你已经登记的卡片会永远留在收藏里。",complete_badge:"集齐",complete_line:"{set}集齐！你收集了全部{n}种图案，太棒了！",cert_complete:"集齐：{set}"}
+tile_coll:"收藏",tile_park:"秘密乐园",tile_pass:"护照",coll_h:"🎫 我的收藏",coll_p:"把你买到的世界票收集在这里。点一下卡片图案，就能登记一张。同一图案可以登记很多张。",coll_total:"已收集",coll_cards:"张",coll_cards2:"张",coll_designs:"种图案",coll_note:"※ 现在的卡片二维码都是一样的，所以请点按登记。从下次印刷起，每个图案会有不同的二维码，扫一扫就能自动登记。如果点错了，请按卡片上的“−1”。",title5:"微笑朋友",title10:"快乐大师",title20:"南瓜萌大使",award_p:"恭喜！你现在是南瓜萌的朋友了。请保存这张认定证书。",award_save:"把认定证书保存为图片",park_h:"㊙️ 秘密快乐乐园",park_locked:"这里是只有买了世界票的人才能进的特别地方。登记一张卡片，大门就会打开。",park_open_btn:"去登记卡片",park_welcome:"欢迎来到秘密快乐乐园！只有这里才有的惊喜。",quiz_h:"🎮 南瓜萌问答（10题）",quiz_p:"你对南瓜萌了解多少呢？",quiz_start:"开始问答",video_h:"🎬 特别视频",video_p:"孩子们的“谢谢”视频正在制作中。完成后，你会在这里第一个看到。在那之前，请先看看南瓜萌的诞生物语。",story_h:"📖 只有这里的故事：《星星车票》",story_end:"— 完 —",story_note:"※ 高棉语和中文正在请老师检查。",set_sale:"在售",set_ended:"已停售",set_gone:"已经买不到了",rare:"稀有",missed:"没能得到…",coll_rule:"只有正在销售的卡片可以登记。一套售完后，它的图案就不能再登记了——但你已经登记的卡片会永远留在收藏里。",complete_badge:"集齐",complete_line:"{set}集齐！你收集了全部{n}种图案，太棒了！",cert_complete:"集齐：{set}",wp_h:"🎨 只有持卡人才能下载的壁纸",wp_p:"收集卡片，即可解锁特别壁纸并下载。",wp1_name:"第一张壁纸",wp2_name:"微笑朋友壁纸",wp3_name:"集齐壁纸",wp1_cond:"集1张卡即可解锁",wp2_cond:"集5张卡即可解锁",wp3_cond:"集齐12种图案即可解锁",wp_dl:"下载",sec_h:"🔍 秘密印章",sec_p:"提示：点南瓜萌的脸5次！",sec_got:"太棒了！你得到了秘密印章！快去看看护照吧。",sec_have:"你已经有秘密印章了"}
 };
 const JA={};document.querySelectorAll('[data-i18n]').forEach(e=>JA[e.dataset.i18n]=e.innerHTML);
 let LANG='ja';
-const JAX={set_sale:'販売中',set_ended:'販売終了',set_gone:'もう手に入らないよ',rare:'レア',missed:'手に入らなかった…',coll_rule:'今売っているカードだけ登録できるよ。売り切れた柄は、もう登録できないよ。でも、登録したカードは、ずっとコレクションに残るよ。',complete_badge:'コンプリート',complete_line:'{set}コンプリート！{n}柄ぜんぶ集めたよ。すごいね！',cert_complete:'コンプリート：{set}'};
+const JAX={set_sale:'販売中',set_ended:'販売終了',set_gone:'もう手に入らないよ',rare:'レア',missed:'手に入らなかった…',coll_rule:'今売っているカードだけ登録できるよ。売り切れた柄は、もう登録できないよ。でも、登録したカードは、ずっとコレクションに残るよ。',complete_badge:'コンプリート',complete_line:'{set}コンプリート！{n}柄ぜんぶ集めたよ。すごいね！',cert_complete:'コンプリート：{set}',wp_h:'🎨 カードだけの壁紙',wp_p:'カードを集めると、特別な壁紙がダウンロードできるよ。',wp1_name:'はじめての壁紙',wp2_name:'スマイルフレンズの壁紙',wp3_name:'コンプリートの壁紙',wp1_cond:'カード1枚で開くよ',wp2_cond:'5枚で開くよ',wp3_cond:'12柄コンプリートで開くよ',wp_dl:'ダウンロード',sec_h:'🔍 ひみつのスタンプ',sec_p:'ヒント：カボチャモンの顔を5回タップしてみて！',sec_got:'やった！ひみつのスタンプをゲットしたよ！パスポートを見てね。',sec_have:'ひみつのスタンプを持っているよ'};
 function T(k){return LANG==='ja'?(JAX[k]||JA[k]):(D[LANG]&&D[LANG][k])||JAX[k]||JA[k];}
 function fmt(k,v){let s=T(k);for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s;}
-function setLang(l){LANG=l;document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;e.innerHTML=T(k);});document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));try{localStorage.setItem('kabo-happy-lang',l);}catch(e){}renderCollection();renderStory();resetQuizBox();}
+function setLang(l){LANG=l;document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;e.innerHTML=T(k);});document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));try{localStorage.setItem('kabo-happy-lang',l);}catch(e){}renderCollection();renderStory();resetQuizBox();renderWallpapers();renderSecret();renderDaily();}
 document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 (function(){let l='ja';try{l=localStorage.getItem('kabo-happy-lang')||((navigator.language||'ja').slice(0,2));}catch(e){}
  if(l.startsWith('en'))l='en';else if(l.startsWith('km'))l='km';else if(l.startsWith('zh'))l='zh';else l='ja';LANG=l;document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));})();
@@ -401,6 +437,7 @@ function updatePark(){
   const open=collTotals().total>=1;
   document.getElementById('parkLock').style.display=open?'none':'block';
   document.getElementById('parkInner').style.display=open?'block':'none';
+  renderWallpapers();renderSecret();
 }
 /* ---------- Quiz ---------- */
 const QUIZ=[
@@ -454,6 +491,148 @@ function renderStory(){
   el.innerHTML=paras.map(p=>'<p>'+p+'</p>').join('');
 }
 document.getElementById('quizStart').addEventListener('click',()=>{QI=0;QS=0;showQ();});
+/* ---------- Card-only wallpapers ---------- */
+const WP=[
+ {key:'wp1',needTotal:1,bg:['#FF9A3C','#FFD97A']},
+ {key:'wp2',needTotal:5,bg:['#F08C00','#FFB347']},
+ {key:'wp3',needTotal:0,bg:['#2E2350','#7A5CFF']}
+];
+let FACE_IMG=null;
+(function(){const im=new Image();im.onload=function(){FACE_IMG=im;renderWallpapers();};im.onerror=function(){FACE_IMG=null;renderWallpapers();};im.src='assets/kabo-face.png';})();
+function wpUnlocked(i){
+  const t=collTotals();
+  if(i===0)return t.total>=1;
+  if(i===1)return t.total>=5;
+  return t.kinds>=totalDesignCount();
+}
+function wpRemaining(i){
+  const t=collTotals();
+  if(i===1)return Math.max(0,5-t.total);
+  return Math.max(0,totalDesignCount()-t.kinds);
+}
+function drawWP(cv,wp){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height,S=W/1080;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,wp.bg[0]);g.addColorStop(1,wp.bg[1]);
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.18)';
+  [[120,260,26],[940,420,34],[180,1500,30],[900,1620,26],[540,120,18]].forEach(function(c){
+    x.beginPath();x.arc(c[0]*S,c[1]*S,c[2]*S,0,7);x.fill();
+  });
+  const fw=Math.round(W*0.58),fh=Math.round(fw*473/468);
+  if(FACE_IMG){x.drawImage(FACE_IMG,(W-fw)/2,Math.round(H*0.27),fw,fh);}
+  x.textAlign='center';x.fillStyle='#fff';
+  x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=12*S;x.shadowOffsetY=4*S;
+  x.font='bold '+Math.round(92*S)+'px sans-serif';x.fillText('KABOCHAMON',W/2,Math.round(H*0.20));
+  x.shadowBlur=0;x.shadowOffsetY=0;
+  x.font='bold '+Math.round(54*S)+'px sans-serif';x.fillText(T(wp.key+'_name'),W/2,Math.round(H*0.72));
+  x.font=Math.round(40*S)+'px sans-serif';x.fillText('From Cambodia to the World!',W/2,Math.round(H*0.78));
+  x.font=Math.round(36*S)+'px sans-serif';x.fillText('kabochamon.com',W/2,Math.round(H*0.94));
+}
+function renderWallpapers(){
+  const el=document.getElementById('wpList');if(!el)return;
+  el.innerHTML='';
+  WP.forEach(function(wp,i){
+    const row=document.createElement('div');row.className='wp-row';
+    const cv=document.createElement('canvas');cv.width=108;cv.height=192;
+    drawWP(cv,wp);row.appendChild(cv);
+    const tx=document.createElement('div');
+    const open=wpUnlocked(i);
+    const rem=wpRemaining(i);
+    const remTxt=open?'':'<div class="cd">🔒 '+({ja:'あと'+rem+(i===2?'柄':'枚'),en:rem+' more '+(i===2?'design(s)':'card(s)'),km:'នៅ'+rem+(i===2?'រូប':'សន្លឹក')+'ទៀត',zh:'还差'+rem+(i===2?'种图案':'张卡')}[LANG]||'')+'</div>';
+    tx.innerHTML='<div class="nm">'+T(wp.key+'_name')+'</div><div class="cd">'+T(wp.key+'_cond')+'</div>'+remTxt;
+    row.appendChild(tx);
+    if(open){
+      const b=document.createElement('button');b.className='sbtn dl';b.textContent='⬇ '+T('wp_dl');
+      b.addEventListener('click',function(){
+        const big=document.createElement('canvas');big.width=1080;big.height=1920;
+        drawWP(big,wp);
+        big.toBlob(function(bl){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='kabochamon-wallpaper-'+(i+1)+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},5000);});
+      });
+      row.appendChild(b);
+    }
+    el.appendChild(row);
+  });
+}
+/* ---------- Secret stamp ---------- */
+let secTaps=0;
+function renderSecret(){
+  const el=document.getElementById('secBody');if(!el)return;
+  let s={};try{s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');}catch(e){}
+  if(s.secret){
+    el.innerHTML='<p>🔍 '+T('sec_have')+' ✓ '+s.secret+'</p><p style="margin-top:10px"><a class="btn" href="games/passport.html" style="display:inline-flex"><span class="ico">🛂</span><span>'+T('tile_pass')+'</span></a></p>';
+    return;
+  }
+  el.innerHTML='<p>'+T('sec_p')+'</p><img id="secFace" class="secface" src="assets/kabo-face.png" alt="Kabochamon"><p id="secCount" style="text-align:center">0 / 5</p>';
+  secTaps=0;
+  document.getElementById('secFace').addEventListener('click',function(){
+    secTaps++;
+    const c=document.getElementById('secCount');if(c)c.textContent=secTaps+' / 5';
+    if(secTaps>=5){
+      try{const s2=JSON.parse(localStorage.getItem('kabo-passport')||'{}');const d=new Date();function p(n){return (n<10?'0':'')+n;}s2.secret=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());localStorage.setItem('kabo-passport',JSON.stringify(s2));}catch(e){}
+      renderSecret();
+      const m=document.getElementById('secBody');
+      const got=document.createElement('p');got.textContent='🎉 '+T('sec_got');m.insertBefore(got,m.firstChild);
+    }
+  });
+}
+const DAILY_CAL = [["挑戦", "Challenge", "ナポレオン", "Napoleon", "「不可能」って文字は、愚か者の辞書にしかないんだよ。", "The word \"impossible\" is only in a fool's dictionary."], ["希望", "Hope", "マザー・テレサ", "Mother Teresa", "平和は、笑顔から始まるよ。", "Peace begins with a smile."], ["自分", "Be Yourself", "シェイクスピア", "Shakespeare", "運命は星が決めるのではない。自分が決めるんだよ。", "Our destiny is not in the stars. It is in ourselves."], ["努力", "Effort", "エジソン", "Edison", "天才は、1％のひらめきと、99％の努力だよ。", "Genius is 1% inspiration and 99% hard work."], ["友情", "Friendship", "マザー・テレサ", "Mother Teresa", "大切なのは、大きなことをすることじゃない。どれだけ愛をこめるかだよ。", "What matters is not how big the thing is, but how much love you put into it."], ["挑戦", "Challenge", "アインシュタイン", "Einstein", "しっぱいしたことがない人は、ちょうせんしたことがない人だよ。", "A person who never failed never tried anything new."], ["希望", "Hope", "キング牧師", "Martin Luther King Jr.", "私には夢があるよ。きみにも、あるよね。", "I have a dream. And you have one too, don't you?"], ["自分", "Be Yourself", "ピカソ", "Picasso", "子どもはみんな、芸術家だよ。きみもね。", "Every child is an artist. You too."], ["努力", "Effort", "イチロー", "Ichiro", "小さなことを積み重ねることが、すごいところへ行くただひとつの道だよ。", "Piling up small things is the only road to somewhere amazing."], ["友情", "Friendship", "オードリー・ヘプバーン", "Audrey Hepburn", "人のいいところを見つめよう。", "Look for the good in people."], ["挑戦", "Challenge", "マンデラ", "Nelson Mandela", "できるまでは、なんだって不可能に見えるよ。", "Everything looks impossible until it's done."], ["希望", "Hope", "ディズニー", "Walt Disney", "夢を追い続ける勇気があれば、夢は叶うよ。", "If you have the courage to keep chasing your dreams, they will come true."], ["自分", "Be Yourself", "ガンジー", "Gandhi", "世界を変えたいなら、まず自分から変わろう。", "If you want to change the world, start by changing yourself."], ["努力", "Effort", "二宮尊徳", "Ninomiya Sontoku", "小さなことを積み重ねれば、大きなことになるよ。", "Small steps piled up become something big."], ["友情", "Friendship", "ヘレン・ケラー", "Helen Keller", "一人じゃできないことも、みんなで力を合わせればできるよ。", "Things you can't do alone, you can do together."], ["挑戦", "Challenge", "マイケル・ジョーダン", "Michael Jordan", "何度も失敗したから、成功できたんだよ。", "I succeeded because I failed so many times."], ["希望", "Hope", "ヘレン・ケラー", "Helen Keller", "世界は苦しみに満ちている。でも、それを乗り越えることにも満ちているよ。", "The world is full of suffering. But it is also full of overcoming it."], ["自分", "Be Yourself", "サン＝テグジュペリ", "Saint-Exupéry", "いちばん大切なことは、目に見えないんだよ。", "What matters most is invisible to the eyes."], ["努力", "Effort", "ナイチンゲール", "Florence Nightingale", "言い訳をしないで、やってみよう。それが成功の理由だよ。", "Don't make excuses — just try. That's the reason for success."], ["友情", "Friendship", "孔子", "Confucius", "3人で歩けば、必ず先生がいるよ。", "Walk with three people, and one of them is sure to be your teacher."], ["挑戦", "Challenge", "チャーチル", "Winston Churchill", "けっして、あきらめないで。", "Never, ever give up."], ["希望", "Hope", "キュリー夫人", "Marie Curie", "こわがることはないよ。わかろうとすればいいんだよ。", "There's nothing to fear. Just try to understand."], ["自分", "Be Yourself", "福沢諭吉", "Fukuzawa Yukichi", "人はみんな、平等だよ。だれもが上でも下でもないよ。", "Everyone is equal. No one is above or below anyone."], ["努力", "Effort", "リンカーン", "Abraham Lincoln", "今日できることは、明日にのばさないで。", "Don't put off until tomorrow what you can do today."], ["友情", "Friendship", "キング牧師", "Martin Luther King Jr.", "暗闇は、暗闇では消せないよ。光だけが、消せるんだよ。", "Darkness cannot drive out darkness. Only light can do that."], ["挑戦", "Challenge", "ベートーヴェン", "Beethoven", "苦しいことを突き抜けた先に、喜びがあるよ。", "Push through the hardship, and joy is waiting on the other side."], ["希望", "Hope", "アンネ・フランク", "Anne Frank", "どんなことがあっても、人のやさしさを信じているよ。", "No matter what happens, I believe in people's kindness."], ["自分", "Be Yourself", "ヘレン・ケラー", "Helen Keller", "いちばん大切なものは、目に見えない。心で感じるんだよ。", "The most beautiful things can't be seen. They are felt with the heart."], ["努力", "Effort", "老子", "Laozi", "千里の道も、一歩から始まるよ。", "A journey of a thousand miles begins with a single step."], ["友情", "Friendship", "宮沢賢治", "Miyazawa Kenji", "みんなが幸せになって、はじめてぼくも幸せなんだよ。", "Only when everyone is happy can I be happy too."], ["挑戦", "Challenge", "エマーソン", "Ralph Waldo Emerson", "自分を信じること。それが、成功のひけつだよ。", "Trust yourself. That is the secret of success."]];
+const DAILY_T = {
+  ja:{h:"🎃 今日のカボチャモン",sub:"毎日1回、カボチャモンからのひとことだよ",tap:"タップして、今日の運勢をみる",tap_hint:"今日のラッキーなかまと、ひとことが出るよ",friend_lbl:"今日のラッキーなかま",msg_lbl:"今日のことば",again:"また明日も来てね。明日は新しいひとことだよ。",note:"※ クメール語と中国語は下書きで、先生のチェックが必要だよ。日本語と英語の今日のひとことは、「カボチャモン ことばカレンダー」と同じ言葉だよ。",
+    luck:["すごくいい日！","いい日！","わくわくの日！","のんびりいい日！","きらきらな日！"],
+    friends:["カボチャモン","カボチャモンJr.","スタッピー","カボちゃん","アプサラカボチャモン","ハヌマーンカボチャモン","サンタカボチャモン"],
+    msgs:["今日も、笑顔をひとつ、誰かにプレゼントしよう。","負けんばい！小さな一歩でも、前に進めば大丈夫。","友だちと分け合うと、うれしさは2倍になるよ。","困っている人がいたら、そっと手を貸してみよう。","今日のあなたは、太陽みたいに明るいよ。","失敗しても大丈夫。カボチャモンも何度も転んだよ。","「ありがとう」って言われると、心がぽかぽかするね。","新しいことに、わくわくチャレンジ！","離れていても、心はいつもつながっているよ。","今日の小さな「できた！」を、大切にしよう。"]},
+  en:{h:"🎃 Kabochamon Today",sub:"One message from Kabochamon, once a day",tap:"Tap to see today's fortune",tap_hint:"Your lucky friend and a message will appear",friend_lbl:"Today's lucky friend",msg_lbl:"Today's word",again:"Come back tomorrow — a new message is waiting.",note:"* Khmer and Chinese are drafts for teacher checking. In Japanese and English, today's message is the same as in the Kabochamon Word Calendar.",
+    luck:["A wonderful day!","A good day!","An exciting day!","A relaxing good day!","A sparkling day!"],
+    friends:["Kabochamon","Kabochamon Jr.","Stappy","Kabochan","Apsara Kabochamon","Hanuman Kabochamon","Santa Kabochamon"],
+    msgs:["Today, give one smile to someone.","Overcome! Even a small step forward is enough.","When you share with a friend, happiness doubles.","If someone is in trouble, lend them a quiet helping hand.","Today you shine as bright as the sun.","It's OK to fail. Kabochamon has stumbled many times too.","Being told \"thank you\" makes the heart warm.","Try something new, with an excited heart!","Even far apart, our hearts are always connected.","Treasure today's small \"I did it!\""]},
+  km:{h:"🎃 កាបូឆាម៉ុងថ្ងៃនេះ",sub:"សារមួយពីកាបូឆាម៉ុង ម្តងក្នុងមួយថ្ងៃ",tap:"ចុចដើម្បីមើលសំណាងថ្ងៃនេះ",tap_hint:"មិត្តសំណាងថ្ងៃនេះ និងសារមួយនឹងបង្ហាញ",friend_lbl:"មិត្តសំណាងថ្ងៃនេះ",msg_lbl:"សារពីកាបូឆាម៉ុង",again:"សូមមកម្តងទៀតនៅថ្ងៃស្អែក — មានសារថ្មីកំពុងរង់ចាំ។",note:"* ភាសាខ្មែរ និងចិនជាសេចក្តីព្រាងសម្រាប់គ្រូពិនិត្យ។",
+    luck:["ថ្ងៃដ៏អស្ចារ្យ!","ថ្ងៃល្អ!","ថ្ងៃរំភើប!","ថ្ងៃល្អស្ងប់ស្ងាត់!","ថ្ងៃភ្លឺចែងចាំង!"],
+    friends:["កាបូឆាម៉ុង","កាបូឆាម៉ុង ជេអរ","ស្តាប់ភី","កាបូចាន់","អប្សរាកាបូឆាម៉ុង","ហនុមានកាបូឆាម៉ុង","សាន់តាកាបូឆាម៉ុង"],
+    msgs:["ថ្ងៃនេះ ចូរផ្តល់ស្នាមញញឹមមួយទៅអ្នកណាម្នាក់។","តស៊ូ! ទោះជាជំហានតូចក៏ដោយ បើដើរទៅមុខគឺគ្រប់គ្រាន់ហើយ។","ពេលចែករំលែកជាមួយមិត្តភក្តិ សេចក្តីសប្បាយនឹងកើនឡើងទ្វេដង។","បើមានអ្នកណាម្នាក់ជួបការលំបាក ចូរជួយគេដោយស្ងាត់ៗ។","ថ្ងៃនេះ អ្នកភ្លឺដូចព្រះអាទិត្យ។","បរាជ័យក៏មិនអីដែរ។ កាបូឆាម៉ុងក៏ធ្លាប់ដួលច្រើនដងដែរ។","ពេលគេនិយាយថា \"អរគុណ\" បេះដូងនឹងកក់ក្តៅ។","សាកល្បងអ្វីថ្មីៗ ដោយបេះដូងរំភើប!","ទោះនៅឆ្ងាយគ្នាក៏ដោយ បេះដូងយើងនៅតែជាប់គ្នាជានិច្ច។","ចូររក្សាទុក \"ខ្ញុំធ្វើបាន!\" តូចៗនៅថ្ងៃនេះ។"]},
+  zh:{h:"🎃 今天的南瓜萌",sub:"每天一次，南瓜萌带来的一句话",tap:"点一点，看看今天的运势",tap_hint:"今天的幸运伙伴和一句话会出现",friend_lbl:"今天的幸运伙伴",msg_lbl:"南瓜萌的一句话",again:"明天再来吧——新的一句话在等着你。",note:"※ 高棉语和中文是草稿，需要请老师检查。",
+    luck:["非常棒的一天！","美好的一天！","令人期待的一天！","悠闲美好的一天！","闪闪发光的一天！"],
+    friends:["南瓜萌","南瓜萌Jr.","星犬","卡波酱","阿普莎拉南瓜萌","哈努曼南瓜萌","圣诞南瓜萌"],
+    msgs:["今天，把一个微笑送给别人吧。","绝不认输！哪怕只是一小步，只要向前走就很好。","和朋友分享，快乐会变成两倍。","如果有人遇到困难，请悄悄地伸出援手。","今天的你，像太阳一样明亮。","失败也没关系。南瓜萌也摔倒过很多次。","被人说一声“谢谢”，心里就会暖暖的。","满怀期待，去挑战新事物吧！","即使相隔很远，我们的心也永远连在一起。","请珍惜今天小小的“我做到了！”"]}
+};
+const DAILY_LOCALES={ja:"ja-JP",en:"en-US",km:"km-KH",zh:"zh-CN"};
+let _dailyBound=false;
+function renderDaily(){
+  const t=DAILY_T[LANG]||DAILY_T.ja;
+  const today=new Date();
+  const dateKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  const startOfYear=new Date(today.getFullYear(),0,0);
+  const dayOfYear=Math.floor((today-startOfYear)/86400000);
+  const msgIdx=dayOfYear%10, luckIdx=dayOfYear%5, friendIdx=today.getDay();
+  const set=function(id,txt){const el=document.getElementById(id);if(el)el.textContent=txt;};
+  set("dailyDate",today.toLocaleDateString(DAILY_LOCALES[LANG]||"ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"long"}));
+  set("dailyLuck",t.luck[luckIdx]);
+  set("dailyFriend",t.friends[friendIdx]);
+  set("dailyFriendLbl",t.friend_lbl);
+  set("dailyMsgLbl",t.msg_lbl);
+  set("dailyAgain",t.again);
+  set("dailyNote",t.note);
+  const cal=DAILY_CAL[today.getDate()-1];
+  if(LANG==="ja"||LANG==="en"){
+    set("dailyMsg",LANG==="ja"?cal[4]:cal[5]);
+    set("dailyWho",LANG==="ja"?cal[2]+"さんの言葉 ・ "+cal[0]:cal[3]+" · "+cal[1]);
+  }else{
+    set("dailyMsg",t.msgs[msgIdx]);
+    set("dailyWho","");
+  }
+  const before=document.getElementById("dailyBefore"),res=document.getElementById("dailyResult");
+  let shown=false;try{shown=(localStorage.getItem("kaboDaily")===dateKey);}catch(e){}
+  if(before)before.style.display=shown?"none":"block";
+  if(res)res.style.display=shown?"block":"none";
+  if(!_dailyBound){
+    _dailyBound=true;
+    const face=document.getElementById("dailyFace");
+    if(face)face.addEventListener("click",function(){
+      try{localStorage.setItem("kaboDaily",dateKey);}catch(e){}
+      const b=document.getElementById("dailyBefore"),r=document.getElementById("dailyResult");
+      if(b)b.style.display="none"; if(r)r.style.display="block";
+    });
+  }
+}
 /* init */
 renderCollection();updatePark();renderStory();setLang(LANG);
 </script>
