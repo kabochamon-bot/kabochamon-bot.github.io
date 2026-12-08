@@ -30,9 +30,82 @@
   a.btn .ico{font-size:30px;}
   .foot{margin-top:26px;font-size:13px;color:#9a7b55;}
   .foot a{color:#e07b1f;font-weight:700;}
+  /* ---- My Collection (gold / premium) ---- */
+  .gold{border:3px solid #c9a227;border-radius:18px;background:linear-gradient(180deg,#fffdf6,#fff6d8);padding:16px 14px;box-shadow:0 4px 16px rgba(160,120,40,.20);}
+  .gold h2{color:#8a6d1f;}
+  .gold p{font-size:14.5px;line-height:1.7;text-align:center;}
+  .gold .note{font-size:12.5px;color:#9a7b55;margin-top:8px;}
+  .total{font-size:20px;font-weight:800;color:#8a6d1f;margin:12px 0 4px;}
+  .bar{height:12px;background:#f0e2b8;border-radius:999px;overflow:hidden;margin:6px 0 4px;}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#e8b64c,#e07b1f);width:0%;}
+  .next{font-size:13.5px;color:#8a6d4a;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+  .cell{background:#fff;border:2px solid #e8d9a8;border-radius:14px;padding:10px 4px 8px;cursor:pointer;position:relative;min-height:104px;}
+  .cell.have{border-color:#e07b1f;background:#fff7e0;box-shadow:0 2px 0 #f3cf9a;}
+  .cell .em{font-size:34px;display:block;line-height:1.1;}
+  .cell .nm{font-size:12.5px;font-weight:800;line-height:1.35;margin-top:4px;}
+  .cell .pl{font-size:11.5px;color:#9a7b55;line-height:1.3;}
+  .cell .no{font-size:11px;color:#c9a227;font-weight:700;}
+  .cell .cnt{position:absolute;top:6px;right:6px;background:#e07b1f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;min-width:24px;height:24px;line-height:24px;padding:0 6px;}
+  .cell .minus{position:absolute;bottom:4px;right:6px;font-size:11px;color:#b0924f;text-decoration:underline;background:none;border:none;padding:2px 4px;cursor:pointer;}
+  .titles{display:flex;gap:8px;margin-top:14px;}
+  .title{flex:1;background:#fff;border:2px dashed #c9a227;border-radius:12px;padding:8px 4px;font-size:12px;line-height:1.5;}
+  .title b{display:block;font-size:13.5px;color:#8a6d1f;}
+  .title.got{border-style:solid;background:#ffefb0;}
+  .title.got b::after{content:" ✓";}
+  .award{display:none;margin-top:14px;background:#fffdf6;border:3px double #c9a227;border-radius:12px;padding:14px;text-align:center;}
+  .award h3{font-size:19px;color:#8a6d1f;letter-spacing:.08em;}
+  .award p{font-size:14px;margin-top:6px;}
+  .award .date{font-size:12.5px;color:#b0924f;margin-top:6px;}
+  .sbtn{display:inline-block;margin-top:10px;background:#e07b1f;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:800;cursor:pointer;}
+  .sbtn.ghost{background:#fff;color:#e07b1f;border:2px solid #e07b1f;}
+  /* ---- Secret Happy Park (dark / special) ---- */
+  .park{border:3px solid #5b4a8a;border-radius:18px;background:linear-gradient(180deg,#2e2350,#4a3572);color:#fff;padding:16px 14px;box-shadow:0 4px 18px rgba(60,40,120,.35);}
+  .park h2{color:#ffd97a;}
+  .park p{font-size:14.5px;line-height:1.7;text-align:center;}
+  .park .lock{font-size:52px;margin:6px 0;}
+  .park .inner{display:none;}
+  .park .card{background:rgba(255,255,255,.12);border:2px solid rgba(255,217,122,.55);border-radius:14px;padding:14px;margin-top:12px;text-align:left;}
+  .park .card h3{font-size:17px;color:#ffd97a;margin-bottom:6px;text-align:center;}
+  .park .card p{font-size:14px;color:#fff;}
+  .park .card .note{font-size:12.5px;color:#d8c8f5;}
+  .qbtn{display:block;width:100%;text-align:left;background:#fff;color:#4a3421;border:none;border-radius:12px;padding:12px 14px;margin-top:8px;font-size:15px;font-weight:700;cursor:pointer;}
+  .qbtn.right{background:#b8e6b8;}
+  .qbtn.wrong{background:#f5c6c6;}
+  .qbtn:disabled{cursor:default;}
+  .quizbox{text-align:center;}
+  .quizbox .q{font-size:16.5px;font-weight:800;line-height:1.6;margin:8px 0 4px;}
+  .quizbox .prog{font-size:13px;color:#d8c8f5;}
+  .story p{font-size:15px;line-height:1.9;text-align:left;margin-bottom:10px;}
+  .story .theend{text-align:center;color:#ffd97a;font-weight:800;}
+  .vidph{background:#241a44;border:2px dashed #8f7cc0;border-radius:12px;padding:22px 12px;text-align:center;font-size:14px;line-height:1.8;color:#e8e0ff;}
+  /* ---- Sets (rotating designs) ---- */
+  .sethead{margin:18px 0 4px;text-align:left;font-size:16px;font-weight:800;color:#8a6d1f;}
+  .setbadge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-left:4px;vertical-align:middle;}
+  .setbadge.sale{background:#d9f0d9;color:#2e6b2e;}
+  .setbadge.ended{background:#e8e2d2;color:#8a7b5a;}
+  .setbadge.done{background:#ffefb0;color:#8a6d1f;border:1px solid #c9a227;}
+  .cell.gone{opacity:.55;cursor:default;background:#f6f1e3;}
+  .cell .missed{font-size:11.5px;color:#a08c5a;margin-top:6px;font-weight:700;}
+  .cell .rare{position:absolute;top:6px;left:6px;background:#7b5cc9;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;}
+  .setcomplete{margin:10px 0 4px;background:#ffefb0;border:2px solid #c9a227;border-radius:12px;padding:10px;font-size:14.5px;font-weight:800;color:#8a6d1f;text-align:center;}
+  .complete-list{font-size:14px;font-weight:800;color:#8a6d1f;margin-top:8px;line-height:1.8;}
 </style>
 </head>
 <body>
+<!-- MAINTAINER NOTE (2026-12-08): World Ticket designs ROTATE.
+  - Set 1 = KHC-0001..0012 (Dec 2026), the printed set. Each next print run uses
+    NEW designs only and NEVER reprints the same design. Numbers continue
+    sequentially (Set 2 = KHC-0013..0024, Set 3 = KHC-0025..0036, ...).
+    No design number is ever reused.
+  - The collection on this page is driven by the SETS array in the <script>:
+    add a set = append one object; retire a set = retired:true.
+    Retired designs already registered stay in the user's record (rare badge);
+    unregistered retired designs can no longer be registered.
+  - index.html's main goods text currently describes a different 9-character
+    roster than printed Set 1. With rotation, the index goods text should
+    describe only the CURRENT set, plus "デザインは次々変わります".
+    Do NOT edit index.html here - update it when the next set is decided. -->
   <img class="face" src="assets/kabo-face.png" alt="Kabochamon">
   <h1 data-i18n="welcome">ようこそ！</h1>
   <p class="sub" data-i18n="sub">カボチャモンが待ってたよ！</p>
@@ -48,13 +121,72 @@
   </div>
 
   <div class="tiles">
+    <a class="tile" href="#collection"><span class="ico">🎫</span><span class="lbl" data-i18n="tile_coll">コレクション</span></a>
+    <a class="tile" href="#park"><span class="ico">㊙️</span><span class="lbl" data-i18n="tile_park">ひみつのパーク</span></a>
     <a class="tile" href="#play"><span class="ico">🎮</span><span class="lbl">PLAY</span></a>
     <a class="tile" href="#watch"><span class="ico">🎬</span><span class="lbl">WATCH</span></a>
     <a class="tile" href="#read"><span class="ico">📖</span><span class="lbl">READ</span></a>
     <a class="tile" href="#listen"><span class="ico">🎵</span><span class="lbl">LISTEN</span></a>
     <a class="tile" href="#learn"><span class="ico">🎓</span><span class="lbl">LEARN</span></a>
     <a class="tile" href="#smile"><span class="ico">😊</span><span class="lbl">SMILE</span></a>
+    <a class="tile" href="games/passport.html"><span class="ico">🛂</span><span class="lbl" data-i18n="tile_pass">パスポート</span></a>
   </div>
+
+  <!-- My Collection -->
+  <section id="collection" class="gold">
+    <h2 data-i18n="coll_h">🎫 マイコレクション</h2>
+    <p data-i18n="coll_p">買ったワールドチケットを、ここに集めよう。カードの絵をタップすると、1枚登録できるよ。同じ柄を何枚でも登録できるよ。</p>
+    <p class="note" data-i18n="coll_rule">今売っているカードだけ登録できるよ。売り切れた柄は、もう登録できないよ。でも、登録したカードは、ずっとコレクションに残るよ。</p>
+    <div class="total"><span data-i18n="coll_total">集めた枚数</span>：<span id="collTotal">0</span><span data-i18n="coll_cards">枚</span>　·　<span id="collKinds">0</span> / <span id="collKindsTotal">12</span> <span data-i18n="coll_designs">柄</span></div>
+    <div class="bar"><i id="collBar"></i></div>
+    <div class="next" id="collNext"></div>
+    <div id="collSets"></div>
+    <div class="titles">
+      <div class="title" id="t5"><b>5<span data-i18n="coll_cards2">枚</span></b><span data-i18n="title5">スマイルフレンズ</span></div>
+      <div class="title" id="t10"><b>10<span data-i18n="coll_cards2">枚</span></b><span data-i18n="title10">ハッピーマスター</span></div>
+      <div class="title" id="t20"><b>20<span data-i18n="coll_cards2">枚</span></b><span data-i18n="title20">カボチャモン大使</span></div>
+    </div>
+    <div class="complete-list" id="collSetsComplete"></div>
+    <div class="award" id="award">
+      <h3 id="awardTitle">🎉 スマイルフレンズ</h3>
+      <p data-i18n="award_p">おめでとう！カボチャモンの仲間になったよ。この認定証を保存してね。</p>
+      <div class="date" id="awardDate"></div>
+      <div class="complete-list" id="awardSets"></div>
+      <button class="sbtn" id="awardSave" data-i18n="award_save">認定証を画像で保存</button>
+    </div>
+    <p class="note" data-i18n="coll_note">※ 今のカードはQRが全部同じなので、タップして登録する形です。次の印刷からは、柄ごとにちがうQRにすれば、スキャンだけで自動登録できます。まちがえてタップした時は、カードの「−1」を押してね。</p>
+  </section>
+
+  <!-- Secret Happy Park -->
+  <section id="park" class="park">
+    <h2 data-i18n="park_h">㊙️ 秘密のハッピーパーク</h2>
+    <div id="parkLock">
+      <div class="lock">🔒</div>
+      <p data-i18n="park_locked">ここは、ワールドチケットを買った人だけの特別な場所。カードを1枚登録すると、とびらが開くよ。</p>
+      <button class="sbtn" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})" data-i18n="park_open_btn">カードを登録しに行く</button>
+    </div>
+    <div class="inner" id="parkInner">
+      <p data-i18n="park_welcome">ようこそ、秘密のハッピーパークへ！ここだけの3つのお楽しみだよ。</p>
+      <div class="card">
+        <h3 data-i18n="quiz_h">🎮 カボチャモンクイズ（10問）</h3>
+        <div class="quizbox" id="quizBox">
+          <p data-i18n="quiz_p">カボチャモンのことを、どれだけ知ってるかな？</p>
+          <button class="sbtn" id="quizStart" data-i18n="quiz_start">クイズをはじめる</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="video_h">🎬 特別動画</h3>
+        <div class="vidph" data-i18n="video_p">子どもたちからの「ありがとう」動画は、今つくっているところだよ。できたら、ここで一番に見られるよ。それまで、カボチャモンの誕生物語を見てね。</div>
+        <a class="btn" href="https://youtu.be/ys191N10GXc" target="_blank" rel="noopener" style="margin-top:10px;"><span class="ico">🌟</span><span data-i18n="v_birth">カボチャモンの誕生物語</span></a>
+      </div>
+      <div class="card story">
+        <h3 data-i18n="story_h">📖 ここだけのお話「星の切符」</h3>
+        <div id="storyBody"></div>
+        <p class="theend" data-i18n="story_end">— おわり —</p>
+        <p class="note" data-i18n="story_note">※ クメール語・中国語は、先生チェック中です。</p>
+      </div>
+    </div>
+  </section>
 
   <section id="play"><h2>🎮 PLAY</h2>
     <a class="btn" href="games/memory-easy.html"><span class="ico">🃏</span><span data-i18n="g_memory">メモリーゲーム（やさしい）</span></a>
@@ -95,6 +227,7 @@
   </section>
 
   <p class="foot">Kabochamon — From Cambodia to the World!<br><a href="index.html" data-i18n="home">公式サイトへ</a></p>
+  <canvas id="awardCanvas" width="800" height="560" style="display:none;"></canvas>
 
 <script>
 /* Certificate date */
@@ -112,15 +245,215 @@
   }catch(e){}
 })();
 const D={
-en:{cert_h:"Certificate of Appreciation",cert_p:"Thank you for picking up a Kabochamon item. Kabochamon was born together with the children of Cambodia to cheer on Kumamoto after the 2026 earthquake. Your kindness will become a smile for someone far away.",cert_from:"From the children of Cambodia and Kabochamon<br>Sopheakmongkol Global Institute",welcome:"Welcome!",sub:"Kabochamon was waiting for you!",gift:"A bonus stamp for you! Check your passport!",g_memory:"Memory Game (Easy)",g_post:"Make a Postcard",g_face:"Face Panel Photo",g_color:"Coloring",g_spot:"Spot the Difference",g_pass:"World Passport",v_birth:"The Birth of Kabochamon",v_song:"Theme Song (Music Video)",v_more:"Character Videos (Official Site)",r_story:"The Kabochamon Story",r_zukan:"Character Guide",s_song:"Susume! Kabochamon!",s_en:"Theme Song (English)",s_plaza:"Song Plaza",l_drag:"Drag the Word",l_count:"Counting 1-10",m_cert:"Make a Certificate",m_cookie:"Kabochamon Cookies",home:"Official Site"},
-km:{cert_h:"លិខិតថ្លែងអំណរគុណ",cert_p:"សូមអរគុណដែលបានយកផលិតផលកាបូឆាម៉ុន។ កាបូឆាម៉ុនបានកើតឡើងជាមួយកុមារកម្ពុជា ដើម្បីលើកទឹកចិត្ត Kumamoto បន្ទាប់ពីគ្រោះរញ្ជួយដីឆ្នាំ 2026។ ទឹកចិត្តរបស់អ្នកនឹងក្លាយជាស្នាមញញឹមសម្រាប់នរណាម្នាក់នៅឆ្ងាយ។",cert_from:"ពីកុមារកម្ពុជា និងកាបូឆាម៉ុន<br>Sopheakmongkol Global Institute",welcome:"សូមស្វាគមន៍!",sub:"កាបូឆាម៉ុនកំពុងរង់ចាំអ្នក!",gift:"ត្រាប្រាក់រង្វាន់សម្រាប់អ្នក! មើលលិខិតឆ្លងដែនរបស់អ្នក!",g_memory:"ហ្គេមចងចាំ (ងាយ)",g_post:"ធ្វើកាតប៉ុស្តាល់",g_face:"ថតរូបផ្ទាំងមុខ",g_color:"លាបពណ៌",g_spot:"រកភាពខុសគ្នា",g_pass:"លិខិតឆ្លងដែនពិភពលោក",v_birth:"រឿងកំណើតកាបូឆាម៉ុន",v_song:"បទចម្រៀងប្រធានបទ (វីដេអូ)",v_more:"វីដេអូតួអង្គ (គេហទំព័រផ្លូវការ)",r_story:"រឿងកាបូឆាម៉ុន",r_zukan:"សៀវភៅតួអង្គ",s_song:"ទៅមុខ កាបូឆាម៉ុន!",s_en:"បទចម្រៀងប្រធានបទ (អង់គ្លេស)",s_plaza:"ទីលានចម្រៀង",l_drag:"អូសពាក្យ",l_count:"រាប់លេខ 1-10",m_cert:"ធ្វើលិខិតថ្លែងអំណរគុណ",m_cookie:"នំខូគីកាបូឆាម៉ុន",home:"គេហទំព័រផ្លូវការ"},
-zh:{cert_h:"感谢状",cert_p:"感谢您拿起南瓜萌的商品。南瓜萌是与柬埔寨的孩子们一起诞生的，为了声援2026年熊本地震后的熊本。您的心意，将化作远方某个人的笑容。",cert_from:"柬埔寨的孩子们与南瓜萌敬上<br>Sopheakmongkol Global Institute",welcome:"欢迎！",sub:"南瓜萌一直在等你！",gift:"送你一枚奖励印章！快看你的护照！",g_memory:"记忆游戏（简单）",g_post:"制作明信片",g_face:"脸部合影",g_color:"涂色",g_spot:"找不同",g_pass:"世界护照",v_birth:"南瓜萌的诞生物语",v_song:"主题曲（音乐视频）",v_more:"角色视频（官方网站）",r_story:"南瓜萌的故事",r_zukan:"角色图鉴",s_song:"前进！南瓜萌！",s_en:"主题曲（英文版）",s_plaza:"歌曲广场",l_drag:"拖动词语",l_count:"数数 1-10",m_cert:"制作感谢状",m_cookie:"南瓜萌饼干",home:"官方网站"}
+en:{cert_h:"Certificate of Appreciation",cert_p:"Thank you for picking up a Kabochamon item. Kabochamon was born together with the children of Cambodia to cheer on Kumamoto after the 2026 earthquake. Your kindness will become a smile for someone far away.",cert_from:"From the children of Cambodia and Kabochamon<br>Sopheakmongkol Global Institute",welcome:"Welcome!",sub:"Kabochamon was waiting for you!",gift:"A bonus stamp for you! Check your passport!",g_memory:"Memory Game (Easy)",g_post:"Make a Postcard",g_face:"Face Panel Photo",g_color:"Coloring",g_spot:"Spot the Difference",g_pass:"World Passport",v_birth:"The Birth of Kabochamon",v_song:"Theme Song (Music Video)",v_more:"Character Videos (Official Site)",r_story:"The Kabochamon Story",r_zukan:"Character Guide",s_song:"Susume! Kabochamon!",s_en:"Theme Song (English)",s_plaza:"Song Plaza",l_drag:"Drag the Word",l_count:"Counting 1-10",m_cert:"Make a Certificate",m_cookie:"Kabochamon Cookies",home:"Official Site",
+tile_coll:"Collection",tile_park:"Secret Park",tile_pass:"Passport",coll_h:"🎫 My Collection",coll_p:"Collect the World Tickets you bought here. Tap a card picture to register one. You can register the same design as many times as you like.",coll_total:"Collected",coll_cards:"cards",coll_cards2:"cards",coll_designs:"designs",coll_note:"* Today's cards all share one QR code, so please tap to register. From the next print run, each design can have its own QR code and scanning will register it automatically. If you tap by mistake, press “−1” on that card.",title5:"Smile Friends",title10:"Happy Master",title20:"Kabochamon Ambassador",award_p:"Congratulations! You are now a friend of Kabochamon. Please save this certificate.",award_save:"Save certificate as image",park_h:"㊙️ Secret Happy Park",park_locked:"This is a special place only for people who bought a World Ticket. Register one card and the door will open.",park_open_btn:"Go register a card",park_welcome:"Welcome to the Secret Happy Park! Three treats, only here.",quiz_h:"🎮 Kabochamon Quiz (10 questions)",quiz_p:"How well do you know Kabochamon?",quiz_start:"Start the quiz",video_h:"🎬 Special Video",video_p:"The children's “thank you” video is being made right now. When it is ready, you will see it here first. Until then, please watch the story of Kabochamon's birth.",story_h:"📖 A Story Only Here: “The Star Ticket”",story_end:"— The End —",story_note:"* Khmer and Chinese are being checked by teachers.",set_sale:"On sale",set_ended:"Sale ended",set_gone:"No longer available",rare:"Rare",missed:"Missed it…",coll_rule:"Only cards on sale now can be registered. Once a set has sold out, its designs can no longer be registered — but cards you already registered stay in your collection forever.",complete_badge:"Complete",complete_line:"{set} complete! You collected all {n} designs. Amazing!",cert_complete:"Complete: {set}"},
+km:{cert_h:"លិខិតថ្លែងអំណរគុណ",cert_p:"សូមអរគុណដែលបានយកផលិតផលកាបូឆាម៉ុន។ កាបូឆាម៉ុនបានកើតឡើងជាមួយកុមារកម្ពុជា ដើម្បីលើកទឹកចិត្ត Kumamoto បន្ទាប់ពីគ្រោះរញ្ជួយដីឆ្នាំ 2026។ ទឹកចិត្តរបស់អ្នកនឹងក្លាយជាស្នាមញញឹមសម្រាប់នរណាម្នាក់នៅឆ្ងាយ។",cert_from:"ពីកុមារកម្ពុជា និងកាបូឆាម៉ុន<br>Sopheakmongkol Global Institute",welcome:"សូមស្វាគមន៍!",sub:"កាបូឆាម៉ុនកំពុងរង់ចាំអ្នក!",gift:"ត្រាប្រាក់រង្វាន់សម្រាប់អ្នក! មើលលិខិតឆ្លងដែនរបស់អ្នក!",g_memory:"ហ្គេមចងចាំ (ងាយ)",g_post:"ធ្វើកាតប៉ុស្តាល់",g_face:"ថតរូបផ្ទាំងមុខ",g_color:"លាបពណ៌",g_spot:"រកភាពខុសគ្នា",g_pass:"លិខិតឆ្លងដែនពិភពលោក",v_birth:"រឿងកំណើតកាបូឆាម៉ុន",v_song:"បទចម្រៀងប្រធានបទ (វីដេអូ)",v_more:"វីដេអូតួអង្គ (គេហទំព័រផ្លូវការ)",r_story:"រឿងកាបូឆាម៉ុន",r_zukan:"សៀវភៅតួអង្គ",s_song:"ទៅមុខ កាបូឆាម៉ុន!",s_en:"បទចម្រៀងប្រធានបទ (អង់គ្លេស)",s_plaza:"ទីលានចម្រៀង",l_drag:"អូសពាក្យ",l_count:"រាប់លេខ 1-10",m_cert:"ធ្វើលិខិតថ្លែងអំណរគុណ",m_cookie:"នំខូគីកាបូឆាម៉ុន",home:"គេហទំព័រផ្លូវការ",
+tile_coll:"កម្រង",tile_park:"ឧទ្យានសម្ងាត់",tile_pass:"លិខិតឆ្លងដែន",coll_h:"🎫 កម្រងរបស់ខ្ញុំ",coll_p:"ប្រមូលសំបុត្រពិភពលោកដែលអ្នកបានទិញនៅទីនេះ។ ចុចលើរូបកាតដើម្បីចុះឈ្មោះមួយសន្លឹក។ រូបដូចគ្នាអាចចុះឈ្មោះបានច្រើនដង។",coll_total:"បានប្រមូល",coll_cards:"សន្លឹក",coll_cards2:"សន្លឹក",coll_designs:"រូប",coll_note:"* កាតសព្វថ្ងៃមាន QR ដូចគ្នាទាំងអស់ ដូច្នេះសូមចុចដើម្បីចុះឈ្មោះ។ ចាប់ពីការបោះពុម្ពលើកក្រោយ រូបនិមួយៗអាចមាន QR ផ្ទាល់ខ្លួន ហើយការស្កេននឹងចុះឈ្មោះដោយស្វ័យប្រវត្តិ។ បើចុចខុស សូមចុច “−1” នៅលើកាតនោះ។",title5:"មិត្តញញឹម",title10:"ម្ចាស់សប្បាយ",title20:"ទូតកាបូឆាម៉ុន",award_p:"អបអរសាទរ! ឥឡូវអ្នកជាមិត្តរបស់កាបូឆាម៉ុនហើយ។ សូមរក្សាទុកលិខិតបញ្ជាក់នេះ។",award_save:"រក្សាទុកលិខិតបញ្ជាក់ជារូបភាព",park_h:"㊙️ ឧទ្យានសប្បាយសម្ងាត់",park_locked:"នេះជាកន្លែងពិសេសសម្រាប់តែអ្នកដែលបានទិញសំបុត្រពិភពលោក។ ចុះឈ្មោះកាតមួយសន្លឹក ទ្វារនឹងបើក។",park_open_btn:"ទៅចុះឈ្មោះកាត",park_welcome:"សូមស្វាគមន៍មកកាន់ឧទ្យានសប្បាយសម្ងាត់! មានរបស់ពិសេស 3 យ៉ាង មានតែនៅទីនេះ។",quiz_h:"🎮 សំណួរកាបូឆាម៉ុន (10 សំណួរ)",quiz_p:"តើអ្នកស្គាល់កាបូឆាម៉ុងច្បាស់ប៉ុណ្ណា?",quiz_start:"ចាប់ផ្តើមសំណួរ",video_h:"🎬 វីដេអូពិសេស",video_p:"វីដេអូ “អរគុណ” ពីកុមារកំពុងផលិត។ ពេលរួចរាល់ អ្នកនឹងបានឃើញនៅទីនេះមុនគេ។ សិននេះ សូមមើលរឿងកំណើតកាបូឆាម៉ុន។",story_h:"📖 រឿងមានតែនៅទីនេះ៖ “សំបុត្រផ្កាយ”",story_end:"— ចប់ —",story_note:"* ភាសាខ្មែរ និងចិនកំពុងត្រូវបានគ្រូពិនិត្យ។",set_sale:"កំពុងលក់",set_ended:"បញ្ចប់ការលក់",set_gone:"មិនអាចទិញបានទៀតទេ",rare:"កម្រ",missed:"មិនបានទទួល…",coll_rule:"មានតែកាតដែលកំពុងលក់ទេ ដែលអាចចុះឈ្មោះបាន។ ពេលស៊េរីមួយលក់អស់ហើយ រូបរបស់វាមិនអាចចុះឈ្មោះបានទៀតទេ — ប៉ុន្តែកាតដែលអ្នកបានចុះឈ្មោះហើយ នឹងនៅជារៀងរហូត។",complete_badge:"បានប្រមូលគ្រប់",complete_line:"{set} បានប្រមូលគ្រប់! អ្នកបានប្រមូលរូបទាំង {n} ហើយ។ អស្ចារ្យ!",cert_complete:"បានប្រមូលគ្រប់៖ {set}"},
+zh:{cert_h:"感谢状",cert_p:"感谢您拿起南瓜萌的商品。南瓜萌是与柬埔寨的孩子们一起诞生的，为了声援2026年熊本地震后的熊本。您的心意，将化作远方某个人的笑容。",cert_from:"柬埔寨的孩子们与南瓜萌敬上<br>Sopheakmongkol Global Institute",welcome:"欢迎！",sub:"南瓜萌一直在等你！",gift:"送你一枚奖励印章！快看你的护照！",g_memory:"记忆游戏（简单）",g_post:"制作明信片",g_face:"脸部合影",g_color:"涂色",g_spot:"找不同",g_pass:"世界护照",v_birth:"南瓜萌的诞生物语",v_song:"主题曲（音乐视频）",v_more:"角色视频（官方网站）",r_story:"南瓜萌的故事",r_zukan:"角色图鉴",s_song:"前进！南瓜萌！",s_en:"主题曲（英文版）",s_plaza:"歌曲广场",l_drag:"拖动词语",l_count:"数数 1-10",m_cert:"制作感谢状",m_cookie:"南瓜萌饼干",home:"官方网站",
+tile_coll:"收藏",tile_park:"秘密乐园",tile_pass:"护照",coll_h:"🎫 我的收藏",coll_p:"把你买到的世界票收集在这里。点一下卡片图案，就能登记一张。同一图案可以登记很多张。",coll_total:"已收集",coll_cards:"张",coll_cards2:"张",coll_designs:"种图案",coll_note:"※ 现在的卡片二维码都是一样的，所以请点按登记。从下次印刷起，每个图案会有不同的二维码，扫一扫就能自动登记。如果点错了，请按卡片上的“−1”。",title5:"微笑朋友",title10:"快乐大师",title20:"南瓜萌大使",award_p:"恭喜！你现在是南瓜萌的朋友了。请保存这张认定证书。",award_save:"把认定证书保存为图片",park_h:"㊙️ 秘密快乐乐园",park_locked:"这里是只有买了世界票的人才能进的特别地方。登记一张卡片，大门就会打开。",park_open_btn:"去登记卡片",park_welcome:"欢迎来到秘密快乐乐园！只有这里才有的3个惊喜。",quiz_h:"🎮 南瓜萌问答（10题）",quiz_p:"你对南瓜萌了解多少呢？",quiz_start:"开始问答",video_h:"🎬 特别视频",video_p:"孩子们的“谢谢”视频正在制作中。完成后，你会在这里第一个看到。在那之前，请先看看南瓜萌的诞生物语。",story_h:"📖 只有这里的故事：《星星车票》",story_end:"— 完 —",story_note:"※ 高棉语和中文正在请老师检查。",set_sale:"在售",set_ended:"已停售",set_gone:"已经买不到了",rare:"稀有",missed:"没能得到…",coll_rule:"只有正在销售的卡片可以登记。一套售完后，它的图案就不能再登记了——但你已经登记的卡片会永远留在收藏里。",complete_badge:"集齐",complete_line:"{set}集齐！你收集了全部{n}种图案，太棒了！",cert_complete:"集齐：{set}"}
 };
 const JA={};document.querySelectorAll('[data-i18n]').forEach(e=>JA[e.dataset.i18n]=e.textContent);
-function setLang(l){document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;e.textContent=(l==='ja'?JA[k]:(D[l]&&D[l][k])||JA[k]);});document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));try{localStorage.setItem('kabo-happy-lang',l);}catch(e){}}
+let LANG='ja';
+const JAX={set_sale:'販売中',set_ended:'販売終了',set_gone:'もう手に入らないよ',rare:'レア',missed:'手に入らなかった…',coll_rule:'今売っているカードだけ登録できるよ。売り切れた柄は、もう登録できないよ。でも、登録したカードは、ずっとコレクションに残るよ。',complete_badge:'コンプリート',complete_line:'{set}コンプリート！{n}柄ぜんぶ集めたよ。すごいね！',cert_complete:'コンプリート：{set}'};
+function T(k){return LANG==='ja'?(JAX[k]||JA[k]):(D[LANG]&&D[LANG][k])||JAX[k]||JA[k];}
+function fmt(k,v){let s=T(k);for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s;}
+function setLang(l){LANG=l;document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;e.textContent=T(k);});document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));try{localStorage.setItem('kabo-happy-lang',l);}catch(e){}renderCollection();renderStory();resetQuizBox();}
 document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 (function(){let l='ja';try{l=localStorage.getItem('kabo-happy-lang')||((navigator.language||'ja').slice(0,2));}catch(e){}
- if(l.startsWith('en'))l='en';else if(l.startsWith('km'))l='km';else if(l.startsWith('zh'))l='zh';else l='ja';setLang(l);})();
+ if(l.startsWith('en'))l='en';else if(l.startsWith('km'))l='km';else if(l.startsWith('zh'))l='zh';else l='ja';LANG=l;document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));})();
+
+/* ---------- ROTATING SETS: designs change, numbers never repeat ----------
+   ルール：デザインは次々入れ替わる。次の印刷は新しいデザインだけで、同じ
+   デザインを再印刷しない。番号は前のセットの続きからふる（第1弾 KHC-0001〜0012、
+   第2弾 KHC-0013〜0024、第3弾 KHC-0025〜0036…）。番号は二度と使い回さない。
+   ・新しいセットを売り始める → SETS に1つ足す（retired:false）。
+   ・セットが売り切れたら → そのセットの retired を true にする。
+     登録済みのカードは消えず、レア扱いになる。未登録の柄はもう登録できない。
+   ・第2弾の追加方法は、この下のコメントのテンプレートを見てね。 */
+const SETS=[
+{setNo:1,label:{ja:'第1弾',en:'Series 1',km:'ស៊េរីទី 1',zh:'第1弹'},date:{ja:'2026年12月',en:'December 2026',km:'ធ្នូ 2026',zh:'2026年12月'},retired:false,designs:[
+{id:'KHC-0001',em:'🎅',ch:{ja:'サンタ',en:'Santa',km:'សាន់តា',zh:'圣诞老人'},pl:{ja:'アンコールワット',en:'Angkor Wat',km:'អង្គរវត្ត',zh:'吴哥窟'}},
+{id:'KHC-0002',em:'🎅',ch:{ja:'サンタ',en:'Santa',km:'សាន់តា',zh:'圣诞老人'},pl:{ja:'バイヨン',en:'Bayon',km:'បាយ័ន',zh:'巴戎寺'}},
+{id:'KHC-0003',em:'🛷',ch:{ja:'サンタのそり',en:"Santa's Sleigh",km:'រទេះសាន់តា',zh:'圣诞老人的雪橇'},pl:{ja:'王宮',en:'Royal Palace',km:'ព្រះបរមរាជវាំង',zh:'王宫'}},
+{id:'KHC-0004',em:'🎅',ch:{ja:'サンタと旗',en:'Santa & Flag',km:'សាន់តានិងទង់',zh:'圣诞老人与旗帜'},pl:{ja:'独立記念塔',en:'Independence Monument',km:'វិមានឯករាជ្យ',zh:'独立纪念碑'}},
+{id:'KHC-0005',em:'🛺',ch:{ja:'トゥクトゥク',en:'Tuk-tuk',km:'តុកតុក',zh:'突突车'},pl:{ja:'アンコールワット',en:'Angkor Wat',km:'អង្គរវត្ត',zh:'吴哥窟'}},
+{id:'KHC-0006',em:'🧳',ch:{ja:'旅人',en:'Traveller',km:'អ្នកដំណើរ',zh:'旅行者'},pl:{ja:'タ・プロム',en:'Ta Prohm',km:'តាព្រហ្ម',zh:'塔布隆寺'}},
+{id:'KHC-0007',em:'💃',ch:{ja:'アプサラ',en:'Apsara',km:'អប្សរា',zh:'阿普萨拉'},pl:{ja:'アンコールワット',en:'Angkor Wat',km:'អង្គរវត្ត',zh:'吴哥窟'}},
+{id:'KHC-0008',em:'⭐',ch:{ja:'二郎たち',en:'Jiro & Friends',km:'ជីរ៉ូនិងមិត្ត',zh:'二郎和朋友们'},pl:{ja:'独立記念塔',en:'Independence Monument',km:'វិមានឯករាជ្យ',zh:'独立纪念碑'}},
+{id:'KHC-0009',em:'🎃',ch:{ja:'カボチャモンとJr.',en:'Kabochamon & Jr.',km:'កាបូឆាម៉ុងនិងជូនៀរ',zh:'南瓜萌和Jr.'},pl:{ja:'王宮',en:'Royal Palace',km:'ព្រះបរមរាជវាំង',zh:'王宫'}},
+{id:'KHC-0010',em:'🎉',ch:{ja:'みんな',en:'Everyone',km:'ទាំងអស់គ្នា',zh:'大家'},pl:{ja:'アンコールワット',en:'Angkor Wat',km:'អង្គរវត្ត',zh:'吴哥窟'}},
+{id:'KHC-0011',em:'👻',ch:{ja:'ハロウィンとクロリン',en:'Halloween & Kurorin',km:'ហាលូវីននិងឃូរីន',zh:'万圣节与库罗琳'},pl:{ja:'タ・プロム',en:'Ta Prohm',km:'តាព្រហ្ម',zh:'塔布隆寺'}},
+{id:'KHC-0012',em:'🐒',ch:{ja:'ハヌマーン',en:'Hanuman',km:'ហនុមាន',zh:'哈奴曼'},pl:{ja:'バイヨン',en:'Bayon',km:'បាយ័ន',zh:'巴戎寺'}}
+]},
+/* ── 第2弾の追加方法：下のテンプレートのコメント（//）をはずし、12柄を入れるだけ ──
+   ・番号は KHC-0013〜KHC-0024（第1弾の続き）。番号は二度と使い回さないこと。
+   ・em は絵文字の目印、ch はキャラクター名、pl は場所。4言語を入れること（km/zh は先生チェック用の下書きでOK）。
+   ・売り始めたら retired:false のまま追加する。売り切れたら retired:true にする。
+// {setNo:2,label:{ja:'第2弾',en:'Series 2',km:'ស៊េរីទី 2',zh:'第2弹'},date:{ja:'2027年1月',en:'January 2027',km:'មករា 2027',zh:'2027年1月'},retired:false,designs:[
+//  {id:'KHC-0013',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0014',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0015',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0016',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0017',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0018',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0019',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0020',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0021',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0022',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0023',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}},
+//  {id:'KHC-0024',em:'🎃',ch:{ja:'',en:'',km:'',zh:''},pl:{ja:'',en:'',km:'',zh:''}}
+// ]},
+*/
+];
+function allDesigns(){const a=[];SETS.forEach(s=>s.designs.forEach(d=>a.push(d)));return a;}
+function totalDesignCount(){return allDesigns().length;}
+function setProgress(set){const c=loadColl();let kinds=0;set.designs.forEach(d=>{if((c[d.id]||0)>0)kinds++;});return{kinds:kinds,total:set.designs.length,done:kinds===set.designs.length};}
+function completedSets(){return SETS.filter(s=>setProgress(s).done);}
+const TITLES=[{n:5,key:'title5'},{n:10,key:'title10'},{n:20,key:'title20'}];
+function loadColl(){try{const o=JSON.parse(localStorage.getItem('kabo-collection')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function saveColl(c){try{localStorage.setItem('kabo-collection',JSON.stringify(c));}catch(e){}}
+function collTotals(){const c=loadColl();let total=0,kinds=0;allDesigns().forEach(d=>{const n=c[d.id]||0;total+=n;if(n>0)kinds++;});return{total:total,kinds:kinds,c:c};}
+function titleFor(total){let t=null;TITLES.forEach(x=>{if(total>=x.n)t=x;});return t;}
+function renderCollection(){
+  const {total,kinds,c}=collTotals();
+  document.getElementById('collTotal').textContent=total;
+  document.getElementById('collKinds').textContent=kinds;
+  document.getElementById('collKindsTotal').textContent=totalDesignCount();
+  const next=TITLES.find(x=>total<x.n);
+  const bar=document.getElementById('collBar');
+  const nx=document.getElementById('collNext');
+  if(next){bar.style.width=Math.min(100,total/next.n*100)+'%';
+    nx.textContent={ja:'あと'+(next.n-total)+'枚で「'+T(next.key)+'」！',en:(next.n-total)+' more card(s) to become “'+T(next.key)+'”!',km:'នៅ'+(next.n-total)+'សន្លឹកទៀតនឹងក្លាយជា “'+T(next.key)+'”!',zh:'再集'+(next.n-total)+'张就能成为“'+T(next.key)+'”！'}[LANG]||('あと'+(next.n-total)+'枚で「'+T(next.key)+'」！');}
+  else{bar.style.width='100%';nx.textContent={ja:'すごい！3つの称号を全部とったよ！',en:'Amazing! You earned all three titles!',km:'អស្ចារ្យ! អ្នកបានទទួលងារទាំង 3 ហើយ!',zh:'太棒了！你已经获得了全部三个称号！'}[LANG];}
+  const wrap=document.getElementById('collSets');wrap.innerHTML='';
+  SETS.forEach(set=>{
+    const prog=setProgress(set);
+    const lab=set.label[LANG]||set.label.ja;
+    const dt=set.date[LANG]||set.date.ja;
+    const head=document.createElement('div');head.className='sethead';
+    head.innerHTML='<span class="setname">'+lab+'（'+dt+'）</span> '
+      +'<span class="setbadge '+(set.retired?'ended':'sale')+'">'+T(set.retired?'set_ended':'set_sale')+'</span>'
+      +(prog.done?' <span class="setbadge done">🏆 '+T('complete_badge')+'</span>':'');
+    wrap.appendChild(head);
+    if(set.retired){const rn=document.createElement('p');rn.className='note';rn.textContent=T('set_gone');wrap.appendChild(rn);}
+    const g=document.createElement('div');g.className='grid';
+    set.designs.forEach(d=>{
+      const n=c[d.id]||0;
+      const cell=document.createElement('div');
+      if(set.retired&&n===0){
+        cell.className='cell gone';
+        cell.innerHTML='<span class="no">'+d.id+'</span><span class="em">'+d.em+'</span><div class="nm">'+(d.ch[LANG]||d.ch.ja)+'</div><div class="pl">'+(d.pl[LANG]||d.pl.ja)+'</div><div class="missed">'+T('missed')+'</div>';
+      }else{
+        cell.className='cell'+(n>0?' have':'');
+        cell.innerHTML='<span class="no">'+d.id+'</span><span class="em">'+d.em+'</span><div class="nm">'+(d.ch[LANG]||d.ch.ja)+'</div><div class="pl">'+(d.pl[LANG]||d.pl.ja)+'</div>'
+          +(n>0?'<span class="cnt">×'+n+'</span>':'')
+          +(set.retired&&n>0?'<span class="rare">★ '+T('rare')+'</span>':'')
+          +(n>0?'<button class="minus" type="button">−1</button>':'');
+        if(!set.retired){
+          cell.addEventListener('click',()=>{const cc=loadColl();const before=collTotals().total;cc[d.id]=(cc[d.id]||0)+1;saveColl(cc);renderCollection();const after=collTotals().total;const nt=titleFor(after);if(nt&&titleFor(before)!==nt)showAward(nt);updatePark();});
+        }
+        const mm=cell.querySelector('.minus');
+        if(mm)mm.addEventListener('click',ev=>{ev.stopPropagation();const cc=loadColl();if(cc[d.id]>0){cc[d.id]--;if(cc[d.id]===0)delete cc[d.id];saveColl(cc);renderCollection();updatePark();}});
+      }
+      g.appendChild(cell);
+    });
+    wrap.appendChild(g);
+    if(prog.done){
+      const cl=document.createElement('div');cl.className='setcomplete';
+      cl.textContent='🏆 '+fmt('complete_line',{set:lab,n:prog.total});
+      wrap.appendChild(cl);
+    }
+  });
+  TITLES.forEach(x=>{document.getElementById('t'+x.n).classList.toggle('got',total>=x.n);});
+  const cs=completedSets();
+  const csl=cs.map(s=>'🏆 '+fmt('cert_complete',{set:(s.label[LANG]||s.label.ja)})).join('<br>');
+  document.getElementById('collSetsComplete').innerHTML=csl;
+  const t=titleFor(total);
+  const aw=document.getElementById('award');
+  if(t){aw.style.display='block';document.getElementById('awardTitle').textContent='🎉 '+T(t.key);document.getElementById('awardDate').textContent=new Date().getFullYear()+'.'+(new Date().getMonth()+1)+'.'+new Date().getDate()+' · kabochamon.com';
+    document.getElementById('awardSets').innerHTML=csl;}
+  else aw.style.display='none';
+}
+function showAward(nt){renderCollection();const el=document.getElementById('award');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});}
+document.getElementById('awardSave').addEventListener('click',()=>{
+  const t=titleFor(collTotals().total);if(!t)return;
+  const cv=document.getElementById('awardCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#fffdf6';ctx.fillRect(0,0,800,560);
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=10;ctx.strokeRect(14,14,772,532);
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=2;ctx.strokeRect(30,30,740,500);
+  ctx.fillStyle='#8a6d1f';ctx.textAlign='center';
+  ctx.font='bold 44px serif';ctx.fillText(LANG==='ja'?'認定証':(LANG==='en'?'Certificate':(LANG==='km'?'លិខិតបញ្ជាក់':'认定证书')),400,110);
+  ctx.font='bold 52px sans-serif';ctx.fillText(T(t.key),400,210);
+  ctx.fillStyle='#4a3421';ctx.font='28px sans-serif';
+  const line={ja:'カボチャモンの仲間になったことを、ここに認定します。',en:'This certifies you as a friend of Kabochamon.',km:'នេះបញ្ជាក់ថាអ្នកជាមិត្តរបស់កាបូឆាម៉ុន។',zh:'特此认定你是南瓜萌的朋友。'}[LANG];
+  ctx.fillText(line,400,290);
+  const cs=completedSets();
+  if(cs.length){ctx.fillStyle='#8a6d1f';ctx.font='bold 26px sans-serif';ctx.fillText('🏆 '+cs.map(s=>fmt('cert_complete',{set:(s.label[LANG]||s.label.ja)})).join('　'),400,332);}
+  const d=new Date();ctx.fillStyle='#b0924f';ctx.font='24px sans-serif';
+  ctx.fillText(d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' · kabochamon.com',400,360);
+  ctx.font='bold 40px sans-serif';ctx.fillText('🎃 Kabochamon',400,450);
+  const a=document.createElement('a');a.download='kabochamon-certificate.png';a.href=cv.toDataURL('image/png');a.click();
+});
+/* ---------- Secret Happy Park ---------- */
+function updatePark(){
+  const open=collTotals().total>=1;
+  document.getElementById('parkLock').style.display=open?'none':'block';
+  document.getElementById('parkInner').style.display=open?'block':'none';
+}
+/* ---------- Quiz ---------- */
+const QUIZ=[
+{q:{ja:'カボチャモンの誕生日は、いつ？',en:"When is Kabochamon's birthday?",km:'ថ្ងៃកំណើតរបស់កាបូឆាម៉ុងគឺថ្ងៃណា?',zh:'南瓜萌的生日是哪一天？'},o:{ja:['9月21日','1月1日','12月25日','8月15日'],en:['September 21','January 1','December 25','August 15'],km:['21 កញ្ញា','1 មករា','25 ធ្នូ','15 សីហា'],zh:['9月21日','1月1日','12月25日','8月15日']},a:0},
+{q:{ja:'カボチャモンの大好きな食べ物は？',en:"What is Kabochamon's favourite food?",km:'អាហារដែលកាបូឆាម៉ុងចូលចិត្តជាងគេគឺអ្វី?',zh:'南瓜萌最喜欢的食物是什么？'},o:{ja:['カボチャクッキー','カボチャプリン','カボチャスープ','カボチャパイ'],en:['Pumpkin cookies','Pumpkin pudding','Pumpkin soup','Pumpkin pie'],km:['នំខូគីល្ពៅ','នំផ្អែមល្ពៅ','ស៊ុបល្ពៅ','នំល្ពៅ'],zh:['南瓜饼干','南瓜布丁','南瓜汤','南瓜派']},a:0},
+{q:{ja:'カボチャモンの口ぐせは？',en:"What is Kabochamon's catchphrase?",km:'ពាក្យពេញនិយមរបស់កាបូឆាម៉ុងគឺអ្វី?',zh:'南瓜萌的口头禅是？'},o:{ja:['負けんばい！','がんばるぞ！','やったー！','わくわく！'],en:['“Overcome!”','“Let’s do our best!”','“Yay!”','“So exciting!”'],km:['“តស៊ូ តស៊ូ”','“ខំប្រឹង!”','“យេ!”','“រំភើប!”'],zh:['“绝不认输！”','“加油！”','“太棒了！”','“好期待！”']},a:0},
+{q:{ja:'カボチャモンJr.の読み方は？',en:"How do you read “Kabochamon Jr.”?",km:"តើត្រូវអាន “Kabochamon Jr.” យ៉ាងដូចម្តេច?",zh:'“Kabochamon Jr.”怎么读？'},o:{ja:['ジュニア','ジェーアール','ジュニー','ジュニアー'],en:['Junior','J-R','Junie','Juniorr'],km:['Junior','J-R','Junie','Juniorr'],zh:['Junior','J-R','Junie','Juniorr']},a:0},
+{q:{ja:'星犬の、世界での名前は？',en:'What is the star dog’s world name?',km:'តើឈ្មោះពិភពលោករបស់ឆ្កែផ្កាយគឺអ្វី?',zh:'星犬在世界上的名字是什么？'},o:{ja:['XINGO','STAPPY','HOSHI','PUPPY'],en:['XINGO','STAPPY','HOSHI','PUPPY'],km:['XINGO','STAPPY','HOSHI','PUPPY'],zh:['XINGO','STAPPY','HOSHI','PUPPY']},a:0},
+{q:{ja:'二郎神カボチャモンに変身するきっかけは？',en:'What makes Kabochamon transform into Jiro Kabochamon?',km:'តើអ្វីធ្វើឱ្យកាបូឆាម៉ុងប្រែទៅជាជីរ៉ូកាបូឆាម៉ុង?',zh:'南瓜萌变成二郎神南瓜萌的契机是什么？'},o:{ja:['カボチャクッキーを食べる','「ハロウィン」と聞く','星を見る','走る'],en:['Eating a pumpkin cookie','Hearing “Halloween”','Seeing a star','Running'],km:['ញ៉ាំនំខូគីល្ពៅ','ឮពាក្យ “Halloween”','ឃើញផ្កាយ','រត់'],zh:['吃南瓜饼干','听到“万圣节”','看到星星','奔跑']},a:0},
+{q:{ja:'ハロウィンカボチャモンに変身するきっかけは？',en:'What triggers Halloween Kabochamon?',km:'តើអ្វីធ្វើឱ្យកាបូឆាម៉ុងប្រែទៅជាហាលូវីនកាបូឆាម៉ុង?',zh:'变成万圣节南瓜萌的契机是什么？'},o:{ja:['「ハロウィン」と聞く・見る','カボチャクッキーを食べる','夜になる','雨がふる'],en:['Hearing or seeing “Halloween”','Eating a pumpkin cookie','Night falling','Rain'],km:['ឮឬឃើញពាក្យ “Halloween”','ញ៉ាំនំខូគីល្ពៅ','ពេលយប់','ភ្លៀងធ្លាក់'],zh:['听到或看到“万圣节”','吃南瓜饼干','到了夜晚','下雨']},a:0},
+{q:{ja:'カボチャモンが住んでいる国は？',en:'Which country does Kabochamon live in?',km:'កាបូឆាម៉ុងរស់នៅប្រទេសណា?',zh:'南瓜萌住在哪个国家？'},o:{ja:['カンボジア','日本','アメリカ','タイ'],en:['Cambodia','Japan','America','Thailand'],km:['កម្ពុជា','ជប៉ុន','អាមេរិក','ថៃ'],zh:['柬埔寨','日本','美国','泰国']},a:0},
+{q:{ja:'カボちゃんの特徴は？',en:'What does Kabochan wear?',km:'កាបូឆានមានលក្ខណៈពិសេសអ្វី?',zh:'卡波酱的特征是什么？'},o:{ja:['クロマーのスカーフ','赤いぼうし','青いマフラー','金のベルト'],en:['A krama scarf','A red hat','A blue muffler','A gold belt'],km:['កន្សែងក្រម៉ា','មួកក្រហម','កន្សែងពណ៌ខៀវ','ខ្សែក្រវាត់មាស'],zh:['格纹围巾','红帽子','蓝围巾','金腰带']},a:0},
+{q:{ja:'ワールドチケット1枚の値段は？',en:'How much is one World Ticket?',km:'តម្លៃសំបុត្រពិភពលោកមួយសន្លឹកគឺប៉ុន្មាន?',zh:'世界票一张多少钱？'},o:{ja:['$1','$2','$5','$10'],en:['$1','$2','$5','$10'],km:['$1','$2','$5','$10'],zh:['$1','$2','$5','$10']},a:0}
+];
+let QI=0,QS=0;
+function resetQuizBox(){const b=document.getElementById('quizBox');if(!b)return;b.innerHTML='<p>'+T('quiz_p')+'</p><button class="sbtn" id="quizStart">'+T('quiz_start')+'</button>';document.getElementById('quizStart').addEventListener('click',()=>{QI=0;QS=0;showQ();});}
+function showQ(){
+  const b=document.getElementById('quizBox'),q=QUIZ[QI];
+  const prog={ja:'第'+(QI+1)+'問 / 10問',en:'Question '+(QI+1)+' of 10',km:'សំណួរទី '+(QI+1)+' / 10',zh:'第'+(QI+1)+'题 / 共10题'}[LANG];
+  b.innerHTML='<div class="prog">'+prog+'</div><div class="q">'+(q.q[LANG]||q.q.ja)+'</div>';
+  (q.o[LANG]||q.o.ja).forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='qbtn';btn.textContent=opt;
+    btn.addEventListener('click',()=>{
+      b.querySelectorAll('.qbtn').forEach(x=>x.disabled=true);
+      if(i===q.a){btn.classList.add('right');QS++;}
+      else{btn.classList.add('wrong');b.querySelectorAll('.qbtn')[q.a].classList.add('right');}
+      const nx=document.createElement('button');nx.className='sbtn';nx.style.marginTop='12px';
+      nx.textContent=QI<9?{ja:'つぎへ',en:'Next',km:'បន្ទាប់',zh:'下一题'}[LANG]:{ja:'けっかを見る',en:'See result',km:'មើលលទ្ធផល',zh:'查看结果'}[LANG];
+      nx.addEventListener('click',()=>{QI++;if(QI<10)showQ();else showQResult();});
+      b.appendChild(nx);
+    });
+    b.appendChild(btn);
+  });
+}
+function showQResult(){
+  const b=document.getElementById('quizBox');
+  let best=0;try{best=parseInt(localStorage.getItem('kabo-quiz-best')||'0',10)||0;if(QS>best){best=QS;localStorage.setItem('kabo-quiz-best',String(best));}}catch(e){}
+  const msg=QS===10?{ja:'すごい！ぜんぶ正解！カボチャモンマスターだね！',en:'Amazing! A perfect score — you are a true Kabochamon master!',km:'អស្ចារ្យ! ត្រូវទាំងអស់ — អ្នកជាមេកាបូឆាម៉ុងពិត!',zh:'太棒了！全部答对，你是真正的南瓜萌大师！'}[LANG]
+    :QS>=7?{ja:'よく知ってるね！あと少しで満点だよ！',en:'Great! Almost a perfect score!',km:'ល្អណាស់! ជិតបានពិន្ទុពេញហើយ!',zh:'很棒！差一点就满分了！'}[LANG]
+    :{ja:'おつかれさま！図鑑を読んで、もう一度ちょうせんしてみてね。',en:'Good try! Read the guidebook and try again!',km:'ព្យាយាមល្អ! សូមអានសៀវភៅតួអង្គហើយសាកល្បងម្តងទៀត!',zh:'辛苦了！读读图鉴，再来挑战一次吧。'}[LANG];
+  b.innerHTML='<div class="q">'+{ja:'けっか：'+QS+' / 10問正解！',en:'Result: '+QS+' / 10 correct!',km:'លទ្ធផល៖ ត្រូវ '+QS+' / 10!',zh:'结果：答对 '+QS+' / 10 题！'}[LANG]+'</div><p>'+msg+'</p><p class="prog">'+{ja:'ベスト：'+best+' / 10',en:'Best: '+best+' / 10',km:'ល្អបំផុត៖ '+best+' / 10',zh:'最佳：'+best+' / 10'}[LANG]+'</p><button class="sbtn" id="quizAgain">'+{ja:'もう一度',en:'Try again',km:'សាកម្តងទៀត',zh:'再来一次'}[LANG]+'</button>';
+  document.getElementById('quizAgain').addEventListener('click',()=>{QI=0;QS=0;showQ();});
+}
+/* ---------- Original story: The Star Ticket ---------- */
+const STORY={
+ja:['アンコールワットに、はじめて来た女の子がいました。大きなお寺にわくわくして歩いていたら、ポケットから、大切なワールドチケットが落ちてしまいました。','「あっ、ない！」女の子が泣きそうになったとき、かぼちゃの香りがふわり。カボチャモンとJr.とスタッピーが、やってきました。','「だいじょうぶ。いっしょに探そう。」スタッピーの星が、きらりと光りました。星の光が、石の道をすーっと照らすと、そこに、金色の切符が落ちていました。','「あった！」女の子は、ぱっと笑いました。その笑顔を見て、カボチャモンもJr.も、にっこり。スタッピーは、うれしくてしっぽをふりました。','「ありがとう！」女の子がそういうと、切符が、もう一度きらり。まるで、切符そのものが「どういたしまして」と言ったみたいでした。','その日から、女の子は言います。「切符は、ただの紙じゃないの。笑顔へ行くための、星の切符なの。」'],
+en:['A girl came to Angkor Wat for the very first time. As she walked, full of wonder among the great stone temples, her precious World Ticket slipped out of her pocket.','“Oh no — it’s gone!” Just as she was about to cry, a sweet pumpkin scent drifted by. Kabochamon, Jr. and Stappy had come to help.','“Don’t worry. Let’s look together.” Stappy’s star sparkled. Its light slid along the stone path — and there lay the golden ticket.','“Found it!” The girl broke into a big smile. Seeing it, Kabochamon and Jr. smiled too, and Stappy wagged his tail with joy.','“Thank you!” she said, and the ticket sparkled once more — as if the ticket itself were saying, “You’re welcome.”','And from that day on, the girl says: “A ticket isn’t just paper. It’s a star ticket — a ticket to a smile.”']};
+function renderStory(){
+  const el=document.getElementById('storyBody');if(!el)return;
+  const paras=(LANG==='ja'?STORY.ja:STORY.en);
+  el.innerHTML=paras.map(p=>'<p>'+p+'</p>').join('');
+}
+document.getElementById('quizStart').addEventListener('click',()=>{QI=0;QS=0;showQ();});
+/* init */
+renderCollection();updatePark();renderStory();setLang(LANG);
 </script>
 </body>
 </html>
