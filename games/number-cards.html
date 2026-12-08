@@ -42,6 +42,13 @@ h1{font-size:24px;margin:8px 0 2px}
 .endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
 .back{display:inline-block;margin-top:18px;color:#8a6a4a}
 .hidden{display:none}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0 10px;font-size:15px}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
 .langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
 </style></head>
 <body><div class="wrap">
@@ -64,13 +71,22 @@ h1{font-size:24px;margin:8px 0 2px}
   <div style="font-size:56px" id="endface">🎉</div>
   <div class="score" id="endscore"></div>
   <p id="endmsg"></p>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
   <button class="nextbtn" onclick="startGame()" data-i18n="again">もういちど遊ぶ</button>
 </div>
 <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
 <script>
 /* ---- i18n (ja/en/km/zh) ---- */
-var STR={"again":{"en":"Play again","ja":"もういちど遊ぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"correct":{"en":"Correct! Great job! 🎉","ja":"せいかい！すごいね！🎉","km":"ត្រូវហើយ! ពូកែណាស់! 🎉","zh":"答对啦！你真棒！🎉"},"end_good":{"en":"Good job! Let's try again!","ja":"よくがんばったね！もういちど挑戦してみよう！","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真棒！再挑战一次吧！"},"end_great":{"en":"Amazing! Almost perfect!","ja":"すごい！あと少しでパーフェクト！","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"太棒啦！就差一点点满分了！"},"end_perfect":{"en":"Perfect! Even Kabochamon is surprised! 🏆","ja":"パーフェクト！カボチャモンもびっくり！🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"满分！连南瓜萌都惊呆啦！🏆"},"end_try":{"en":"Good try! Let's practice together with Kabochamon!","ja":"がんばったね！カボチャモンと一緒に練習しよう！","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很棒哦！和南瓜萌一起再练练吧！"},"h1":{"en":"🎃 Kabochamon Number Cards","ja":"🎃 カボチャモン かずカード","km":"🎃 កាតលេខកាបូឆាម៉ុន","zh":"🎃 南瓜萌数字卡"},"how":{"en":"A big face is 5, a small face is 1","ja":"大きい顔は5、小さい顔は1だよ","km":"មុខធំ = 5 មុខតូច = 1","zh":"大脸是5，小脸是1"},"jiro_is":{"en":"A golden face is 10!","ja":"金の顔は10だよ！","km":"មុខពណ៌មាស = 10!","zh":"金色的脸是10哦！"},"legend_jr":{"en":"Jr. = 1","ja":"Jr. = 1","km":"Jr. = 1","zh":"Jr. = 1"},"legend_kabo":{"en":"Kabochamon = 5","ja":"カボチャモン = 5","km":"កាបូឆាម៉ុន = 5","zh":"南瓜萌 = 5"},"legend_jiro":{"en":"Jiro-shin = 10","ja":"二郎神 = 10","km":"ជីរ៉ូសិន = 10","zh":"二郎神 = 10"},"mode_add":{"en":"➕ Add","ja":"➕ たす","km":"➕ បូក","zh":"➕ 加一加"},"mode_read":{"en":"📖 Read","ja":"📖 よむ","km":"📖 អាន","zh":"📖 读一读"},"next":{"en":"Next →","ja":"つぎへ →","km":"បន្ទាប់ →","zh":"下一题 →"},"q_add":{"en":"What is the total of the two cards?","ja":"2まいの カードを たすと？","km":"បូកកាតទាំងពីរ បានប៉ុន្មាន?","zh":"两张卡片加起来是几？"},"q_read":{"en":"What number is on the card?","ja":"カードは いくつかな？","km":"នៅលើកាតជាលេខប៉ុន្មាន?","zh":"卡片上是几呢？"},"round":{"en":"Round {n} / 10","ja":"ラウンド {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} / 10 轮"},"sub":{"en":"Jr. is 1, Kabochamon is 5, Jiro-shin is 10! Count the faces and guess the number!","ja":"Jr.は1、カボチャモンは5、二郎神カボチャモンは10！顔を数えて、かずを当てよう！","km":"ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10! តោះរាប់មុខ ហើយទាយលេខ!","zh":"Jr. 是1，南瓜萌是5，二郎神是10！数一数脸蛋，猜猜是几吧！"},"sum_show":{"en":"{a} + {b} = {s}","ja":"{a} + {b} = {s}","km":"{a} + {b} = {s}","zh":"{a} + {b} = {s}"},"title":{"en":"Number Cards | Kabochamon","ja":"かずカード | カボチャモン","km":"កាតលេខ | កាបូឆាម៉ុន","zh":"数字卡 | 南瓜萌"},"visual_eq":{"en":"{t} ten(s), {r} left over","ja":"10が {t}こ、のこり {r}","km":"មាន 10 ចំនួន {t} ហើយសល់ {r}","zh":"有 {t} 个10，还剩 {r}"},"visual_is":{"en":"Look — {s} looks like this!","ja":"「{s}」は、こう見えるよ！","km":"«{s}» មើលទៅបែបនេះ!","zh":"「{s}」看起来是这样的！"},"wrong":{"en":"Not quite. Look again! 👀","ja":"ちがうよ。もういちど よく見てみてね 👀","km":"មិនទាន់ត្រូវទេ។ មើលម្ដងទៀតណា! 👀","zh":"还没答对哦，再仔细看看吧！👀"}};
+var STR={"again":{"en":"Play again","ja":"もういちど遊ぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"correct":{"en":"Correct! Great job! 🎉","ja":"せいかい！すごいね！🎉","km":"ត្រូវហើយ! ពូកែណាស់! 🎉","zh":"答对啦！你真棒！🎉"},"end_good":{"en":"Good job! Let's try again!","ja":"よくがんばったね！もういちど挑戦してみよう！","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真棒！再挑战一次吧！"},"end_great":{"en":"Amazing! Almost perfect!","ja":"すごい！あと少しでパーフェクト！","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"太棒啦！就差一点点满分了！"},"end_perfect":{"en":"Perfect! Even Kabochamon is surprised! 🏆","ja":"パーフェクト！カボチャモンもびっくり！🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"满分！连南瓜萌都惊呆啦！🏆"},"end_try":{"en":"Good try! Let's practice together with Kabochamon!","ja":"がんばったね！カボチャモンと一緒に練習しよう！","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很棒哦！和南瓜萌一起再练练吧！"},"game_short":{"en":"Number Cards","ja":"かずカード","km":"កាតលេខ","zh":"数字卡"},"h1":{"en":"🎃 Kabochamon Number Cards","ja":"🎃 カボチャモン かずカード","km":"🎃 កាតលេខកាបូឆាម៉ុន","zh":"🎃 南瓜萌数字卡"},"how":{"en":"A big face is 5, a small face is 1","ja":"大きい顔は5、小さい顔は1だよ","km":"មុខធំ = 5 មុខតូច = 1","zh":"大脸是5，小脸是1"},"jiro_is":{"en":"A golden face is 10!","ja":"金の顔は10だよ！","km":"មុខពណ៌មាស = 10!","zh":"金色的脸是10哦！"},"legend_jiro":{"en":"Jiro-shin = 10","ja":"二郎神 = 10","km":"ជីរ៉ូសិន = 10","zh":"二郎神 = 10"},"legend_jr":{"en":"Jr. = 1","ja":"Jr. = 1","km":"Jr. = 1","zh":"Jr. = 1"},"legend_kabo":{"en":"Kabochamon = 5","ja":"カボチャモン = 5","km":"កាបូឆាម៉ុន = 5","zh":"南瓜萌 = 5"},"mode_add":{"en":"➕ Add","ja":"➕ たす","km":"➕ បូក","zh":"➕ 加一加"},"mode_read":{"en":"📖 Read","ja":"📖 よむ","km":"📖 អាន","zh":"📖 读一读"},"next":{"en":"Next →","ja":"つぎへ →","km":"បន្ទាប់ →","zh":"下一题 →"},"q_add":{"en":"What is the total of the two cards?","ja":"2まいの カードを たすと？","km":"បូកកាតទាំងពីរ បានប៉ុន្មាន?","zh":"两张卡片加起来是几？"},"q_read":{"en":"What number is on the card?","ja":"カードは いくつかな？","km":"នៅលើកាតជាលេខប៉ុន្មាន?","zh":"卡片上是几呢？"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"已复制！发给你的老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_from":{"en":"Kabochamon World","ja":"カボチャモンワールド","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"用 Telegram 或 LINE 发给你的老师吧！"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"错误"},"report_mode":{"en":"Mode","ja":"モード","km":"របៀប","zh":"模式"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请输入你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"已保存！发给你的老师吧！"},"report_score":{"en":"Score","ja":"スコア","km":"ពិន្ទុ","zh":"得分"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round":{"en":"Round {n} / 10","ja":"ラウンド {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} / 10 轮"},"sub":{"en":"Jr. is 1, Kabochamon is 5, Jiro-shin is 10! Count the faces and guess the number!","ja":"Jr.は1、カボチャモンは5、二郎神カボチャモンは10！顔を数えて、かずを当てよう！","km":"ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10! តោះរាប់មុខ ហើយទាយលេខ!","zh":"Jr. 是1，南瓜萌是5，二郎神是10！数一数脸蛋，猜猜是几吧！"},"sum_show":{"en":"{a} + {b} = {s}","ja":"{a} + {b} = {s}","km":"{a} + {b} = {s}","zh":"{a} + {b} = {s}"},"title":{"en":"Number Cards | Kabochamon","ja":"かずカード | カボチャモン","km":"កាតលេខ | កាបូឆាម៉ុន","zh":"数字卡 | 南瓜萌"},"visual_eq":{"en":"{t} ten(s), {r} left over","ja":"10が {t}こ、のこり {r}","km":"មាន 10 ចំនួន {t} ហើយសល់ {r}","zh":"有 {t} 个10，还剩 {r}"},"visual_is":{"en":"Look — {s} looks like this!","ja":"「{s}」は、こう見えるよ！","km":"«{s}» មើលទៅបែបនេះ!","zh":"「{s}」看起来是这样的！"},"wrong":{"en":"Not quite. Look again! 👀","ja":"ちがうよ。もういちど よく見てみてね 👀","km":"មិនទាន់ត្រូវទេ។ មើលម្ដងទៀតណា! 👀","zh":"还没答对哦，再仔细看看吧！👀"}};
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
@@ -119,7 +135,7 @@ el.innerHTML='<span class="chip"><span class="face">'+faceJr(30)+'</span>'+t("le
 +'<span class="chip"><span class="face">'+faceJiro(30)+'</span>'+t("legend_jiro")+'</span>';
 }
 /* ---- game ---- */
-var MODE="read",order=[],pairs=[],round=0,score=0,answer=0,answered=false,lastAB=null;
+var MODE="read",order=[],pairs=[],round=0,score=0,answer=0,answered=false,lastAB=null,mistakes=0;
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function setMode(m){
 MODE=(m==="add")?"add":"read";
@@ -135,7 +151,7 @@ if(MODE==="read"){
 }else{
   pairs=[];for(var i=0;i<10;i++){pairs.push([1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9)]);}
 }
-round=0;score=0;lastAB=null;
+round=0;score=0;mistakes=0;lastAB=null;
 document.getElementById("end").classList.add("hidden");
 document.getElementById("game").classList.remove("hidden");
 nextRound();
@@ -195,6 +211,7 @@ if(n===answer){
   html+='<button class="nextbtn" onclick="afterRound()">'+t("next")+'</button>';
   document.getElementById("fb").innerHTML=html;
 }else{
+  mistakes++;
   btn.classList.add("wrong");btn.disabled=true;
   document.getElementById("fb").innerHTML='<div class="words">'+t("wrong")+'</div>';
 }
@@ -212,13 +229,81 @@ var msg=score===10?t("end_perfect"):
   score>=4?t("end_good"):t("end_try");
 document.getElementById("endmsg").textContent=msg;
 document.getElementById("endface").textContent=score>=7?"🎉":"😊";
+renderReport();
 }
+/* ---- report card (せいせきカード) ---- */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function modeLabel(){return t(MODE==="read"?"mode_read":"mode_add");}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_mode")+"："+modeLabel());
+  L.push(t("report_score")+"："+score+" / 10");
+  L.push(t("report_mistakes")+"："+mistakes);
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",function(){copyReport();});
+document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
+(function(){var p=new URLSearchParams(location.search);var q=p.get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;var m=p.get("mode");if(m==="add"||m==="read"){MODE=m;document.getElementById("modeRead").classList.toggle("on",MODE==="read");document.getElementById("modeAdd").classList.toggle("on",MODE==="add");}})();
 startGame();
 window.onLangChange=function(){
 document.getElementById("round").textContent=t("round",{n:round+1});
 renderLegend();
 var q=document.getElementById("q");
 q.textContent=t(MODE==="read"?"q_read":"q_add");
+var endEl=document.getElementById("end");
+if(!endEl.classList.contains("hidden")){
+  document.getElementById("endmsg").textContent=score===10?t("end_perfect"):score>=7?t("end_great"):score>=4?t("end_good"):t("end_try");
+  renderReport();
+}
 };
-(function(){var q=new URLSearchParams(location.search).get("lang");if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;applyLang();})();
+applyLang();
 </script></body></html>
