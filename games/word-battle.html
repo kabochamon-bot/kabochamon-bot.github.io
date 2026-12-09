@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>えいごバトル | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;margin:10px 0;flex-wrap:wrap}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 12px;font-size:15px}
+.startcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:22px 14px;margin-top:10px}
+.how{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.pill-line{font-weight:800;font-size:17px;margin:8px 0}
+.timebar{height:12px;background:#FFE3C2;border-radius:999px;overflow:hidden;margin:8px 0}
+.timebar div{height:100%;background:#FF8A1E;border-radius:999px;transition:width .1s linear}
+.timebar div.low{background:#D64545}
+.wordcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:20px 10px;margin:12px 0}
+.word{font-size:46px;font-weight:900;color:#FF8A1E;letter-spacing:1px}
+.q{font-size:18px;font-weight:700;margin:10px 0 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:18px;font-weight:800;padding:14px 10px;min-height:68px;border:3px solid #FF8A1E;border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer;line-height:1.3}
+.choices button:disabled{opacity:.55}
+.choices button.right{background:#D8F5C8;border-color:#58A700}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:14px;min-height:30px;font-size:19px;font-weight:800}
+.feedback .good{color:#2E7DE9}
+.feedback .bad{color:#D64545}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
+.endcard .detail{font-size:18px;line-height:1.8;margin:8px 0}
+.endcard .roundlbl{font-weight:900;font-size:19px;color:#B25F0E;margin:4px 0}
+.newbest{display:inline-block;background:#FFD93B;color:#7A4A00;font-weight:900;border-radius:999px;padding:4px 16px;margin-top:6px}
+.nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0 10px;font-size:15px}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">⚔️ カボチャモン えいごバトル</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">えいごの たんごの いみを あてよう！60びょうの スコアアタックだよ！</p>
+<div id="start" class="startcard">
+  <img src="face-kabo.webp" width="120" alt="Kabochamon" style="height:auto">
+  <p class="how" data-i18n="how1">えいごの たんごが でるよ。ただしい いみを タップしよう！</p>
+  <p class="how" data-i18n="how2">つづけて せいかいすると、コンボが あがって スコアが ふえるよ！</p>
+  <p class="how" data-i18n="how3">せいかいすると、じかんが 1びょう ふえるよ！</p>
+  <p class="pill-line" id="todayLine"></p>
+  <p class="pill-line" id="bestLine"></p>
+  <div id="nameRow" class="hidden">
+    <label><span data-i18n="report_name">なまえ</span> <input id="startName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+  </div>
+  <button class="nextbtn" id="startBtn" data-i18n="start">スタート！</button>
+</div>
+<div id="game" class="hidden">
+  <div class="bar">
+    <span class="pill" id="timer">⏱ 1:00</span>
+    <span class="pill" id="scorePill">スコア 0</span>
+  </div>
+  <div class="timebar"><div id="timeFill" style="width:100%"></div></div>
+  <div class="bar">
+    <span class="pill" id="comboPill">🔥 コンボ 0</span>
+    <span class="pill" id="levelPill">Lv1</span>
+  </div>
+  <div class="wordcard">
+    <div class="word" id="word">apple</div>
+    <p class="q" data-i18n="q_ask">この えいごの いみは？</p>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="fb"></div>
+</div>
+<div id="end" class="endcard hidden">
+  <img src="face-kabo.webp" width="96" alt="Kabochamon" style="height:auto">
+  <div class="roundlbl" id="endtimeup"></div>
+  <div class="score" id="endscore"></div>
+  <div class="detail" id="enddetail"></div>
+  <div id="endbest"></div>
+  <p id="endmsg"></p>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button class="nextbtn" id="againBtn" data-i18n="again">もういちど</button>
+</div>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text in this file — both the UI strings and
+   the word meanings — are Muse drafts and need teacher check before they are
+   treated as final. Japanese wording is in the user's own style. */
+var STR={"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"best":{"en":"🏆 Best {n}","ja":"🏆 ベスト {n}","km":"🏆 ល្អបំផុត {n}","zh":"🏆 最佳成绩 {n}"},"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳成绩 —"},"combo":{"en":"🔥 Combo {n} (×{m})","ja":"🔥 コンボ {n}（×{m}）","km":"🔥 ខមបូ {n} (×{m})","zh":"🔥 连击 {n}（×{m}）"},"correct_fb":{"en":"Correct! +{p} 🎉","ja":"せいかい！ +{p} 🎉","km":"ត្រូវហើយ! +{p} 🎉","zh":"答对啦！+{p} 🎉"},"end_good":{"en":"Good job! Let's try again!","ja":"よくがんばったね！もういちど挑戦してみよう！","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真努力！再挑战一次吧！"},"end_great":{"en":"Amazing! You're a word master! 🏆","ja":"すごい！えいごマスターだね！🏆","km":"ពូកែណាស់! អ្នកគឺជាម្ចាស់ពាក្យហើយ! 🏆","zh":"太厉害了！你是单词大师！🏆"},"end_try":{"en":"Good try! Let's practice together with Kabochamon!","ja":"がんばったね！カボチャモンと一緒に練習しよう！","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很努力哦！和南瓜萌一起再练练吧！"},"game_short":{"en":"Word Battle","ja":"えいごバトル","km":"ប្រកួតពាក្យអង់គ្លេស","zh":"英语单词大作战"},"h1":{"en":"⚔️ Kabochamon Word Battle","ja":"⚔️ カボチャモン えいごバトル","km":"⚔️ ប្រកួតពាក្យអង់គ្លេស កាបូឆាម៉ុន","zh":"⚔️ 南瓜萌英语单词大作战"},"how1":{"en":"An English word appears. Tap the correct meaning!","ja":"えいごの たんごが でるよ。ただしい いみを タップしよう！","km":"ពាក្យអង់គ្លេសមួយនឹងលេចឡើង។ ចុចន័យដែលត្រឹមត្រូវ!","zh":"会出现一个英语单词，点一点正确的意思吧！"},"how2":{"en":"Correct answers in a row build your combo — the bigger the combo, the more points!","ja":"つづけて せいかいすると、コンボが あがって スコアが ふえるよ！","km":"ឆ្លើយត្រូវជាប់ៗគ្នា ខមបូនឹងឡើង ហើយពិន្ទុក៏កើនឡើងដែរ!","zh":"连续答对可以提高连击，得分更高！"},"how3":{"en":"Each correct answer adds 1 second!","ja":"せいかいすると、じかんが 1びょう ふえるよ！","km":"ឆ្លើយត្រូវម្ដង បន្ថែមពេល ១ វិនាទី!","zh":"每答对一题，时间加1秒！"},"level":{"en":"Lv{n}","ja":"Lv{n}","km":"កម្រិត {n}","zh":"第 {n} 级"},"level_up":{"en":"Level up! Lv{n} — harder words now!","ja":"レベルアップ！ Lv{n} になったよ！","km":"ឡើងកម្រិត! កម្រិត {n} ហើយ!","zh":"升级啦！第 {n} 级，单词更难咯！"},"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},"q_ask":{"en":"What does this word mean?","ja":"この えいごの いみは？","km":"ពាក្យនេះមានន័យថាម៉េច?","zh":"这个英语单词是什么意思？"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_correct":{"en":"Correct","ja":"せいかい","km":"ត្រូវ","zh":"答对"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_level":{"en":"Level","ja":"レベル","km":"កម្រិត","zh":"等级"},"report_maxcombo":{"en":"Max combo","ja":"さいだいコンボ","km":"ខមបូខ្ពស់បំផុត","zh":"最高连击"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_score":{"en":"Score","ja":"スコア","km":"ពិន្ទុ","zh":"得分"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"score":{"en":"Score {n}","ja":"スコア {n}","km":"ពិន្ទុ {n}","zh":"得分 {n}"},"start":{"en":"Start!","ja":"スタート！","km":"ចាប់ផ្ដើម!","zh":"开始！"},"sub":{"en":"Guess the meaning of the English word! A 60-second score attack!","ja":"えいごの たんごの いみを あてよう！60びょうの スコアアタックだよ！","km":"ទាយន័យនៃពាក្យអង់គ្លេស! ប្រកួតយកពិន្ទុ ៦០ វិនាទី!","zh":"猜猜英语单词的意思！60秒得分挑战！"},"time_left":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},"timeup":{"en":"Time's up!","ja":"じかんぎれ！","km":"អស់ពេលហើយ!","zh":"时间到！"},"title":{"en":"Word Battle | Kabochamon","ja":"えいごバトル | カボチャモン","km":"ប្រកួតពាក្យអង់គ្លេស | កាបូឆាម៉ុន","zh":"英语单词大作战 | 南瓜萌"},"today":{"en":"Today: {d}","ja":"きょう：{d}","km":"ថ្ងៃនេះ៖ {d}","zh":"今天：{d}"},"wrong_fb":{"en":"Oops… the answer was “{a}”","ja":"ざんねん… せいかいは「{a}」","km":"ខុសហើយ… ចម្លើយគឺ «{a}»","zh":"不对哦……正确答案是“{a}”"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+updateBar();
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+/* ---- word bank: 3 levels x 30 words ----
+   ja = Japanese translation; en = simple English definition;
+   km/zh = Muse drafts, need teacher check.
+   Meanings are distinct within each level in every language, so the 4
+   choices on screen are never identical. */
+var WORDS={
+1:[
+{"w":"apple","ja":"りんご","en":"a fruit","km":"ផ្លែប៉ោម","zh":"苹果"},
+{"w":"book","ja":"ほん","en":"a thing to read","km":"សៀវភៅ","zh":"书"},
+{"w":"water","ja":"みず","en":"a drink","km":"ទឹក","zh":"水"},
+{"w":"sun","ja":"たいよう","en":"shines in the day","km":"ព្រះអាទិត្យ","zh":"太阳"},
+{"w":"school","ja":"がっこう","en":"a place to learn","km":"សាលារៀន","zh":"学校"},
+{"w":"friend","ja":"ともだち","en":"a person you like","km":"មិត្តភក្តិ","zh":"朋友"},
+{"w":"happy","ja":"うれしい","en":"glad","km":"រីករាយ","zh":"高兴"},
+{"w":"dog","ja":"いぬ","en":"a pet that barks","km":"ឆ្កែ","zh":"狗"},
+{"w":"cat","ja":"ねこ","en":"a pet that meows","km":"ឆ្មា","zh":"猫"},
+{"w":"rice","ja":"ごはん","en":"a grain food","km":"បាយ","zh":"米饭"},
+{"w":"run","ja":"はしる","en":"to move fast","km":"រត់","zh":"跑"},
+{"w":"eat","ja":"たべる","en":"to take in food","km":"ញ៉ាំ","zh":"吃"},
+{"w":"drink","ja":"のむ","en":"to take in water","km":"ផឹក","zh":"喝"},
+{"w":"read","ja":"よむ","en":"to look at words","km":"អាន","zh":"读"},
+{"w":"write","ja":"かく","en":"to make words","km":"សរសេរ","zh":"写"},
+{"w":"big","ja":"おおきい","en":"large","km":"ធំ","zh":"大"},
+{"w":"small","ja":"ちいさい","en":"little","km":"តូច","zh":"小"},
+{"w":"hot","ja":"あつい","en":"not cold","km":"ក្តៅ","zh":"热"},
+{"w":"cold","ja":"さむい","en":"not hot","km":"ត្រជាក់","zh":"冷"},
+{"w":"red","ja":"あかい","en":"the colour of fire","km":"ក្រហម","zh":"红色"},
+{"w":"blue","ja":"あおい","en":"the colour of the sky","km":"ខៀវ","zh":"蓝色"},
+{"w":"mother","ja":"はは","en":"a mother","km":"ម្ដាយ","zh":"妈妈"},
+{"w":"father","ja":"ちち","en":"a father","km":"ឪពុក","zh":"爸爸"},
+{"w":"teacher","ja":"せんせい","en":"a person who teaches","km":"គ្រូ","zh":"老师"},
+{"w":"student","ja":"がくせい","en":"a person who learns","km":"សិស្ស","zh":"学生"},
+{"w":"house","ja":"いえ","en":"a place to live","km":"ផ្ទះ","zh":"房子"},
+{"w":"rain","ja":"あめ","en":"water from the sky","km":"ភ្លៀង","zh":"雨"},
+{"w":"flower","ja":"はな","en":"a plant that blooms","km":"ផ្កា","zh":"花"},
+{"w":"bird","ja":"とり","en":"an animal that flies","km":"បក្សី","zh":"鸟"},
+{"w":"fish","ja":"さかな","en":"an animal that swims","km":"ត្រី","zh":"鱼"}
+],
+2:[
+{"w":"science","ja":"りか","en":"a school subject","km":"វិទ្យាសាស្ត្រ","zh":"科学"},
+{"w":"math","ja":"すうがく","en":"study of numbers","km":"គណិតវិទ្យា","zh":"数学"},
+{"w":"history","ja":"れきし","en":"study of the past","km":"ប្រវត្តិសាស្ត្រ","zh":"历史"},
+{"w":"geography","ja":"ちり","en":"study of places","km":"ភូមិសាស្ត្រ","zh":"地理"},
+{"w":"language","ja":"ことば","en":"words we speak","km":"ភាសា","zh":"语言"},
+{"w":"mountain","ja":"やま","en":"a high place","km":"ភ្នំ","zh":"山"},
+{"w":"river","ja":"かわ","en":"water that flows","km":"ទន្លេ","zh":"河"},
+{"w":"ocean","ja":"うみ","en":"a very big sea","km":"មហាសមុទ្រ","zh":"海洋"},
+{"w":"forest","ja":"もり","en":"many trees","km":"ព្រៃឈើ","zh":"森林"},
+{"w":"bridge","ja":"はし","en":"over a river","km":"ស្ពាន","zh":"桥"},
+{"w":"train","ja":"でんしゃ","en":"runs on rails","km":"រថភ្លើង","zh":"火车"},
+{"w":"bicycle","ja":"じてんしゃ","en":"two wheels","km":"កង់","zh":"自行车"},
+{"w":"market","ja":"いちば","en":"a place to buy things","km":"ផ្សារ","zh":"市场"},
+{"w":"temple","ja":"おてら","en":"a holy place","km":"វត្ត","zh":"寺庙"},
+{"w":"brave","ja":"ゆうかんな","en":"not afraid","km":"ក្លាហាន","zh":"勇敢"},
+{"w":"kind","ja":"やさしい","en":"nice to others","km":"សប្បុរស","zh":"善良"},
+{"w":"hungry","ja":"おなかがすいた","en":"wanting to eat","km":"ឃ្លាន","zh":"饿"},
+{"w":"tired","ja":"つかれた","en":"needing rest","km":"អស់កម្លាំង","zh":"累"},
+{"w":"afraid","ja":"こわい","en":"scared","km":"ខ្លាច","zh":"害怕"},
+{"w":"proud","ja":"ほこらしい","en":"pleased with yourself","km":"មានមោទនភាព","zh":"自豪"},
+{"w":"weather","ja":"てんき","en":"sun, rain and wind","km":"អាកាសធាតុ","zh":"天气"},
+{"w":"season","ja":"きせつ","en":"part of the year","km":"រដូវកាល","zh":"季节"},
+{"w":"village","ja":"むら","en":"a small town","km":"ភូមិ","zh":"村子"},
+{"w":"journey","ja":"たび","en":"a long trip","km":"ដំណើរ","zh":"旅行"},
+{"w":"ticket","ja":"きっぷ","en":"to ride or enter","km":"សំបុត្រ","zh":"票"},
+{"w":"library","ja":"としょかん","en":"a place with many books","km":"បណ្ណាល័យ","zh":"图书馆"},
+{"w":"hospital","ja":"びょういん","en":"a place for sick people","km":"មន្ទីរពេទ្យ","zh":"医院"},
+{"w":"kitchen","ja":"だいどころ","en":"a place to cook","km":"ផ្ទះបាយ","zh":"厨房"},
+{"w":"window","ja":"まど","en":"glass in a wall","km":"បង្អួច","zh":"窗户"},
+{"w":"garden","ja":"にわ","en":"a place with plants","km":"សួនច្បារ","zh":"花园"}
+],
+3:[
+{"w":"courage","ja":"ゆうき","en":"being brave","km":"ភាពក្លាហាន","zh":"勇气"},
+{"w":"freedom","ja":"じゆう","en":"being free","km":"សេរីភាព","zh":"自由"},
+{"w":"success","ja":"せいこう","en":"doing well","km":"ជោគជ័យ","zh":"成功"},
+{"w":"failure","ja":"しっぱい","en":"not doing well","km":"បរាជ័យ","zh":"失败"},
+{"w":"challenge","ja":"ちょうせん","en":"a hard try","km":"បញ្ហាប្រឈម","zh":"挑战"},
+{"w":"promise","ja":"やくそく","en":"a word you keep","km":"ការសន្យា","zh":"承诺"},
+{"w":"secret","ja":"ひみつ","en":"a thing to hide","km":"អាថ៌កំបាំង","zh":"秘密"},
+{"w":"adventure","ja":"ぼうけん","en":"an exciting trip","km":"ដំណើរផ្សងព្រេង","zh":"冒险"},
+{"w":"discover","ja":"はっけんする","en":"to find first","km":"រកឃើញ","zh":"发现"},
+{"w":"imagine","ja":"そうぞうする","en":"to think of a picture","km":"ស្រមៃ","zh":"想象"},
+{"w":"remember","ja":"おぼえる","en":"to keep in mind","km":"ចងចាំ","zh":"记住"},
+{"w":"forget","ja":"わすれる","en":"to lose from mind","km":"ភ្លេច","zh":"忘记"},
+{"w":"decide","ja":"きめる","en":"to choose","km":"សម្រេចចិត្ត","zh":"决定"},
+{"w":"explain","ja":"せつめいする","en":"to make clear","km":"ពន្យល់","zh":"解释"},
+{"w":"improve","ja":"よくする","en":"to make better","km":"ធ្វើឱ្យប្រសើរឡើង","zh":"改进"},
+{"w":"patient","ja":"がまんづよい","en":"waiting calmly","km":"អត់ធ្មត់","zh":"耐心"},
+{"w":"honest","ja":"しょうじきな","en":"telling the truth","km":"ស្មោះត្រង់","zh":"诚实"},
+{"w":"generous","ja":"きまえのよい","en":"giving to others","km":"ចិត្តទូលាយ","zh":"慷慨"},
+{"w":"curious","ja":"こうきしんな","en":"wanting to know","km":"ចង់ដឹងចង់ឃើញ","zh":"好奇"},
+{"w":"peaceful","ja":"へいわな","en":"calm and quiet","km":"ស្ងប់សុខ","zh":"和平"},
+{"w":"powerful","ja":"ちからのつよい","en":"very strong","km":"មានអំណាច","zh":"强大"},
+{"w":"dangerous","ja":"あぶない","en":"not safe","km":"គ្រោះថ្នាក់","zh":"危险"},
+{"w":"important","ja":"たいせつな","en":"matters a lot","km":"សំខាន់","zh":"重要"},
+{"w":"different","ja":"ちがう","en":"not the same","km":"ខុសគ្នា","zh":"不同"},
+{"w":"together","ja":"いっしょに","en":"with others","km":"ជាមួយគ្នា","zh":"一起"},
+{"w":"finally","ja":"ついに","en":"at the end","km":"ទីបំផុត","zh":"终于"},
+{"w":"suddenly","ja":"とつぜん","en":"all at once","km":"ភ្លាមៗ","zh":"突然"},
+{"w":"knowledge","ja":"ちしき","en":"what you know","km":"ចំណេះដឹង","zh":"知识"},
+{"w":"environment","ja":"かんきょう","en":"the world around us","km":"បរិស្ថាន","zh":"环境"},
+{"w":"culture","ja":"ぶんか","en":"ways of a people","km":"វប្បធម៌","zh":"文化"}
+]
+};
+/* ---- daily seeded order (same words for everyone on the same day) ---- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+function todaySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function dateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+var dailyOrder={1:[],2:[],3:[]},ptr={1:0,2:0,3:0};
+function buildDailyOrder(){
+  var rng=mulberry32(todaySeed());
+  for(var lv=1;lv<=3;lv++){
+    var idx=[];for(var i=0;i<WORDS[lv].length;i++)idx.push(i);
+    for(var i=idx.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+    dailyOrder[lv]=idx;
+  }
+  ptr={1:0,2:0,3:0};
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function drawWord(lv){
+  if(ptr[lv]>=WORDS[lv].length){
+    var arr=[];for(var i=0;i<WORDS[lv].length;i++)arr.push(i);
+    dailyOrder[lv]=shuffle(arr);ptr[lv]=0;
+  }
+  return WORDS[lv][dailyOrder[lv][ptr[lv]++]];
+}
+/* ---- game ---- */
+var score=0,correct=0,mistakes=0,combo=0,maxCombo=0,level=1;
+var remainingMs=60000,timerId=null,playing=false,answered=false,endShown=false,endIsBest=false;
+var curWord=null,curOptions=[];
+function levelFor(c){return c>=12?3:(c>=6?2:1);}
+function fmt(sec){sec=Math.floor(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
+function bestKey(){return "kabo_wordbattle_best";}
+function getBest(){try{var v=localStorage.getItem(bestKey());return v===null?null:parseInt(v,10);}catch(e){return null;}}
+function setBest(v){try{localStorage.setItem(bestKey(),String(v));}catch(e){}}
+function updateBar(){
+  var sec=Math.ceil(remainingMs/1000);
+  document.getElementById("timer").textContent=t("time_left",{t:fmt(sec)});
+  document.getElementById("scorePill").textContent=t("score",{n:score});
+  document.getElementById("comboPill").textContent=t("combo",{n:combo,m:Math.min(5,Math.max(combo,1))});
+  document.getElementById("levelPill").textContent=t("level",{n:level});
+  var fill=document.getElementById("timeFill");
+  fill.style.width=Math.min(100,remainingMs/600)+"%";
+  fill.classList.toggle("low",remainingMs<=10000);
+}
+function renderStart(){
+  document.getElementById("todayLine").textContent=t("today",{d:dateStr()});
+  var b=getBest();
+  document.getElementById("bestLine").textContent=(b===null)?t("best_none"):t("best",{n:b});
+  var nr=document.getElementById("nameRow");
+  var sn=document.getElementById("startName");
+  if(getReportName()===""){nr.classList.remove("hidden");}
+  else{nr.classList.add("hidden");if(sn)sn.value="";}
+}
+function startGame(){
+  score=0;correct=0;mistakes=0;combo=0;maxCombo=0;level=1;
+  remainingMs=60000;playing=true;answered=false;endShown=false;
+  buildDailyOrder();
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  var sn=document.getElementById("startName");
+  if(sn&&sn.value)saveReportName(sn.value);
+  if(timerId){clearInterval(timerId);}
+  timerId=setInterval(tick,100);
+  nextQuestion();
+  window.scrollTo(0,0);
+}
+function tick(){
+  remainingMs-=100;
+  if(remainingMs<=0){remainingMs=0;updateBar();finish();return;}
+  updateBar();
+}
+function nextQuestion(){
+  answered=false;
+  var fb=document.getElementById("fb");fb.innerHTML="";
+  var lv=levelFor(correct);
+  if(lv>level){level=lv;fb.innerHTML='<span class="good">'+t("level_up",{n:lv})+'</span>';}
+  curWord=drawWord(level);
+  document.getElementById("word").textContent=curWord.w;
+  var pool=WORDS[level];
+  var opts=[curWord];
+  var guard=0;
+  while(opts.length<4&&guard<200){guard++;var c=pool[Math.floor(Math.random()*pool.length)];if(opts.indexOf(c)<0)opts.push(c);}
+  curOptions=shuffle(opts);
+  renderChoices();
+  updateBar();
+}
+function renderChoices(){
+  var ch=document.getElementById("choices");ch.innerHTML="";
+  curOptions.forEach(function(o){
+    var b=document.createElement("button");b.type="button";b.textContent=o[LANG]||o.ja;
+    b._isAnswer=(o===curWord);
+    b.addEventListener("click",function(){pick(b,o);});
+    ch.appendChild(b);
+  });
+}
+function pick(btn,opt){
+  if(answered||!playing)return;
+  answered=true;
+  var btns=document.querySelectorAll("#choices button");
+  btns.forEach(function(b){b.disabled=true;});
+  var fb=document.getElementById("fb");
+  if(opt===curWord){
+    correct++;combo++;if(combo>maxCombo)maxCombo=combo;
+    var mult=Math.min(5,combo);
+    var pts=10*mult;score+=pts;
+    remainingMs+=1000;
+    btn.classList.add("right");
+    fb.innerHTML='<span class="good">'+t("correct_fb",{p:pts})+'</span>';
+    updateBar();
+    setTimeout(function(){if(playing)nextQuestion();},450);
+  }else{
+    mistakes++;combo=0;
+    btn.classList.add("wrong");
+    btns.forEach(function(b){if(b._isAnswer)b.classList.add("right");});
+    fb.innerHTML='<span class="bad">'+t("wrong_fb",{a:curWord[LANG]||curWord.ja})+'</span>';
+    updateBar();
+    setTimeout(function(){if(playing)nextQuestion();},900);
+  }
+}
+function finish(){
+  if(timerId){clearInterval(timerId);timerId=null;}
+  playing=false;endShown=true;
+  document.getElementById("game").classList.add("hidden");
+  var prev=getBest();
+  endIsBest=(prev===null||score>prev);
+  if(endIsBest)setBest(score);
+  renderEnd();
+  var e=document.getElementById("end");e.classList.remove("hidden");
+  e.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderEnd(){
+  document.getElementById("endtimeup").textContent=t("timeup");
+  document.getElementById("endscore").textContent=t("score",{n:score});
+  document.getElementById("enddetail").innerHTML=t("report_correct")+"："+correct+"<br>"+t("report_mistakes")+"："+mistakes+"<br>"+t("report_maxcombo")+"："+maxCombo+"<br>"+t("report_level")+"："+t("level",{n:level});
+  document.getElementById("endbest").innerHTML=endIsBest?'<span class="newbest">'+t("newbest")+"</span>":t("best",{n:getBest()});
+  document.getElementById("endmsg").textContent=score>=600?t("end_great"):(score>=250?t("end_good"):t("end_try"));
+  renderReport();
+}
+/* ---- report card (せいせきカード) ---- */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_score")+"："+score);
+  L.push(t("report_correct")+"："+correct);
+  L.push(t("report_mistakes")+"："+mistakes);
+  L.push(t("report_maxcombo")+"："+maxCombo);
+  L.push(t("report_level")+"："+t("level",{n:level}));
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("startBtn").addEventListener("click",function(){startGame();});
+document.getElementById("againBtn").addEventListener("click",function(){startGame();});
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",function(){copyReport();});
+document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
+document.getElementById("startName").addEventListener("input",function(){saveReportName(this.value);});
+window.onLangChange=function(){
+  renderStart();
+  if(playing&&curWord)renderChoices();
+  if(endShown)renderEnd();
+};
+(function(){
+  var q=new URLSearchParams(location.search).get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  buildDailyOrder();
+  applyLang();
+  renderStart();
+})();
+</script></body></html>
