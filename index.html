@@ -112,6 +112,12 @@
   .sec-head h2{font-size:clamp(1.35rem,4vw,1.8rem);margin:0;font-weight:800;line-height:1.3}
   .sec-sub{color:var(--ink-soft);margin:0 0 22px;font-size:.95rem}
 
+  /* ---------- collapsible sections ---------- */
+  details.sec-fold>summary.sec-head{cursor:pointer;list-style:none}
+  details.sec-fold>summary.sec-head::-webkit-details-marker{display:none}
+  details.sec-fold>summary.sec-head::after{content:"＋";margin-left:auto;font-size:1.5rem;line-height:1;color:var(--orange);font-weight:800;flex:none}
+  details.sec-fold[open]>summary.sec-head::after{content:"－"}
+
   /* story */
   .story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .story-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px}
@@ -327,7 +333,8 @@
   <!-- NEWS -->
   <section id="news">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">📰</span><h2 data-i18n="news_h">最新情報</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">📰</span><h2 data-i18n="news_h">最新情報</h2></summary>
       <p class="sec-sub" data-i18n="news_sub">新しい写真・動画・お知らせを、新しい順にのせています。</p>
       <div class="news-list">
         <article class="news-item">
@@ -360,6 +367,7 @@
           <p data-i18n="news_4">公式サイトが kabochamon.com になりました</p>
         </article>
       </div>
+    </details>
     </div>
   </section>
 
@@ -368,7 +376,8 @@
   <!-- WORLD MAP -->
   <section id="world">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">🎡</span><h2 data-i18n="world_h">カボチャモンワールドへ ようこそ！</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">🎡</span><h2 data-i18n="world_h">カボチャモンワールドへ ようこそ！</h2></summary>
       <p class="sec-sub" data-i18n="world_sub">行きたい場所をタップしてね。</p>
       <div class="world-grid">
         <a class="world-card" href="#play"><span class="w-ico">🎮</span><h3 data-i18n="world_play_h">あそびパーク</h3><p data-i18n="world_play_p">ゲームで遊ぼう</p></a>
@@ -377,12 +386,14 @@
         <a class="world-card" href="#song"><span class="w-ico">🎵</span><h3 data-i18n="world_learn_h">まなび教室</h3><p data-i18n="world_learn_p">歌と言葉の学び</p></a>
         <a class="world-card" href="#goods"><span class="w-ico">🛍️</span><h3 data-i18n="world_shop_h">おみやげ・きずな通り</h3><p data-i18n="world_shop_p">グッズと応援の報告</p></a>
       </div>
+    </details>
     </div>
   </section>
 
 <section id="story">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">📖</span><h2 data-i18n="story_h">カボチャモンのものがたり</h2></div>
+      <details class="sec-fold" open>
+      <summary class="sec-head"><span class="ico" aria-hidden="true">📖</span><h2 data-i18n="story_h">カボチャモンのものがたり</h2></summary>
       <p class="sec-sub" data-i18n="story_sub">カンボジアで生まれて、熊本を応援して、世界の日常会話へ。</p>
       <div class="story-grid">
         <article class="story-card">
@@ -432,13 +443,15 @@
           <p data-i18n="banner_p">カンボジアのケーキ屋さんと学校のコラボ商品。売り上げの一部は熊本への義援金になります。やさしさの輪を、いっしょにひろげよう！</p>
         </div>
       </div>
+    </details>
     </div>
   </section>
 
   <!-- CHARACTERS -->
   <section id="characters">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">🧸</span><h2 data-i18n="char_h">キャラクター</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">🧸</span><h2 data-i18n="char_h">キャラクター</h2></summary>
       <p class="sec-sub" data-i18n="char_sub">カードをタップすると、大きな設定画が見られます。</p>
       <p style="text-align:center;margin:12px 0 4px"><a href="zukan.html" data-i18n="zukan_btn" style="display:inline-block;background:#F08A1D;color:#fff;font-weight:800;border-radius:999px;padding:11px 24px;text-decoration:none;font-size:1.02rem">📖 キャラクター図鑑を見る（全21キャラ）</a></p>
       <div class="char-grid">
@@ -527,13 +540,15 @@
           </dl>
         </div>
       </div>
+    </details>
     </div>
   </section>
 
   <!-- STICKERS -->
   <section id="stickers">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">💬</span><h2 data-i18n="stk_h">メッセージスタンプ</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">💬</span><h2 data-i18n="stk_h">メッセージスタンプ</h2></summary>
       <p class="sec-sub" data-i18n="stk_sub">共通マスター16点が完成しました。お使いのアプリに合わせて選んでください。公開リンクは準備ができ次第、このページに載ります。</p>
 
       <div class="flow" aria-label="スタンプ入手の流れ">
@@ -572,6 +587,7 @@
           <a class="status" href="assets/kabochamon.wastickers" download data-i18n="wa_add">スタンプをダウンロード</a>
         </article>
       </div>
+    </details>
     </div>
   </section>
 
@@ -579,7 +595,8 @@
   <!-- PLAY & LEARN -->
   <section id="play">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">🎨</span><h2 data-i18n="play_h">あそび・まなび</h2></div>
+      <details class="sec-fold" open>
+      <summary class="sec-head"><span class="ico" aria-hidden="true">🎨</span><h2 data-i18n="play_h">あそび・まなび</h2></summary>
       <p class="sec-sub" data-i18n="play_sub">無料でダウンロードして、家や学校で印刷して遊べます。</p>
       <div class="goods-grid">
         <article class="good">
@@ -679,29 +696,9 @@
           <p><a class="btn btn-primary" href="games/postcard-maker.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
         </article>
         <article class="game-card">
-          <h4 data-i18n="game_count_h">🔢 かずかぞえ 1-10</h4>
-          <p data-i18n="game_count_p">カボチャモンは何人いるかな？数えて、正しい数字をタップしよう。数字の言葉が英語・クメール語・中国語で出るよ。</p>
-          <p><a class="btn btn-primary" href="games/counting.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
-        </article>
-        <article class="game-card">
           <h4 data-i18n="game_drag_h">🖐️ ことばをドラッグ</h4>
           <p data-i18n="game_drag_p">英語の名前を引っぱって、正しいキャラクターのところへ持っていこう。名前が英語・クメール語・中国語で出るよ。</p>
           <p><a class="btn btn-primary" href="games/dragword.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
-        </article>
-        <article class="game-card">
-          <h4 data-i18n="game_numcards_h">🎃 カボチャモン かずカード</h4>
-          <p data-i18n="game_numcards_p">Jr.は1、カボチャモンは5、二郎神は10。顔を数えて、かずを当てよう！</p>
-          <p><a class="btn btn-primary" href="games/number-cards.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
-        </article>
-        <article class="game-card">
-          <h4 data-i18n="game_hyakumasu_h">🔢 カボチャモン ひゃくマスけいさん</h4>
-          <p data-i18n="game_hyakumasu_p">たてとよこの数字を計算して、100マスうめよう！おなじ問題をくり返して、はやくなろう！</p>
-          <p><a class="btn btn-primary" href="games/hyaku-masu.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
-        </article>
-        <article class="game-card">
-          <h4 data-i18n="game_facemasu_h">🎃 カボチャモン えマスけいさん</h4>
-          <p data-i18n="game_facemasu_p">顔のマスを計算しよう！Jr.は1、カボチャモンは5、二郎神は10。絵から数字への橋渡しだよ。</p>
-          <p><a class="btn btn-primary" href="games/face-masu.html" data-i18n="game_play_btn">▶ 遊ぶ</a></p>
         </article>
         <article class="game-card">
           <h4 data-i18n="game_wordbattle_h">⚔️ カボチャモン えいごバトル</h4>
@@ -715,6 +712,7 @@
         </article>
       </div>
 
+    </details>
     </div>
   </section>
 
@@ -723,7 +721,8 @@
   <!-- SONG -->
   <section id="song">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">🎵</span><h2 data-i18n="song_h">歌の広場</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">🎵</span><h2 data-i18n="song_h">歌の広場</h2></summary>
       <p class="sec-sub" data-i18n="song_sub">主題歌「すすめ！カボチャモン！」— 聞いて、いっしょに歌ってね。</p>
       <div class="song-wrap"><iframe src="https://www.youtube-nocookie.com/embed/elC_rSeh1qk" title="すすめ！カボチャモン！ 主題歌" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
       <p style="margin-top:12px;font-size:.92rem"><span data-i18n="song_watch">YouTubeで見る：</span><a href="https://youtu.be/elC_rSeh1qk" target="_blank" rel="noopener" data-i18n="song_title">すすめ！カボチャモン！</a></p>
@@ -731,12 +730,14 @@
       <div style="position:relative;max-width:300px;margin:12px auto 0;aspect-ratio:9/16;"><iframe src="https://www.youtube-nocookie.com/embed/vDKekhn45XI" title="Susume! Kabochamon! English Version" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:16px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
       <p style="margin-top:12px;font-size:.92rem;text-align:center;"><span data-i18n="song_watch">YouTubeで見る：</span><a href="https://youtube.com/shorts/vDKekhn45XI" target="_blank" rel="noopener" data-i18n="song_en_title">すすめ！カボチャモン！（英語バージョン）</a></p>
       <p style="margin-top:12px"><button class="btn btn-primary" id="songStampBtn" onclick="kaboStamp('song');this.textContent='🎫 ✓';this.disabled=true;" data-i18n="song_btn">🎵 うたを きいたよ！</button></p>
+    </details>
     </div>
   </section>
 
 <section id="goods">
     <div class="wrap">
-      <div class="sec-head"><span class="ico" aria-hidden="true">🛍️</span><h2 data-i18n="goods_h">グッズ</h2></div>
+      <details class="sec-fold">
+      <summary class="sec-head"><span class="ico" aria-hidden="true">🛍️</span><h2 data-i18n="goods_h">グッズ</h2></summary>
       <p class="sec-sub" data-i18n="goods_sub">お土産屋さんで買えるものが、熊本への応援につながります。</p>
       <div class="goods-grid">
         <article class="good">
@@ -789,6 +790,7 @@
         </p>
         <p style="margin:12px 0 0;font-size:.85rem;color:#8A6D4A;">© 2026 Sopheakmongkol Global Institute</p>
       </div>
+    </details>
     </div>
   </section>
 
@@ -921,7 +923,7 @@
       profile_person:"Personality", profile_person_v:"Kind and warm-hearted. A little timid, but strong when it matters.",
       report_h:"🤝 From Cambodia to Kumamoto — Support Report",
       report_p:"Part of the proceeds from Kabochamon Cookies and other goods will be sent to Kumamoto as a relief donation for the 2026 earthquake, all together once the charity ends. The figures will be published here once they are confirmed.",report_mail_p:"We received a reply from the Kumamon Division of Kumamoto Prefecture. They kindly called Kabochamon very cute and thanked us, but explained that the prefecture manages only Kumamon and cannot take on the management or operation of another character. We accepted this answer, and decided to nurture Kabochamon ourselves, here in Cambodia.",flyer_h:"📄 Charity Collaboration Flyer",flyer_p:"The flyer for our Kumamoto support charity collaboration with Chez Shige, a cake shop in Phnom Penh.",flyer_btn:"View the flyer",
-      op_h:"About the Operator", op_p:"Kabochamon was created with the children of Sopheakmongkol Global Institute (SGI), a school in Cambodia. This site is operated by the school.", op_addr:"Address", song_en_h:"🌎 English Version", song_en_title:"Susume! Kabochamon! (English Version)", tag_jiro:"Transformation", op_fb:"📘 See the school on Facebook", char_jiro_h:"Jiro-shin Kabochamon", char_jiro_p:"The star-guardian form Kabochamon transforms into by eating a pumpkin cookie. He protects everyone's smiles with courage and kindness!", dlg_jiro_p:"A pumpkin spirit who admires Jiro-shin (Erlang Shen). Motif: pumpkin x Jiro-shin; role: Guardian of the Stars. His weapon is the Star Spear, holding the power of the stars, and he bears the Star Eye on his forehead. His partner is the Star Dog (Stappy). His dream is to protect the people of the world with courage and kindness, just like Jiro-shin. Kabochamon transforms into this form by eating a pumpkin cookie. After transforming, the Star Fever strikes, and he collapses into a deep sleep.", nav_world:"🎡 World", cta_world:"🎡 World Map", world_h:"Welcome to Kabochamon World!", world_sub:"Tap a place you want to visit!", world_play_h:"Play Park", world_play_p:"Play games!", world_meet_h:"Meeting Plaza", world_meet_p:"Meet Kabochamon!", world_make_h:"Craft Studio", world_make_p:"Coloring & spot-the-difference", world_learn_h:"Learning Room", world_learn_p:"Songs and words", world_shop_h:"Souvenir Street", world_shop_p:"Goods & support reports", meet_h:"🎬 Meeting Plaza", meet_sub:"Meet the Kabochamon friends in motion!", cap_birth:"🌟 The Birth of Kabochamon", cap_basic:"🎃 Kabochamon", cap_apsara:"🌸 Apsara Kabochamon", cap_hanuman:"🐒 Hanuman Kabochamon", cap_jr:"🎃 Kabochamon Jr.", cap_santa:"🎅 Santa Kabochamon", cap_halloween:"🎃 Halloween Kabochamon (with Mahorin & Kurorin)", flow_qr:"📷 QR Code", games_h:"🕹️ Play Online", games_sub:"Just tap to play — no downloads needed.", game_memory_h:"🃏 Memory Match", game_memory_p:"Match the same Kabochamon cards. When a pair matches, the word appears in English, Khmer and Chinese.",game_memory_easy_h:"🃏 Memory Match (Easy)",game_memory_easy_p:"An easy version for little kids — match the characters!",game_face_h:"📸 Face Panel",game_face_p:"Take a souvenir photo with Kabochamon! Your photo is processed only on your phone.",game_cert_h:"🏅 Certificate Maker",game_cert_p:"Make a certificate of appreciation for someone special — no special day needed.", game_spot_h:"🔍 Spot the Difference", game_spot_p:"The castle picture has 5 differences. Tap to find them!", game_color_h:"🎨 Online Coloring", game_color_p:"Color 7 pages on screen — including the children's drawings for Kumamoto. You can save your work too.", game_pass_h:"🎫 World Passport", game_pass_p:"Play and collect stamps. Collect all 8 to earn the Smile Master certificate!", game_play_btn:"▶ Play", game_pass_btn:"▶ See my passport",game_post_h:"💌 Postcard Maker",game_post_p:"Choose a background, characters and a message, and make your own one-of-a-kind postcard. 12 characters to choose from!",game_count_h:"🔢 Counting 1-10",game_count_p:"How many Kabochamons are there? Count them and tap the right number. The number words appear in English, Khmer and Chinese!",game_drag_h:"🖐️ Drag the Word",game_drag_p:"Drag the English name to the right character. The name appears in English, Khmer and Chinese!",game_numcards_h:"🎃 Kabochamon Number Cards",game_numcards_p:"Jr. is 1, Kabochamon is 5, Jiro-shin is 10. Count the faces and guess the number!",game_hyakumasu_h:"🔢 Kabochamon 100-Cell Calculation",game_hyakumasu_p:"Calculate the row and column numbers and fill all 100 cells! Repeat the same grid to get faster!",game_facemasu_h:"🎃 Kabochamon Picture-Grid Calculation",game_facemasu_p:"Calculate the face grid! Jr. is 1, Kabochamon is 5, Jiro-shin is 10 — a bridge from pictures to numbers!",game_wordbattle_h:"⚔️ Kabochamon English Battle",game_wordbattle_p:"Guess the meaning of English words in 60 seconds! Combos raise your score, and the words get harder as you level up!",game_2048_h:"🎃 Kabochamon 2048",game_2048_p:"Swipe to merge the same numbers! Aim for 2048 and chase the high score!",mathcorner_h:"🔢 Math Corner",mathcorner_p:"From easy to hard — go step by step, starting with Step 1!",math_step1:"Step 1",math_step2:"Step 2",math_step3:"Step 3",math_step4:"Step 4",math_step5:"Step 5",math_s1_h:"Counting 1-10",math_s1_p:"Count the Kabochamons and tap the right number. Count from 1 to 10!",math_s2_h:"Number Cards: Read — Pick the Number",math_s2_p:"Look at the faces and pick the number. Jr. is 1, Kabochamon is 5, Jiro-shin is 10.",math_s3_h:"Number Cards: Add — Picture Calculation",math_s3_p:"Add two face cards. How much is Jr. + Kabochamon?",math_s4_h:"Picture-Grid Calculation",math_s4_p:"Calculate the face grid — a bridge from pictures to numbers!",math_s5_h:"100-Cell Calculation",math_s5_p:"Calculate the row and column numbers and fill all the cells! How fast and accurate can you be?", song_h:"Song Plaza", song_sub:"Theme song “Susume! Kabochamon!” — listen and sing along!", song_watch:"Watch on YouTube: ", song_title:"Susume! Kabochamon!", song_btn:"🎵 I listened to the song!",
+      op_h:"About the Operator", op_p:"Kabochamon was created with the children of Sopheakmongkol Global Institute (SGI), a school in Cambodia. This site is operated by the school.", op_addr:"Address", song_en_h:"🌎 English Version", song_en_title:"Susume! Kabochamon! (English Version)", tag_jiro:"Transformation", op_fb:"📘 See the school on Facebook", char_jiro_h:"Jiro-shin Kabochamon", char_jiro_p:"The star-guardian form Kabochamon transforms into by eating a pumpkin cookie. He protects everyone's smiles with courage and kindness!", dlg_jiro_p:"A pumpkin spirit who admires Jiro-shin (Erlang Shen). Motif: pumpkin x Jiro-shin; role: Guardian of the Stars. His weapon is the Star Spear, holding the power of the stars, and he bears the Star Eye on his forehead. His partner is the Star Dog (Stappy). His dream is to protect the people of the world with courage and kindness, just like Jiro-shin. Kabochamon transforms into this form by eating a pumpkin cookie. After transforming, the Star Fever strikes, and he collapses into a deep sleep.", nav_world:"🎡 World", cta_world:"🎡 World Map", world_h:"Welcome to Kabochamon World!", world_sub:"Tap a place you want to visit!", world_play_h:"Play Park", world_play_p:"Play games!", world_meet_h:"Meeting Plaza", world_meet_p:"Meet Kabochamon!", world_make_h:"Craft Studio", world_make_p:"Coloring & spot-the-difference", world_learn_h:"Learning Room", world_learn_p:"Songs and words", world_shop_h:"Souvenir Street", world_shop_p:"Goods & support reports", meet_h:"🎬 Meeting Plaza", meet_sub:"Meet the Kabochamon friends in motion!", cap_birth:"🌟 The Birth of Kabochamon", cap_basic:"🎃 Kabochamon", cap_apsara:"🌸 Apsara Kabochamon", cap_hanuman:"🐒 Hanuman Kabochamon", cap_jr:"🎃 Kabochamon Jr.", cap_santa:"🎅 Santa Kabochamon", cap_halloween:"🎃 Halloween Kabochamon (with Mahorin & Kurorin)", flow_qr:"📷 QR Code", games_h:"🕹️ Play Online", games_sub:"Just tap to play — no downloads needed.", game_memory_h:"🃏 Memory Match", game_memory_p:"Match the same Kabochamon cards. When a pair matches, the word appears in English, Khmer and Chinese.",game_memory_easy_h:"🃏 Memory Match (Easy)",game_memory_easy_p:"An easy version for little kids — match the characters!",game_face_h:"📸 Face Panel",game_face_p:"Take a souvenir photo with Kabochamon! Your photo is processed only on your phone.",game_cert_h:"🏅 Certificate Maker",game_cert_p:"Make a certificate of appreciation for someone special — no special day needed.", game_spot_h:"🔍 Spot the Difference", game_spot_p:"The castle picture has 5 differences. Tap to find them!", game_color_h:"🎨 Online Coloring", game_color_p:"Color 7 pages on screen — including the children's drawings for Kumamoto. You can save your work too.", game_pass_h:"🎫 World Passport", game_pass_p:"Play and collect stamps. Collect all 8 to earn the Smile Master certificate!", game_play_btn:"▶ Play", game_pass_btn:"▶ See my passport",game_post_h:"💌 Postcard Maker",game_post_p:"Choose a background, characters and a message, and make your own one-of-a-kind postcard. 12 characters to choose from!",game_drag_h:"🖐️ Drag the Word",game_drag_p:"Drag the English name to the right character. The name appears in English, Khmer and Chinese!",game_wordbattle_h:"⚔️ Kabochamon English Battle",game_wordbattle_p:"Guess the meaning of English words in 60 seconds! Combos raise your score, and the words get harder as you level up!",game_2048_h:"🎃 Kabochamon 2048",game_2048_p:"Swipe to merge the same numbers! Aim for 2048 and chase the high score!",mathcorner_h:"🔢 Math Corner",mathcorner_p:"From easy to hard — go step by step, starting with Step 1!",math_step1:"Step 1",math_step2:"Step 2",math_step3:"Step 3",math_step4:"Step 4",math_step5:"Step 5",math_s1_h:"Counting 1-10",math_s1_p:"Count the Kabochamons and tap the right number. Count from 1 to 10!",math_s2_h:"Number Cards: Read — Pick the Number",math_s2_p:"Look at the faces and pick the number. Jr. is 1, Kabochamon is 5, Jiro-shin is 10.",math_s3_h:"Number Cards: Add — Picture Calculation",math_s3_p:"Add two face cards. How much is Jr. + Kabochamon?",math_s4_h:"Picture-Grid Calculation",math_s4_p:"Calculate the face grid — a bridge from pictures to numbers!",math_s5_h:"100-Cell Calculation",math_s5_p:"Calculate the row and column numbers and fill all the cells! How fast and accurate can you be?", song_h:"Song Plaza", song_sub:"Theme song “Susume! Kabochamon!” — listen and sing along!", song_watch:"Watch on YouTube: ", song_title:"Susume! Kabochamon!", song_btn:"🎵 I listened to the song!",
       foot_tag:"a happy future connected by the power of smiles",
       foot_note:"A character born with children at a school in Cambodia. Part of the goods' proceeds is donated to Kumamoto.",
       close:"Close",
@@ -981,7 +983,7 @@
       profile_person:"ចរិតលក្ខណៈ", profile_person_v:"មានចិត្តល្អ និងកក់ក្តៅ។ ទោះបីជារាងខ្លាចបន្តិចក៏ដោយ ប៉ុន្តែនៅពេលចាំបាច់ ក៏អាចបង្ហាញភាពក្លាហាន និងរឹងមាំបាន។",
       report_h:"🤝 ពីកម្ពុជាទៅគូម៉ាម៉ូតុ — របាយការណ៍ស្តីពីការជួយគាំទ្រ",
       report_p:"ប្រាក់ចំណូលមួយផ្នែកពីការលក់នំខូគីកាបូឆាម៉ុន និងផលិតផលផ្សេងៗ នឹងត្រូវបរិច្ចាគរួមគ្នាជាថវិកាជួយដល់អ្នករងគ្រោះដោយសារការរញ្ជួយដីនៅគូម៉ាម៉ូតុ ក្នុងឆ្នាំ ២០២៦ បន្ទាប់ពីកម្មវិធីសប្បុរសធម៌បញ្ចប់។ យើងនឹងផ្សព្វផ្សាយរបាយការណ៍លទ្ធផលនៅលើទំព័រនេះ នៅពេលតួលេខត្រូវបានបញ្ជាក់ច្បាស់លាស់។",report_mail_p:"យើងបានទទួលការឆ្លើយតបពីផ្នែកទទួលបន្ទុក Kumamon នៃខេត្តគូម៉ាម៉ូតុ។ ពួកគេបានសរសើរកាបូឆាម៉ុនថា «គួរឱ្យស្រឡាញ់ណាស់» ព្រមទាំងបានថ្លែងអំណរគុណចំពោះយើង។ ប៉ុន្តែពួកគេបានជម្រាបថា ខេត្តមិនទទួលបន្ទុកគ្រប់គ្រង និងដំណើរការតួអង្គផ្សេងក្រៅពី Kumamon នោះទេ ដូច្នេះមិនអាចទទួលយកសំណើរបស់យើងបានឡើយ។ យើងបានទទួលយកការឆ្លើយតបនេះ ហើយសម្រេចចិត្តបន្តអភិវឌ្ឍ និងថែរក្សាកាបូឆាម៉ុនដោយដៃរបស់យើងផ្ទាល់ នៅប្រទេសកម្ពុជា។",flyer_h:"📄 ខិត្តប័ណ្ណស្តីពីកិច្ចសហការសប្បុរសធម៌",flyer_p:"ខិត្តប័ណ្ណស្តីពីកិច្ចសហការសប្បុរសធម៌ជាមួយហាងនំ Chez Shige នៅភ្នំពេញ ដើម្បីជួយគាំទ្រគូម៉ាម៉ូតុ។",flyer_btn:"មើលខិត្តប័ណ្ណក្នុងទំហំធំ",
-      op_h:"អំពីអ្នកគ្រប់គ្រងគេហទំព័រ", op_p:"កាបូឆាម៉ុន គឺជាតួអង្គដែលបានចាប់កំណើតឡើងរួមជាមួយកុមារនៅសាលាពង្រីក សុភមង្គល (Sopheakmongkol Global Institute — SGI) ក្នុងប្រទេសកម្ពុជា។ គេហទំព័រនេះត្រូវបានគ្រប់គ្រងដោយសាលាផ្ទាល់។", op_addr:"អាសយដ្ឋាន", song_en_h:"🌎 ជំនាន់ភាសាអង់គ្លេស", song_en_title:"Susume! Kabochamon! (កំណែភាសាអង់គ្លេស)", tag_jiro:"ការផ្លាស់រូប", op_fb:"📘 មើល Facebook របស់សាលា", char_jiro_h:"កាបូឆាម៉ុន ជីរ៉ូសិន", char_jiro_p:"នៅពេលញ៉ាំនំខូគីល្ពៅ កាបូឆាម៉ុននឹងប្រែកាយទៅជាអ្នកការពារផ្កាយ។ ការពារស្នាមញញឹមរបស់អ្នកគ្រប់គ្នា ដោយភាពក្លាហាន និងចិត្តល្អ!", dlg_jiro_p:"វិញ្ញាណល្ពៅដែលកោតសរសើរ និងប្រាថ្នាចង់ក្លាយជាអ្នកការពារដូចជីរ៉ូសិន។ គំនិតរចនា៖ ល្ពៅ × ជីរ៉ូសិន។ តួនាទី៖ អ្នកការពារផ្កាយ។ អាវុធ៖ «លំពែងផ្កាយ» ដែលផ្ទុកថាមពលនៃផ្កាយ។ លក្ខណៈពិសេស៖ «ភ្នែកផ្កាយ» (ភ្នែកទីបី) នៅលើថ្ងាស។ ដៃគូ៖ ផ្កាយតូច (XINGO)។ ក្តីសុបិនរបស់កាបូឆាម៉ុន គឺចង់ការពារមនុស្សទូទាំងពិភពលោកដោយភាពក្លាហាន និងចិត្តល្អ ដូចជីរ៉ូសិន។ នៅពេលញ៉ាំនំខូគីល្ពៅ កាបូឆាម៉ុននឹងប្រែកាយទៅជារូបរាងនេះ។ បន្ទាប់ពីការប្រែកាយ កាបូឆាម៉ុននឹងរងឥទ្ធិពលនៃ «កម្តៅផ្កាយ» ហើយដេកលក់ ហាក់ដូចជាដួលអស់កម្លាំង។", tag_movie:"វីដេអូ", nav_world:"🎡 ពិភព", cta_world:"🎡 ផែនទីពិភព", world_h:"សូមស្វាគមន៍មកកាន់ពិភពកាប៉ូឆាម៉ុន!", world_sub:"ចុចកន្លែងដែលអ្នកចង់ទៅ!", world_play_h:"សួនលេង", world_play_p:"លេងហ្គេម!", world_meet_h:"ទីលានជួបគ្នា", world_meet_p:"មកជួបកាបូឆាម៉ុនទាំងអស់គ្នា!", world_make_h:"សិក្ខាសាលាច្នៃប្រឌិត", world_make_p:"គូររូប និង រកភាពខុសគ្នា", world_learn_h:"ថ្នាក់រៀនសប្បាយៗ", world_learn_p:"រៀនតាមរយៈបទចម្រៀង និងពាក្យពេចន៍", world_shop_h:"ផ្លូវអនុស្សាវរីយ៍", world_shop_p:"ផលិតផល និងរបាយការណ៍ស្តីពីការជួយគាំទ្រ", meet_h:"🎬 ទីលានជួបគ្នា", meet_sub:"មកជួបកាបូឆាម៉ុន និងមិត្តភក្តិក្នុងវីដេអូទាំងអស់គ្នា!", cap_birth:"🌟 កំណើតរបស់កាប៉ូឆាម៉ុន", cap_basic:"🎃 កាប៉ូឆាម៉ុន", cap_apsara:"🌸 អប្សរាកាប៉ូឆាម៉ុន", cap_hanuman:"🐒 ហនុមានកាប៉ូឆាម៉ុន", cap_jr:"🎃 កាប៉ូឆាម៉ុន Jr.", cap_santa:"🎅 សានតាកាប៉ូឆាម៉ុន", cap_halloween:"🎃 កាបូឆាម៉ុន ហាឡូវីន (ជាមួយ ម៉ាហូរីន និង គូរ៉ូរីន)", flow_qr:"📷 កូដ QR", games_h:"🕹️ លេងអនឡាញ", games_sub:"គ្រាន់តែចុចក៏អាចលេងបាន! មិនចាំបាច់ទាញយកទេ។", game_memory_h:"🃏 ល្បែងផ្គូផ្គងកាត", game_memory_p:"តោះផ្គូផ្គងកាតកាបូឆាម៉ុនដែលដូចគ្នា! នៅពេលផ្គូផ្គងបានត្រឹមត្រូវ ពាក្យនឹងបង្ហាញជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិន។",game_memory_easy_h:"🃏 ល្បែងផ្គូផ្គងកាត (ងាយៗ)",game_memory_easy_p:"ល្បែងងាយៗសម្រាប់កុមារតូចៗ។ តោះផ្គូផ្គងតួអង្គដែលដូចគ្នា!",game_face_h:"📸 ថតរូបជាមួយតួអង្គ",game_face_p:"តោះថតរូបអនុស្សាវរីយ៍ជាមួយកាបូឆាម៉ុន! ការកែច្នៃរូបថតធ្វើឡើងតែក្នុងទូរសព្ទរបស់អ្នកប៉ុណ្ណោះ។",game_cert_h:"🏅 បង្កើតលិខិតថ្លែងអំណរគុណ",game_cert_p:"តោះបង្កើតប័ណ្ណថ្លែងអំណរគុណជូនមនុស្សដែលអ្នកស្រឡាញ់ និងឱ្យតម្លៃ។ មិនចាំបាច់រង់ចាំថ្ងៃពិសេសនោះទេ!", game_spot_h:"🔍 រកភាពខុសគ្នា", game_spot_p:"រូបភាពប្រាសាទ ខុសគ្នា ៥ កន្លែង។ ចុចដើម្បីរក!", game_color_h:"🎨 គូររូបអនឡាញ", game_color_p:"តោះផាត់ពណ៌រូបភាពទាំង ៧ សន្លឹកនៅលើអេក្រង់! មានរូបភាពសម្រាប់ផ្ញើកម្លាំងចិត្តទៅគូម៉ាម៉ូតុផងដែរ។ អ្នកក៏អាចរក្សាទុករូបភាពដែលបានផាត់ពណ៌រួចបានដែរ។", game_pass_h:"🎫 លិខិតឆ្លងដែនពិភព", game_pass_p:"តោះលេងហ្គេម ហើយប្រមូលត្រា! នៅពេលប្រមូលបានគ្រប់ ៨ អ្នកនឹងទទួលបានវិញ្ញាបនបត្រ «អ្នកជំនាញស្នាមញញឹម (Smile Master)»។", game_play_btn:"▶ លេង", game_pass_btn:"▶ មើលលិខិតឆ្លងដែន",game_post_h:"💌 កម្មវិធីធ្វើកាតប៉ុស្តាល់",game_post_p:"ជ្រើសរើសផ្ទៃខាងក្រោយ តួអង្គ និងសារ រួចបង្កើតកាតប៉ុស្តាល់ដ៏ពិសេសមួយសន្លឹក ដែលមានតែមួយគត់ក្នុងពិភពលោក! មានតួអង្គចំនួន ១២ សម្រាប់ជ្រើសរើស។",game_count_h:"🔢 រាប់លេខ ១-១០",mathcorner_h:"🔢 ជ្រុងគណិតវិទ្យា",mathcorner_p:"ពីងាយទៅពិបាក — តោះធ្វើតាមលំដាប់ចាប់ពីជំហានទី 1!",math_step1:"ជំហានទី 1",math_step2:"ជំហានទី 2",math_step3:"ជំហានទី 3",math_step4:"ជំហានទី 4",math_step5:"ជំហានទី 5",math_s1_h:"រាប់លេខ ១-១០",math_s1_p:"តោះរាប់កាបូឆាម៉ុន ហើយចុចលេខដែលត្រឹមត្រូវ! តោះរាប់ពី 1 ដល់ 10!",math_s2_h:"កាតលេខ «អាន» — ជ្រើសរើសលេខ",math_s2_p:"មើលមុខ ហើយជ្រើសរើសលេខ។ ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10។",math_s3_h:"កាតលេខ «បូក» — គណនាដោយរូបភាព",math_s3_p:"តោះបូកកាតមុខពីរ។ ជូនៀរ + កាបូឆាម៉ុន បានប៉ុន្មាន?",math_s4_h:"គណនាក្រឡារូបភាព",math_s4_p:"តោះគណនាក្រឡារូបភាព! ជាស្ពានពីរូបភាពទៅលេខ!",math_s5_h:"គណនា ១០០ ក្រឡា",math_s5_p:"តោះគណនាលេខជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! តើអ្នកអាចធ្វើបានលឿន និងត្រឹមត្រូវប៉ុណ្ណា?",game_count_p:"តើមានកាបូឆាម៉ុនប៉ុន្មាននាក់? តោះរាប់ ហើយចុចលេខដែលត្រឹមត្រូវ! ឈ្មោះលេខនឹងបង្ហាញជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិន។",game_drag_h:"🖐️ អូសពាក្យ",game_drag_p:"អូសឈ្មោះជាភាសាអង់គ្លេសទៅដាក់លើតួអង្គដែលត្រូវគ្នា។ ឈ្មោះនឹងបង្ហាញជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិន!",game_numcards_h:"🎃 កាតលេខកាបូឆាម៉ុន",game_numcards_p:"ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10។ តោះរាប់មុខ ហើយទាយលេខ!",game_hyakumasu_h:"🔢 កាបូឆាម៉ុន គណនា ១០០ ក្រឡា",game_hyakumasu_p:"តោះគណនាលេខជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំង ១០០! ធ្វើលំហាត់ដដែលម្ដងហើយម្ដងទៀត ដើម្បីឱ្យលឿនឡើង!",game_facemasu_h:"🎃 កាបូឆាម៉ុន គណនាក្រឡារូបភាព",game_facemasu_p:"តោះគណនាក្រឡារូបភាព! ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10។ ជាស្ពានពីរូបភាពទៅលេខ!",game_wordbattle_h:"⚔️ ការប្រកួតភាសាអង់គ្លេស កាបូឆាម៉ុន",game_wordbattle_p:"តោះទាយអត្ថន័យនៃពាក្យភាសាអង់គ្លេសក្នុងរយៈពេល ៦០ វិនាទី! Combo នឹងបង្កើនពិន្ទុ ហើយពាក្យនឹងកាន់តែពិបាកនៅពេលអ្នកឡើងកម្រិត!",game_2048_h:"🎃 កាបូឆាម៉ុន 2048",game_2048_p:"អូសដើម្បីបញ្ចូលគ្នានូវលេខដូចគ្នា! តោះធ្វើឱ្យបាន 2048 ហើយដេញតាមពិន្ទុខ្ពស់បំផុត!", song_h:"ទីលានចម្រៀង", song_sub:"បទចម្រៀងប្រចាំតួអង្គ «Susume! Kabochamon!» — តោះស្តាប់ ហើយច្រៀងជាមួយគ្នា!", song_watch:"មើលតាម YouTube៖", song_title:"Susume! Kabochamon! (ទៅមុខ! កាបូឆាម៉ុន!)", song_btn:"🎵 ខ្ញុំបានស្តាប់ចម្រៀងហើយ!",
+      op_h:"អំពីអ្នកគ្រប់គ្រងគេហទំព័រ", op_p:"កាបូឆាម៉ុន គឺជាតួអង្គដែលបានចាប់កំណើតឡើងរួមជាមួយកុមារនៅសាលាពង្រីក សុភមង្គល (Sopheakmongkol Global Institute — SGI) ក្នុងប្រទេសកម្ពុជា។ គេហទំព័រនេះត្រូវបានគ្រប់គ្រងដោយសាលាផ្ទាល់។", op_addr:"អាសយដ្ឋាន", song_en_h:"🌎 ជំនាន់ភាសាអង់គ្លេស", song_en_title:"Susume! Kabochamon! (កំណែភាសាអង់គ្លេស)", tag_jiro:"ការផ្លាស់រូប", op_fb:"📘 មើល Facebook របស់សាលា", char_jiro_h:"កាបូឆាម៉ុន ជីរ៉ូសិន", char_jiro_p:"នៅពេលញ៉ាំនំខូគីល្ពៅ កាបូឆាម៉ុននឹងប្រែកាយទៅជាអ្នកការពារផ្កាយ។ ការពារស្នាមញញឹមរបស់អ្នកគ្រប់គ្នា ដោយភាពក្លាហាន និងចិត្តល្អ!", dlg_jiro_p:"វិញ្ញាណល្ពៅដែលកោតសរសើរ និងប្រាថ្នាចង់ក្លាយជាអ្នកការពារដូចជីរ៉ូសិន។ គំនិតរចនា៖ ល្ពៅ × ជីរ៉ូសិន។ តួនាទី៖ អ្នកការពារផ្កាយ។ អាវុធ៖ «លំពែងផ្កាយ» ដែលផ្ទុកថាមពលនៃផ្កាយ។ លក្ខណៈពិសេស៖ «ភ្នែកផ្កាយ» (ភ្នែកទីបី) នៅលើថ្ងាស។ ដៃគូ៖ ផ្កាយតូច (XINGO)។ ក្តីសុបិនរបស់កាបូឆាម៉ុន គឺចង់ការពារមនុស្សទូទាំងពិភពលោកដោយភាពក្លាហាន និងចិត្តល្អ ដូចជីរ៉ូសិន។ នៅពេលញ៉ាំនំខូគីល្ពៅ កាបូឆាម៉ុននឹងប្រែកាយទៅជារូបរាងនេះ។ បន្ទាប់ពីការប្រែកាយ កាបូឆាម៉ុននឹងរងឥទ្ធិពលនៃ «កម្តៅផ្កាយ» ហើយដេកលក់ ហាក់ដូចជាដួលអស់កម្លាំង។", tag_movie:"វីដេអូ", nav_world:"🎡 ពិភព", cta_world:"🎡 ផែនទីពិភព", world_h:"សូមស្វាគមន៍មកកាន់ពិភពកាប៉ូឆាម៉ុន!", world_sub:"ចុចកន្លែងដែលអ្នកចង់ទៅ!", world_play_h:"សួនលេង", world_play_p:"លេងហ្គេម!", world_meet_h:"ទីលានជួបគ្នា", world_meet_p:"មកជួបកាបូឆាម៉ុនទាំងអស់គ្នា!", world_make_h:"សិក្ខាសាលាច្នៃប្រឌិត", world_make_p:"គូររូប និង រកភាពខុសគ្នា", world_learn_h:"ថ្នាក់រៀនសប្បាយៗ", world_learn_p:"រៀនតាមរយៈបទចម្រៀង និងពាក្យពេចន៍", world_shop_h:"ផ្លូវអនុស្សាវរីយ៍", world_shop_p:"ផលិតផល និងរបាយការណ៍ស្តីពីការជួយគាំទ្រ", meet_h:"🎬 ទីលានជួបគ្នា", meet_sub:"មកជួបកាបូឆាម៉ុន និងមិត្តភក្តិក្នុងវីដេអូទាំងអស់គ្នា!", cap_birth:"🌟 កំណើតរបស់កាប៉ូឆាម៉ុន", cap_basic:"🎃 កាប៉ូឆាម៉ុន", cap_apsara:"🌸 អប្សរាកាប៉ូឆាម៉ុន", cap_hanuman:"🐒 ហនុមានកាប៉ូឆាម៉ុន", cap_jr:"🎃 កាប៉ូឆាម៉ុន Jr.", cap_santa:"🎅 សានតាកាប៉ូឆាម៉ុន", cap_halloween:"🎃 កាបូឆាម៉ុន ហាឡូវីន (ជាមួយ ម៉ាហូរីន និង គូរ៉ូរីន)", flow_qr:"📷 កូដ QR", games_h:"🕹️ លេងអនឡាញ", games_sub:"គ្រាន់តែចុចក៏អាចលេងបាន! មិនចាំបាច់ទាញយកទេ។", game_memory_h:"🃏 ល្បែងផ្គូផ្គងកាត", game_memory_p:"តោះផ្គូផ្គងកាតកាបូឆាម៉ុនដែលដូចគ្នា! នៅពេលផ្គូផ្គងបានត្រឹមត្រូវ ពាក្យនឹងបង្ហាញជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិន។",game_memory_easy_h:"🃏 ល្បែងផ្គូផ្គងកាត (ងាយៗ)",game_memory_easy_p:"ល្បែងងាយៗសម្រាប់កុមារតូចៗ។ តោះផ្គូផ្គងតួអង្គដែលដូចគ្នា!",game_face_h:"📸 ថតរូបជាមួយតួអង្គ",game_face_p:"តោះថតរូបអនុស្សាវរីយ៍ជាមួយកាបូឆាម៉ុន! ការកែច្នៃរូបថតធ្វើឡើងតែក្នុងទូរសព្ទរបស់អ្នកប៉ុណ្ណោះ។",game_cert_h:"🏅 បង្កើតលិខិតថ្លែងអំណរគុណ",game_cert_p:"តោះបង្កើតប័ណ្ណថ្លែងអំណរគុណជូនមនុស្សដែលអ្នកស្រឡាញ់ និងឱ្យតម្លៃ។ មិនចាំបាច់រង់ចាំថ្ងៃពិសេសនោះទេ!", game_spot_h:"🔍 រកភាពខុសគ្នា", game_spot_p:"រូបភាពប្រាសាទ ខុសគ្នា ៥ កន្លែង។ ចុចដើម្បីរក!", game_color_h:"🎨 គូររូបអនឡាញ", game_color_p:"តោះផាត់ពណ៌រូបភាពទាំង ៧ សន្លឹកនៅលើអេក្រង់! មានរូបភាពសម្រាប់ផ្ញើកម្លាំងចិត្តទៅគូម៉ាម៉ូតុផងដែរ។ អ្នកក៏អាចរក្សាទុករូបភាពដែលបានផាត់ពណ៌រួចបានដែរ។", game_pass_h:"🎫 លិខិតឆ្លងដែនពិភព", game_pass_p:"តោះលេងហ្គេម ហើយប្រមូលត្រា! នៅពេលប្រមូលបានគ្រប់ ៨ អ្នកនឹងទទួលបានវិញ្ញាបនបត្រ «អ្នកជំនាញស្នាមញញឹម (Smile Master)»។", game_play_btn:"▶ លេង", game_pass_btn:"▶ មើលលិខិតឆ្លងដែន",game_post_h:"💌 កម្មវិធីធ្វើកាតប៉ុស្តាល់",game_post_p:"ជ្រើសរើសផ្ទៃខាងក្រោយ តួអង្គ និងសារ រួចបង្កើតកាតប៉ុស្តាល់ដ៏ពិសេសមួយសន្លឹក ដែលមានតែមួយគត់ក្នុងពិភពលោក! មានតួអង្គចំនួន ១២ សម្រាប់ជ្រើសរើស។",mathcorner_h:"🔢 ជ្រុងគណិតវិទ្យា",mathcorner_p:"ពីងាយទៅពិបាក — តោះធ្វើតាមលំដាប់ចាប់ពីជំហានទី 1!",math_step1:"ជំហានទី 1",math_step2:"ជំហានទី 2",math_step3:"ជំហានទី 3",math_step4:"ជំហានទី 4",math_step5:"ជំហានទី 5",math_s1_h:"រាប់លេខ ១-១០",math_s1_p:"តោះរាប់កាបូឆាម៉ុន ហើយចុចលេខដែលត្រឹមត្រូវ! តោះរាប់ពី 1 ដល់ 10!",math_s2_h:"កាតលេខ «អាន» — ជ្រើសរើសលេខ",math_s2_p:"មើលមុខ ហើយជ្រើសរើសលេខ។ ជូនៀរ = 1, កាបូឆាម៉ុន = 5, ជីរ៉ូសិន = 10។",math_s3_h:"កាតលេខ «បូក» — គណនាដោយរូបភាព",math_s3_p:"តោះបូកកាតមុខពីរ។ ជូនៀរ + កាបូឆាម៉ុន បានប៉ុន្មាន?",math_s4_h:"គណនាក្រឡារូបភាព",math_s4_p:"តោះគណនាក្រឡារូបភាព! ជាស្ពានពីរូបភាពទៅលេខ!",math_s5_h:"គណនា ១០០ ក្រឡា",math_s5_p:"តោះគណនាលេខជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! តើអ្នកអាចធ្វើបានលឿន និងត្រឹមត្រូវប៉ុណ្ណា?",game_drag_h:"🖐️ អូសពាក្យ",game_drag_p:"អូសឈ្មោះជាភាសាអង់គ្លេសទៅដាក់លើតួអង្គដែលត្រូវគ្នា។ ឈ្មោះនឹងបង្ហាញជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិន!",game_wordbattle_h:"⚔️ ការប្រកួតភាសាអង់គ្លេស កាបូឆាម៉ុន",game_wordbattle_p:"តោះទាយអត្ថន័យនៃពាក្យភាសាអង់គ្លេសក្នុងរយៈពេល ៦០ វិនាទី! Combo នឹងបង្កើនពិន្ទុ ហើយពាក្យនឹងកាន់តែពិបាកនៅពេលអ្នកឡើងកម្រិត!",game_2048_h:"🎃 កាបូឆាម៉ុន 2048",game_2048_p:"អូសដើម្បីបញ្ចូលគ្នានូវលេខដូចគ្នា! តោះធ្វើឱ្យបាន 2048 ហើយដេញតាមពិន្ទុខ្ពស់បំផុត!", song_h:"ទីលានចម្រៀង", song_sub:"បទចម្រៀងប្រចាំតួអង្គ «Susume! Kabochamon!» — តោះស្តាប់ ហើយច្រៀងជាមួយគ្នា!", song_watch:"មើលតាម YouTube៖", song_title:"Susume! Kabochamon! (ទៅមុខ! កាបូឆាម៉ុន!)", song_btn:"🎵 ខ្ញុំបានស្តាប់ចម្រៀងហើយ!",
       foot_tag:"រួមគ្នាឆ្ពោះទៅរកអនាគតដ៏មានសុភមង្គល ដោយថាមពលនៃស្នាមញញឹម",
       foot_note:"តួអង្គដែលបានចាប់កំណើតឡើងរួមជាមួយកុមារនៅសាលារៀនក្នុងប្រទេសកម្ពុជា។ ប្រាក់ចំណូលមួយផ្នែកពីការលក់ផលិតផលនឹងត្រូវប្រើប្រាស់ជាថវិកាជួយដល់អ្នករងគ្រោះនៅគូម៉ាម៉ូតុ។",
       close:"បិទ",
@@ -1159,16 +1161,8 @@
         "game_pass_btn": "▶ 查看护照",
         "game_post_h": "💌 明信片制作器",
         "game_post_p": "选择你喜欢的背景、角色和留言，制作一张世界上独一无二的明信片吧！共有12个角色可供选择哦。",
-        "game_count_h": "🔢 快乐数数（1–10）",
-        "game_count_p": "这里有几个南瓜萌呢？数一数，再点击正确的数字吧！还可以学习这些数字的英语、高棉语和中文表达哦。",
         "game_drag_h": "🖐️ 拖拽词语配对",
         "game_drag_p": "将英文名称拖到对应的角色旁边吧！还会显示角色名称的英语、高棉语和中文表达哦。",
-        "game_numcards_h": "🎃 南瓜萌数字卡",
-        "game_numcards_p": "Jr. 是1，南瓜萌是5，二郎神是10。数一数脸蛋，猜猜是几吧！",
-        "game_hyakumasu_h": "🔢 南瓜萌百格计算",
-        "game_hyakumasu_p": "算一算行和列的数字，填满100个格子！重复做同一道题，越来越快！",
-        "game_facemasu_h": "🎃 南瓜萌图片格计算",
-        "game_facemasu_p": "算一算图片格子吧！Jr. 是1，南瓜萌是5，二郎神是10。从图片到数字的桥梁！",
         "game_wordbattle_h": "⚔️ 南瓜萌英语大作战",
         "game_wordbattle_p": "在60秒内猜出英语单词的意思吧！连击可以提高分数，升级后单词会越来越难哦！",
         "game_2048_h": "🎃 南瓜萌 2048",
@@ -1229,6 +1223,19 @@
   });
   var qlang = new URLSearchParams(location.search).get("lang");
   if (qlang && qlang !== "ja" && I18N[qlang]) { setLang(qlang); }
+
+  /* ---- open the section when an anchor link is followed ---- */
+  function openForHash(){
+    if(!location.hash) return;
+    var t; try{ t = document.querySelector(location.hash); }catch(e){ return; }
+    if(!t) return;
+    var d = t.closest ? t.closest("details") : null;
+    if(!d && t.tagName === "SECTION"){ d = t.querySelector("details"); }
+    if(d) d.open = true;
+    if(t.scrollIntoView) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", openForHash);
+  openForHash();
 })();
 
 function kaboStamp(k){try{var s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');if(!s[k]){s[k]=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(s));}}catch(e){}}
