@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>謎解きアンコール遺跡 | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;margin:10px 0;flex-wrap:wrap}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 12px;font-size:15px}
+.startcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:22px 14px;margin-top:10px}
+.how{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.story{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.pill-line{font-weight:800;font-size:17px;margin:8px 0}
+.qcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:20px 14px;margin:12px 0}
+.missionlbl{font-weight:900;font-size:19px;color:#B25F0E;margin:0 0 6px}
+.qtext{font-size:19px;font-weight:700;line-height:1.8;white-space:pre-line;margin:6px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:19px;font-weight:800;padding:14px 10px;min-height:68px;border:3px solid #FF8A1E;border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer;line-height:1.3}
+.choices button:disabled{opacity:.55}
+.choices button.right{background:#D8F5C8;border-color:#58A700}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:14px;min-height:30px;font-size:18px;font-weight:800;line-height:1.6;white-space:pre-line}
+.feedback .good{color:#2E7DE9}
+.feedback .bad{color:#D64545}
+.feedback .hint{color:#B25F0E}
+.hintbtn{margin-top:10px;font-size:16px;font-weight:700;padding:9px 20px;border-radius:999px;border:2px solid #E8871E;background:#FFF1D6;color:#B25F0E;cursor:pointer}
+.hintbtn:disabled{opacity:.45}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .detail{font-size:18px;line-height:1.8;margin:8px 0}
+.endcard .roundlbl{font-weight:900;font-size:19px;color:#B25F0E;margin:4px 0}
+.endp{font-size:17px;line-height:1.8;text-align:left;margin:10px 0}
+.newbest{display:inline-block;background:#FFD93B;color:#7A4A00;font-weight:900;border-radius:999px;padding:4px 16px;margin-top:6px}
+.xpline{font-weight:900;font-size:19px;color:#E8871E;margin:8px 0}
+.nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0 10px;font-size:15px}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+.keyrow{font-size:26px;letter-spacing:4px;margin:6px 0}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">🗝️ カボチャモン 謎解きアンコール遺跡</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">5つの謎を解いて、黄金の鍵を集めよう！</p>
+<div id="start" class="startcard">
+  <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
+  <p class="story" data-i18n="story1">日の出のアンコールワット。カボチャモンが石の扉の前に立つと、古い声が聞こえたよ。「5つの黄金の鍵を集めた者だけが、伝説の黄金の種に会える」</p>
+  <p class="story" data-i18n="story2">謎を解くたびに、黄金の鍵が1つ手に入るよ。まちがえても大丈夫。ヒントは各ミッション1回使えるよ。</p>
+  <p class="how" data-i18n="how1">ミッションは全部で5つ。1つずつ順番に開いていくよ。</p>
+  <p class="how" data-i18n="how2">4つの答えから1つ選んでタップしよう。まちがえると「まちがい」が1ふえるよ。</p>
+  <p class="how" data-i18n="how3">最初の答えからタイマーがスタート。早く解くほど、ベストタイムがのびるよ！</p>
+  <p class="pill-line" id="bestLine"></p>
+  <div id="nameRow" class="hidden">
+    <label><span data-i18n="report_name">なまえ</span> <input id="startName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+  </div>
+  <button class="nextbtn" id="startBtn" data-i18n="start">スタート！</button>
+</div>
+<div id="game" class="hidden">
+  <div class="bar">
+    <span class="pill" id="timer">⏱ 0:00</span>
+    <span class="pill" id="keysPill">🔑 0 / 5</span>
+    <span class="pill" id="misPill">❌ 0</span>
+  </div>
+  <div class="keyrow" id="keyRow">⬜⬜⬜⬜⬜</div>
+  <div class="qcard">
+    <p class="missionlbl" id="missionLbl">MISSION 1 / 5</p>
+    <p class="qtext" id="qtext"></p>
+  </div>
+  <div class="choices" id="choices"></div>
+  <button type="button" class="hintbtn" id="hintBtn" data-i18n="hint_btn">💡 ヒントを見る</button>
+  <div class="feedback" id="fb"></div>
+  <button class="nextbtn hidden" id="nextBtn" data-i18n="next_btn">つぎのミッションへ ▶</button>
+</div>
+<div id="end" class="endcard hidden">
+  <img src="../assets/kabo-face.png" width="96" alt="Kabochamon" style="height:auto">
+  <div class="roundlbl" data-i18n="end_h">🏆 伝説の黄金の種！</div>
+  <p class="endp" data-i18n="end_p">5つの鍵がそろい、石の箱が開いた。中には小さな黄金の種が光っていたよ。「この種を植えれば、笑顔が世界中に広がる」——カボチャモンの冒険は、ここからまた始まるよ。</p>
+  <div class="detail" id="enddetail"></div>
+  <div class="xpline" id="xpLine"></div>
+  <p class="hint" data-i18n="xp_note">ためた経験値は、これからのレベルアップにつながるよ。</p>
+  <div id="endbest"></div>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button class="nextbtn" id="againBtn" data-i18n="again">もういちど</button>
+</div>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
+   need teacher check before they are treated as final. Japanese wording is
+   in the user's own style. */
+var STR={
+"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},
+"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},
+"best":{"en":"🏆 Best {t}","ja":"🏆 ベスト {t}","km":"🏆 ល្អបំផុត {t}","zh":"🏆 最佳时间 {t}"},
+"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳时间 —"},
+"correct_fb":{"en":"Correct! 🔑 You got a golden key!","ja":"せいかい！ 🔑 黄金の鍵を手に入れた！","km":"ត្រូវហើយ! 🔑 អ្នកបានសោរមាស!","zh":"答对啦！🔑 得到一把黄金钥匙！"},
+"end_h":{"en":"🏆 The Legendary Golden Seed!","ja":"🏆 伝説の黄金の種！","km":"🏆 «គ្រាប់ពូជមាស» ក្នុងរឿងព្រេង!","zh":"🏆 传说中的黄金种子！"},
+"end_keys":{"en":"Golden keys","ja":"黄金の鍵","km":"សោរមាស","zh":"黄金钥匙"},
+"end_mistakes":{"en":"Mistakes","ja":"まちがい","km":"កំហុស","zh":"失误"},
+"end_p":{"en":"All 5 keys fit — the stone box opens! Inside glows a small golden seed. “Plant this seed, and smiles will spread around the world.” Kabochamon's adventure begins anew.","ja":"5つの鍵がそろい、石の箱が開いた。中には小さな黄金の種が光っていたよ。「この種を植えれば、笑顔が世界中に広がる」——カボチャモンの冒険は、ここからまた始まるよ。","km":"សោរទាំង ៥ គ្រប់គ្រាន់ហើយ — ប្រអប់ថ្មបើក! នៅខាងក្នុងមានគ្រាប់ពូជមាសតូចមួយកំពុងភ្លឺ។ «ដាំគ្រាប់ពូជនេះ ហើយស្នាមញញឹមនឹងរីករាលដាលទូទាំងពិភពលោក»។ ដំណើរផ្សងព្រេងរបស់កាបូឆាម៉ុនចាប់ផ្តើមម្តងទៀត។","zh":"5把钥匙集齐了，石盒打开了！里面有一颗小小的黄金种子在发光。“种下这颗种子，笑容就会传遍全世界。”南瓜萌的冒险，又从这里开始了。"},
+"end_time":{"en":"Clear time","ja":"クリアタイム","km":"ពេលវេលាដែលបានឆ្លងកាត់","zh":"通关时间"},
+"final_btn":{"en":"See the treasure ▶","ja":"宝物を見る ▶","km":"មើលកំណប់ ▶","zh":"查看宝物 ▶"},
+"game_short":{"en":"Angkor Mystery Quest","ja":"謎解きアンコール遺跡","km":"ដំណើរស្វែងរកអាថ៌កំបាំងអង្គរ","zh":"吴哥解谜遗迹"},
+"h1":{"en":"🗝️ Kabochamon Mystery: Angkor Ruins","ja":"🗝️ カボチャモン 謎解きアンコール遺跡","km":"🗝️ កាបូឆាម៉ុន៖ ដំណើរស្វែងរកអាថ៌កំបាំងនៅប្រាសាទអង្គរ","zh":"🗝️ 南瓜萌解谜：吴哥遗迹"},
+"hint_btn":{"en":"💡 Show hint","ja":"💡 ヒントを見る","km":"💡 មើលតម្រុយ","zh":"💡 查看提示"},
+"hint_label":{"en":"💡 Hint: {h}","ja":"💡 ヒント：{h}","km":"💡 តម្រុយ៖ {h}","zh":"💡 提示：{h}"},
+"how1":{"en":"There are 5 missions, opening one by one in order.","ja":"ミッションは全部で5つ。1つずつ順番に開いていくよ。","km":"មានបេសកកម្មទាំងអស់ ៥។ វានឹងបើកម្តងមួយៗតាមលំដាប់។","zh":"一共有5个任务，按顺序一个一个解锁。"},
+"how2":{"en":"Tap one of 4 answers. A wrong answer counts as 1 mistake.","ja":"4つの答えから1つ選んでタップしよう。まちがえると「まちがい」が1ふえるよ。","km":"ចុចជ្រើសរើសចម្លើយ ១ ក្នុងចំណោម ៤។ ឆ្លើយខុសនឹងត្រូវរាប់ជាកំហុស ១។","zh":"从4个答案中点选一个。答错会记1次失误。"},
+"how3":{"en":"The timer starts with your first answer. The faster you clear it, the better your best time!","ja":"最初の答えからタイマーがスタート。早く解くほど、ベストタイムがのびるよ！","km":"នាឡិកានឹងចាប់ផ្តើមនៅពេលអ្នកឆ្លើយលើកដំបូង។ ដោះស្រាយបានលឿន កំណត់ត្រាពេលវេលារបស់អ្នកកាន់តែល្អ!","zh":"计时从你第一次作答开始。解得越快，最佳时间越好！"},
+"keys":{"en":"🔑 Golden keys {n} / 5","ja":"🔑 黄金の鍵 {n} / 5","km":"🔑 សោរមាស {n} / 5","zh":"🔑 黄金钥匙 {n} / 5"},
+"m1_c0":{"en":"24","ja":"24","km":"24","zh":"24"},
+"m1_c1":{"en":"28","ja":"28","km":"28","zh":"28"},
+"m1_c2":{"en":"30","ja":"30","km":"30","zh":"30"},
+"m1_c3":{"en":"32","ja":"32","km":"32","zh":"32"},
+"m1_hint":{"en":"Look at the difference between neighbours: 4, 6, 8… what's next?","ja":"となり同士の差を見てみよう。4、6、8…次は？","km":"សូមមើលភាពខុសគ្នារវាងលេខជិតគ្នា៖ ៤, ៦, ៨… បន្ទាប់គឺជាអ្វី?","zh":"看看相邻数字之间的差：4、6、8……接下来是？"},
+"m1_q":{"en":"Strange numbers are carved on the stone door. What number comes next?\n2  6  12  20  ?","ja":"石の扉に、不思議な数字が刻まれているよ。次に入る数字は？\n2　6　12　20　？","km":"មានលេខចម្លែកឆ្លាក់នៅលើទ្វារថ្ម។ តើលេខបន្ទាប់គឺជាអ្វី?\n2  6  12  20  ?","zh":"石门上刻着奇怪的数字。下一个数字是什么？\n2　6　12　20　？"},
+"m1_solved":{"en":"Exactly! The gaps grow 4, 6, 8, 10. The door opens!","ja":"そのとおり！差が4、6、8、10とふえていくよ。扉が開いた！","km":"ត្រឹមត្រូវហើយ! គម្លាតកើនឡើង ៤, ៦, ៨, ១០។ ទ្វារបើកហើយ!","zh":"完全正确！差依次是4、6、8、10。石门打开了！"},
+"m2_c0":{"en":"KABO","ja":"KABO","km":"KABO","zh":"KABO"},
+"m2_c1":{"en":"LBCP","ja":"LBCP","km":"LBCP","zh":"LBCP"},
+"m2_c2":{"en":"MCDQ","ja":"MCDQ","km":"MCDQ","zh":"MCDQ"},
+"m2_c3":{"en":"CABO","ja":"CABO","km":"CABO","zh":"CABO"},
+"m2_hint":{"en":"One step before L is K; one step before B is A.","ja":"Lの1つ前はK、Bの1つ前はAだよ。","km":"មួយជំហានមុន L គឺ K; មួយជំហានមុន B គឺ A។","zh":"L的前一个是K，B的前一个是A。"},
+"m2_q":{"en":"The next door is carved with Latin letters. “Each letter on the door is one step AFTER the true letter (B means A, C means B…).” What is the true word?\nL B C P","ja":"次の扉には、アルファベットの文字が刻まれているよ。「ドアの文字は、本当の文字の1つ後ろになっている（BはA、CはB…）」本当のことばはどれ？\nL B C P","km":"ទ្វារបន្ទាប់មានអក្សរឡាតាំងឆ្លាក់នៅលើវា។ «អក្សរនីមួយៗនៅលើទ្វារគឺនៅមួយជំហានបន្ទាប់ពីអក្សរពិត (B មានន័យថា A, C មានន័យថា B…)»។ តើពាក្យពិតគឺជាអ្វី?\nL B C P","zh":"下一扇门上刻着拉丁字母。“门上的每个字母都比真正的字母晚一步（B代表A，C代表B……）。”真正的单词是哪个？\nL B C P"},
+"m2_solved":{"en":"The answer is KABO — Kabochamon's own name! Each letter stepped one back. The door opens!","ja":"正解はKABO！カボチャモンのなまえだよ。文字を1つずつ前にずらすと、このことばになるよ。扉が開いた！","km":"ចម្លើយគឺ KABO — ជាឈ្មោះរបស់កាបូឆាម៉ុនផ្ទាល់! អក្សរនីមួយៗបានថយមួយជំហាន។ ទ្វារបើកហើយ!","zh":"答案是KABO——南瓜萌自己的名字！每个字母往前移一步，就得到了这个词。石门打开了！"},
+"m3_c0":{"en":"Door A","ja":"扉A","km":"ទ្វារ A","zh":"A门"},
+"m3_c1":{"en":"Door B","ja":"扉B","km":"ទ្វារ B","zh":"B门"},
+"m3_c2":{"en":"Door C","ja":"扉C","km":"ទ្វារ C","zh":"C门"},
+"m3_c3":{"en":"I can't tell","ja":"わからない","km":"មិនដឹង","zh":"不知道"},
+"m3_hint":{"en":"If the treasure were behind Door C, how many of the three statements would be true?","ja":"宝物が扉Cの後ろにあるとすると、3つの言葉のうち本当なのはいくつ？","km":"ប្រសិនបើកំណប់នៅពីក្រោយទ្វារ C តើសេចក្តីថ្លែងការណ៍ទាំង ៣ មានប៉ុន្មានដែលជាការពិត?","zh":"如果宝物在C门后面，三句话中有几句是真的？"},
+"m3_q":{"en":"Three doors stand here. The treasure is behind only one of them. The stone tablet says:\nDoor A: “The treasure is behind me.”\nDoor B: “The treasure is NOT behind me.”\nDoor C: “The treasure is behind Door A.”\nOnly ONE of the three statements is true. Which door hides the treasure?","ja":"3つの扉があるよ。宝物は1つの扉の後ろだけ。石板にはこう書いてあるよ。\n扉A「宝物はわたしの後ろにある」\n扉B「宝物はわたしの後ろにない」\n扉C「宝物は扉Aの後ろにある」\n3つの言葉のうち、本当なのは1つだけ。宝物はどの扉の後ろ？","km":"មានទ្វារ ៣។ កំណប់នៅពីក្រោយទ្វារតែមួយគត់។ ផ្ទាំងថ្មសរសេរថា៖\nទ្វារ A៖ «កំណប់នៅពីក្រោយខ្ញុំ»\nទ្វារ B៖ «កំណប់មិននៅពីក្រោយខ្ញុំទេ»\nទ្វារ C៖ «កំណប់នៅពីក្រោយទ្វារ A»\nក្នុងចំណោមសេចក្តីថ្លែងការណ៍ទាំង ៣ មានតែមួយទេដែលជាការពិត។ តើកំណប់នៅពីក្រោយទ្វារណា?","zh":"这里有三扇门，宝物只在一扇门的后面。石板上写着：\nA门：“宝物在我后面。”\nB门：“宝物不在我后面。”\nC门：“宝物在A门后面。”\n三句话中只有一句是真的。宝物在哪扇门后面？"},
+"m3_solved":{"en":"Right — Door C! If the treasure is behind C, only Door B's statement is true.","ja":"そのとおり、扉Cだよ！宝物がCの後ろなら、扉Bの言葉だけが本当になるよ。","km":"ត្រឹមត្រូវហើយ — ទ្វារ C! ប្រសិនបើកំណប់នៅពីក្រោយ C មានតែសេចក្តីថ្លែងការណ៍របស់ទ្វារ B ទេដែលជាការពិត។","zh":"答对了，是C门！如果宝物在C门后面，只有B门的话是真的。"},
+"m4_c0":{"en":"9th century","ja":"9世紀","km":"សតវត្សរ៍ទី ៩","zh":"9世纪"},
+"m4_c1":{"en":"12th century","ja":"12世紀","km":"សតវត្សរ៍ទី ១២","zh":"12世纪"},
+"m4_c2":{"en":"15th century","ja":"15世紀","km":"សតវត្សរ៍ទី ១៥","zh":"15世纪"},
+"m4_c3":{"en":"19th century","ja":"19世紀","km":"សតវត្សរ៍ទី ១៩","zh":"19世纪"},
+"m4_hint":{"en":"It was the time of King Suryavarman II, about 900 years ago.","ja":"スールヤヴァルマン2世の時代、900年ほど前だよ。","km":"វាគឺជាសម័យរបស់ព្រះបាទសូរ្យវរ្ម័នទី ២ ប្រហែល ៩០០ ឆ្នាំមុន។","zh":"那是苏利耶跋摩二世的时代，大约900年前。"},
+"m4_q":{"en":"A quiz is carved on the tablet: “In which century was Angkor Wat built?”","ja":"石板にクイズが刻まれているよ。「アンコールワットが建てられたのは、何世紀？」","km":"មានសំណួរឆ្លាក់នៅលើផ្ទាំងថ្ម៖ «ប្រាសាទអង្គរវត្តត្រូវបានសាងសង់ឡើងនៅសតវត្សរ៍ទីប៉ុន្មាន?»","zh":"石板上刻着一道题：“吴哥窟建于哪个世纪？” "},
+"m4_solved":{"en":"Correct — the 12th century! King Suryavarman II built it. Angkor Wat is the largest religious monument in the world.","ja":"正解は12世紀！スールヤヴァルマン2世が建てたよ。アンコールワットは世界でいちばん大きな宗教建築だよ。","km":"ត្រឹមត្រូវហើយ — សតវត្សរ៍ទី ១២! ព្រះបាទសូរ្យវរ្ម័នទី ២ បានសាងសង់វា។ ប្រាសាទអង្គរវត្តគឺជាសំណង់សាសនាដ៏ធំបំផុតក្នុងពិភពលោក។","zh":"答对了——12世纪！由苏利耶跋摩二世建造。吴哥窟是世界上最大的宗教建筑。"},
+"m5_c0":{"en":"4 kg","ja":"4kg","km":"4 គីឡូក្រាម","zh":"4公斤"},
+"m5_c1":{"en":"5 kg","ja":"5kg","km":"5 គីឡូក្រាម","zh":"5公斤"},
+"m5_c2":{"en":"6 kg","ja":"6kg","km":"6 គីឡូក្រាម","zh":"6公斤"},
+"m5_c3":{"en":"9 kg","ja":"9kg","km":"9 គីឡូក្រាម","zh":"9公斤"},
+"m5_hint":{"en":"Call the stone's weight □. Then □ = 3 + □ ÷ 2.","ja":"石の重さを□とすると、□ = 3 + □÷2 だよ。","km":"បើទម្ងន់របស់ថ្មគឺ □ នោះ □ = ៣ + □ ÷ ២។","zh":"设石头的重量为□，那么 □ = 3 + □ ÷ 2。"},
+"m5_q":{"en":"The last room. A strange stone sits on a balance. “This stone weighs 3 kg plus half of its own weight.” How heavy is the stone?","ja":"さいごの部屋。天秤の上に不思議な石があるよ。「この石の重さは、3kgにこの石の半分の重さを足したものと同じ」この石は何kg？","km":"បន្ទប់ចុងក្រោយ។ មានថ្មចម្លែកមួយនៅលើជញ្ជីង។ «ថ្មនេះមានទម្ងន់ ៣ គីឡូក្រាម បូកនឹងពាក់កណ្តាលនៃទម្ងន់របស់វាផ្ទាល់»។ តើថ្មនេះធ្ងន់ប៉ុន្មានគីឡូក្រាម?","zh":"最后一间石室，天平上放着一块奇怪的石头。“这块石头的重量，等于3公斤加上它自己一半的重量。”这块石头有多重？"},
+"m5_solved":{"en":"Correct — 6 kg! Half of 6 is 3, and 3 + 3 = 6. All the keys are yours!","ja":"正解は6kg！半分の3kgに3kgを足すと、6kgになるよ。すべての鍵がそろった！","km":"ត្រឹមត្រូវហើយ — ៦ គីឡូក្រាម! ពាក់កណ្តាលនៃ ៦ គឺ ៣ ហើយ ៣ + ៣ = ៦។ អ្នកបានសោរទាំងអស់ហើយ!","zh":"答对了——6公斤！6的一半是3，3 + 3 = 6。所有钥匙都集齐了！"},
+"mission_of":{"en":"MISSION {n} / 5","ja":"MISSION {n} / 5","km":"MISSION {n} / 5","zh":"MISSION {n} / 5"},
+"mistakes":{"en":"❌ Mistakes {n}","ja":"❌ まちがい {n}","km":"❌ កំហុស {n}","zh":"❌ 失误 {n}"},
+"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},
+"next_btn":{"en":"Next mission ▶","ja":"つぎのミッションへ ▶","km":"ទៅបេសកកម្មបន្ទាប់ ▶","zh":"下一个任务 ▶"},
+"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},
+"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},
+"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},
+"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},
+"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},
+"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},
+"report_keys":{"en":"Golden keys","ja":"黄金の鍵","km":"សោរមាស","zh":"黄金钥匙"},
+"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},
+"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},
+"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},
+"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},
+"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},
+"report_time":{"en":"Time","ja":"タイム","km":"ពេលវេលា","zh":"时间"},
+"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},
+"start":{"en":"Start!","ja":"スタート！","km":"ចាប់ផ្ដើម!","zh":"开始！"},
+"story1":{"en":"At sunrise in Angkor Wat, Kabochamon stands before a stone door — and an old voice speaks: “Only the one who gathers 5 golden keys shall meet the legendary Golden Seed.”","ja":"日の出のアンコールワット。カボチャモンが石の扉の前に立つと、古い声が聞こえたよ。「5つの黄金の鍵を集めた者だけが、伝説の黄金の種に会える」","km":"នៅពេលព្រះអាទិត្យរះនៅប្រាសាទអង្គរវត្ត កាបូឆាម៉ុនឈរនៅមុខទ្វារថ្ម — ហើយសំឡេងចាស់មួយបាននិយាយថា៖ «មានតែអ្នកដែលប្រមូលសោរមាសទាំង ៥ បានទេ ទើបអាចជួប «គ្រាប់ពូជមាស» ក្នុងរឿងព្រេងបាន»","zh":"日出时分的吴哥窟，南瓜萌站在一扇石门前，听到了古老的声音：“只有集齐5把黄金钥匙的人，才能见到传说中的黄金种子。”"},
+"story2":{"en":"Each solved mystery earns 1 golden key. Mistakes are OK — you can retry. Each mission has 1 hint.","ja":"謎を解くたびに、黄金の鍵が1つ手に入るよ。まちがえても大丈夫。ヒントは各ミッション1回使えるよ。","km":"រាល់ពេលដោះស្រាយអាថ៌កំបាំងបាន អ្នកនឹងទទួលបានសោរមាស ១។ ឆ្លើយខុសក៏មិនអីទេ — អ្នកអាចសាកម្តងទៀតបាន។ អាថ៌កំបាំងនីមួយៗមានតម្រុយ ១។","zh":"每解开一个谜题，就能得到1把黄金钥匙。答错也没关系，可以再试。每个任务有1次提示机会。"},
+"sub":{"en":"Solve 5 mysteries and collect the golden keys!","ja":"5つの謎を解いて、黄金の鍵を集めよう！","km":"ដោះស្រាយអាថ៌កំបាំងទាំង ៥ ហើយប្រមូលសោរមាស!","zh":"解开5个谜题，收集黄金钥匙吧！"},
+"time":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},
+"title":{"en":"Angkor Mystery Quest | Kabochamon","ja":"謎解きアンコール遺跡 | カボチャモン","km":"ដំណើរស្វែងរកអាថ៌កំបាំងអង្គរ | កាបូឆាម៉ុន","zh":"吴哥解谜遗迹 | 南瓜萌"},
+"wrong_fb":{"en":"Not quite… think again!","ja":"ざんねん… もういちど考えてみよう！","km":"ខុសហើយ… តោះគិតម្ដងទៀត!","zh":"不对哦……再想想吧！"},
+"xp_msg":{"en":"⭐ +50 XP!","ja":"⭐ 経験値 +50！","km":"⭐ +50 XP!","zh":"⭐ 经验值 +50！"},
+"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}
+};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+updateBar();
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+/* ---- missions: q key, 4 choice keys, answer index, hint key, solved key ----
+   M1 number sequence: gaps 4,6,8,10 -> next 30 (answer index 2).
+   M2 cipher: code LBCP, each letter one step AFTER the true letter
+     (L->K, B->A, C->B, P->O) -> KABO (answer index 0).
+   M3 three doors: only one statement true.
+     Treasure behind A -> A,B,C all true (3). Behind B -> all false (0).
+     Behind C -> only B true (1). So answer is Door C (index 2).
+   M4 history: Angkor Wat built in the 12th century under Suryavarman II
+     (verified: Britannica / APSARA); largest religious monument (index 1).
+   M5 stone weight: x = 3 + x/2 -> x = 6 kg (answer index 2). */
+var MISSIONS=[
+{q:"m1_q",c:["m1_c0","m1_c1","m1_c2","m1_c3"],a:2,hint:"m1_hint",solved:"m1_solved"},
+{q:"m2_q",c:["m2_c0","m2_c1","m2_c2","m2_c3"],a:0,hint:"m2_hint",solved:"m2_solved"},
+{q:"m3_q",c:["m3_c0","m3_c1","m3_c2","m3_c3"],a:2,hint:"m3_hint",solved:"m3_solved"},
+{q:"m4_q",c:["m4_c0","m4_c1","m4_c2","m4_c3"],a:1,hint:"m4_hint",solved:"m4_solved"},
+{q:"m5_q",c:["m5_c0","m5_c1","m5_c2","m5_c3"],a:2,hint:"m5_hint",solved:"m5_solved"}
+];
+/* ---- game state ---- */
+var mi=0,keys=0,mistakes=0,playing=false,solved=false,hintUsed=false;
+var started=false,startTs=0,elapsedMs=0,timerId=null,endShown=false,endIsBest=false;
+function fmt(ms){var s=Math.floor(ms/1000);var m=Math.floor(s/60);s=s%60;return m+":"+(s<10?"0":"")+s;}
+function bestKey(){return "kabo_angkor_best";}
+function getBest(){try{var v=localStorage.getItem(bestKey());return v===null?null:parseInt(v,10);}catch(e){return null;}}
+function setBest(v){try{localStorage.setItem(bestKey(),String(v));}catch(e){}}
+function addXP(n){try{var v=parseInt(localStorage.getItem("kabo_xp")||"0",10)||0;localStorage.setItem("kabo_xp",String(v+n));}catch(e){}}
+function updateBar(){
+  var el=document.getElementById("timer");
+  if(el)el.textContent=t("time",{t:fmt(elapsedMs)});
+  var kp=document.getElementById("keysPill");
+  if(kp)kp.textContent=t("keys",{n:keys});
+  var mp=document.getElementById("misPill");
+  if(mp)mp.textContent=t("mistakes",{n:mistakes});
+  var kr=document.getElementById("keyRow");
+  if(kr){var s="";for(var i=0;i<5;i++)s+=i<keys?"🔑":"⬜";kr.textContent=s;}
+}
+function renderStart(){
+  var b=getBest();
+  var bl=document.getElementById("bestLine");
+  if(bl)bl.textContent=(b===null)?t("best_none"):t("best",{t:fmt(b)});
+  var nr=document.getElementById("nameRow");
+  var sn=document.getElementById("startName");
+  if(getReportName()===""){nr.classList.remove("hidden");}
+  else{nr.classList.add("hidden");if(sn)sn.value="";}
+}
+function startGame(){
+  mi=0;keys=0;mistakes=0;playing=true;solved=false;hintUsed=false;
+  started=false;startTs=0;elapsedMs=0;endShown=false;
+  if(timerId){clearInterval(timerId);timerId=null;}
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  var sn=document.getElementById("startName");
+  if(sn&&sn.value)saveReportName(sn.value);
+  renderMission();
+  window.scrollTo(0,0);
+}
+function renderMission(){
+  var m=MISSIONS[mi];
+  solved=false;hintUsed=false;
+  document.getElementById("missionLbl").textContent=t("mission_of",{n:mi+1});
+  document.getElementById("qtext").textContent=t(m.q);
+  var fb=document.getElementById("fb");fb.innerHTML="";
+  var hb=document.getElementById("hintBtn");hb.disabled=false;
+  var nb=document.getElementById("nextBtn");nb.classList.add("hidden");
+  nb.textContent=t(mi===4?"final_btn":"next_btn");
+  var ch=document.getElementById("choices");ch.innerHTML="";
+  m.c.forEach(function(ck,idx){
+    var b=document.createElement("button");b.type="button";b.textContent=t(ck);
+    b.addEventListener("click",function(){pick(b,idx);});
+    ch.appendChild(b);
+  });
+  updateBar();
+}
+function pick(btn,idx){
+  if(!playing||solved)return;
+  if(!started){started=true;startTs=Date.now();timerId=setInterval(function(){elapsedMs=Date.now()-startTs;updateBar();},200);}
+  var m=MISSIONS[mi];
+  if(idx===m.a){
+    solved=true;
+    keys++;
+    btn.classList.add("right");
+    document.querySelectorAll("#choices button").forEach(function(b){b.disabled=true;});
+    document.getElementById("hintBtn").disabled=true;
+    var fb=document.getElementById("fb");
+    fb.innerHTML='<span class="good">'+t("correct_fb")+"</span>\n"+t(m.solved);
+    document.getElementById("nextBtn").classList.remove("hidden");
+    updateBar();
+  }else{
+    mistakes++;
+    btn.classList.add("wrong");
+    btn.disabled=true;
+    var fb2=document.getElementById("fb");
+    fb2.innerHTML='<span class="bad">'+t("wrong_fb")+"</span>";
+    updateBar();
+  }
+}
+document.getElementById("hintBtn").addEventListener("click",function(){
+  if(!playing||solved||hintUsed)return;
+  hintUsed=true;
+  this.disabled=true;
+  var fb=document.getElementById("fb");
+  fb.innerHTML='<span class="hint">'+t("hint_label",{h:t(MISSIONS[mi].hint)})+"</span>";
+});
+document.getElementById("nextBtn").addEventListener("click",function(){
+  if(!solved)return;
+  if(mi<4){mi++;renderMission();window.scrollTo(0,0);}
+  else{finish();}
+});
+function finish(){
+  if(timerId){clearInterval(timerId);timerId=null;}
+  playing=false;endShown=true;
+  elapsedMs=started?Date.now()-startTs:0;
+  var prev=getBest();
+  endIsBest=(prev===null||elapsedMs<prev);
+  if(endIsBest)setBest(elapsedMs);
+  addXP(50);
+  document.getElementById("game").classList.add("hidden");
+  renderEnd();
+  var e=document.getElementById("end");e.classList.remove("hidden");
+  e.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderEnd(){
+  document.getElementById("enddetail").innerHTML=t("end_time")+"："+fmt(elapsedMs)+"<br>"+t("end_mistakes")+"："+mistakes+"<br>"+t("end_keys")+"：5 / 5";
+  document.getElementById("xpLine").textContent=t("xp_msg");
+  document.getElementById("endbest").innerHTML=endIsBest?'<span class="newbest">'+t("newbest")+"</span>":t("best",{t:fmt(getBest())});
+  renderReport();
+}
+/* ---- report card (せいせきカード) ---- */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_time")+"："+fmt(elapsedMs));
+  L.push(t("report_mistakes")+"："+mistakes);
+  L.push(t("report_keys")+"：5 / 5");
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("startBtn").addEventListener("click",function(){startGame();});
+document.getElementById("againBtn").addEventListener("click",function(){startGame();});
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",function(){copyReport();});
+document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
+document.getElementById("startName").addEventListener("input",function(){saveReportName(this.value);});
+window.onLangChange=function(){
+  renderStart();
+  if(playing){
+    if(solved){
+      var m=MISSIONS[mi];
+      document.getElementById("missionLbl").textContent=t("mission_of",{n:mi+1});
+      document.getElementById("qtext").textContent=t(m.q);
+      var ch=document.getElementById("choices");ch.innerHTML="";
+      m.c.forEach(function(ck,idx){
+        var b=document.createElement("button");b.type="button";b.textContent=t(ck);b.disabled=true;
+        if(idx===m.a)b.classList.add("right");
+        ch.appendChild(b);
+      });
+      var fb=document.getElementById("fb");
+      fb.innerHTML='<span class="good">'+t("correct_fb")+"</span>\n"+t(m.solved);
+      var nb=document.getElementById("nextBtn");nb.textContent=t(mi===4?"final_btn":"next_btn");
+    }else{
+      renderMission();
+    }
+  }
+  if(endShown)renderEnd();
+};
+(function(){
+  var q=new URLSearchParams(location.search).get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  applyLang();
+  renderStart();
+})();
+</script></body></html>
