@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>単語カード | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px}
+.startcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:22px 14px;margin-top:10px}
+.how{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.pill-line{font-weight:800;font-size:17px;margin:8px 0}
+.nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.nextbtn:disabled{background:#D8C9B8;cursor:default}
+.nextbtn.big{width:92%;margin-top:10px}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+.addform{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.addform input{font:inherit;font-size:17px;padding:11px 12px;border:2px solid #FFD9A8;border-radius:12px;width:100%;box-sizing:border-box}
+.addform input:focus{outline:2px solid #FF8A1E}
+.addbtn{font:inherit;font-size:18px;font-weight:800;padding:12px 20px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.addmsg{color:#2E7DE9;font-weight:800;min-height:22px;margin:4px 0}
+.sharebox{border-top:2px dashed #FFD9A8;margin-top:16px;padding-top:10px;text-align:left}
+.sharebox h3{font-size:19px;margin:10px 0 4px;text-align:center}
+.shareta{font:inherit;font-size:15px;padding:10px 12px;border:2px solid #FFD9A8;border-radius:12px;width:100%;box-sizing:border-box;min-height:90px}
+.speechrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0 2px;font-size:15px;font-weight:700}
+.speechrow select{font:inherit;font-size:15px;padding:7px 9px;border:2px solid #FFD9A8;border-radius:12px;background:#fff;color:#5A3E2B}
+.speedbtn{font:inherit;font-size:15px;font-weight:800;padding:7px 14px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.listbox{text-align:left;margin-top:14px}
+.listbox h3{font-size:19px;margin:6px 0}
+.listempty{color:#8a6a4a;font-size:16px;margin:8px 0}
+.cardrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:14px;padding:9px 10px;margin:7px 0}
+.cardrow.learned{opacity:.55}
+.cardtxt{flex:1;min-width:0;cursor:pointer;text-align:left}
+.cw{font-size:18px;font-weight:900;word-break:break-word}
+.cm{font-size:15px;color:#8a6a4a;word-break:break-word}
+.lmark{color:#58A700;font-weight:900}
+.rowbtns{display:flex;gap:6px;flex-shrink:0}
+.mini{font:inherit;font-size:14px;font-weight:800;padding:7px 10px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer;white-space:nowrap}
+.mini.del{border-color:#D64545;color:#D64545}
+.mini.done{border-color:#58A700;color:#58A700}
+.editin{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #FF8A1E;border-radius:10px;width:100%;box-sizing:border-box;margin:3px 0}
+.filters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.filters button{font:inherit;font-weight:800;padding:8px 15px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.filters button.on{background:#E8871E;color:#fff}
+.flashcard{perspective:900px;margin:14px 0;cursor:pointer}
+.fc-inner{position:relative;min-height:230px;transition:transform .45s;transform-style:preserve-3d}
+.flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;background:#fff;border:3px solid #FF8A1E;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px 12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
+.fc-back{transform:rotateY(180deg);border-color:#58A700}
+.fc-word{font-size:40px;font-weight:900;color:#FF8A1E;word-break:break-word;line-height:1.25}
+.fc-mean{font-size:34px;font-weight:900;color:#2E7DE9;word-break:break-word;line-height:1.25}
+.fc-hint{font-size:14px;color:#8a6a4a;margin-top:14px}
+.fc-count{font-weight:800;font-size:18px;margin:6px 0}
+.studyctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.studyctrl button{font:inherit;font-size:16px;font-weight:800;padding:11px 18px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.studyctrl button.primary{background:#FF8A1E;color:#fff}
+.speakmsg{color:#2E7DE9;font-weight:800;min-height:22px;margin:4px 0}
+.emptybox{background:#fff;border:3px dashed #FFD9A8;border-radius:20px;padding:26px 14px;margin-top:12px;font-size:18px;line-height:1.8}
+.wordcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:20px 10px;margin:12px 0}
+.word{font-size:40px;font-weight:900;color:#FF8A1E;letter-spacing:1px;word-break:break-word}
+.q{font-size:18px;font-weight:700;margin:10px 0 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:18px;font-weight:800;padding:14px 10px;min-height:68px;border:3px solid #FF8A1E;border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer;line-height:1.3;word-break:break-word}
+.choices button:disabled{opacity:.55}
+.choices button.right{background:#D8F5C8;border-color:#58A700}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:14px;min-height:30px;font-size:19px;font-weight:800}
+.feedback .good{color:#2E7DE9}
+.feedback .bad{color:#D64545}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;margin:10px 0;flex-wrap:wrap}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 12px;font-size:15px}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
+.endcard .detail{font-size:18px;line-height:1.8;margin:8px 0}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0 10px;font-size:15px}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.quizmsg{color:#D64545;font-weight:800;min-height:22px;margin:6px 0}
+.quotebox{display:flex;gap:10px;align-items:flex-start;background:#FFF3D9;border:3px solid #FFD9A8;border-radius:18px;padding:12px;margin:14px 0;text-align:left}
+.quotebox .qface{flex-shrink:0;border-radius:50%}
+.qintro{font-size:14px;font-weight:800;color:#B25F0E}
+.qmsg{font-size:17px;font-weight:800;line-height:1.6;margin:4px 0}
+.qwho{font-size:14px;color:#8a6a4a}
+.cheer{color:#B25F0E;font-weight:800;min-height:24px;margin:6px 0;font-size:18px}
+.cheerline{color:#B25F0E}
+.tierline{font-size:20px;font-weight:900;color:#B25F0E;margin:8px 0}
+.certbtn{background:#C9962E}
+.certcard{background:#FFFDF5;border:4px solid #C9962E;border-radius:20px;padding:22px 14px;margin-top:10px;box-shadow:0 0 0 3px #FFFDF5,0 0 0 6px #E8C97A}
+.certcard .emblem{width:120px;height:auto}
+.cert-title{font-size:34px;font-weight:900;color:#B25F0E;margin:10px 0 4px;letter-spacing:8px}
+.cert-sub{font-size:15px;color:#8a6a4a;margin:4px 0 10px}
+.cert-name{font-size:26px;font-weight:900;color:#5A3E2B;margin:10px 0}
+.cert-body{font-size:18px;line-height:1.9;margin:12px 0;text-align:left}
+.cert-date{font-size:16px;color:#8a6a4a;margin-top:14px}
+.cert-issuer{font-size:15px;font-weight:800;color:#5A3E2B;margin-top:4px}
+.cert-face{margin-top:10px}
+.importta{min-height:120px}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">🃏 カボチャモン 単語カード</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">自分の単語を入れて、カードで覚えよう！</p>
+
+<!-- HOME: add + list -->
+<div id="home">
+  <div class="startcard">
+    <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
+    <p class="how" data-i18n="how1">単語と意味を入れて、「追加」を押してね！</p>
+    <p class="how" data-i18n="how2">カードをタップしてめくって、覚えよう！</p>
+    <p class="how" data-i18n="how3">「覚えた！」を押すと、その単語はよけておけるよ。</p>
+    <div class="speechrow">
+      <span data-i18n="speech_lang_lbl">読むことば：</span>
+      <select id="speechLang">
+        <option value="auto" data-i18n="speech_auto">自動</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="km">ខ្មែរ</option>
+        <option value="zh">中文</option>
+      </select>
+      <span data-i18n="speech_speed_lbl">はやさ：</span>
+      <button type="button" class="speedbtn" id="speedBtn" data-i18n="speed_normal">ふつう</button>
+    </div>
+    <div class="addform">
+      <input id="inWord" type="text" data-i18n-ph="add_word_ph" placeholder="単語（れい：apple）" autocomplete="off">
+      <input id="inMean" type="text" data-i18n-ph="add_mean_ph" placeholder="意味（れい：りんご）" autocomplete="off">
+      <button type="button" class="addbtn" id="addBtn" data-i18n="add_btn">➕ 追加する</button>
+    </div>
+    <div class="addmsg" id="addMsg"></div>
+    <button type="button" class="nextbtn big" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
+    <button type="button" class="nextbtn big" id="quizBtn" data-i18n="quiz_btn">📝 テストする</button>
+    <button type="button" class="nextbtn big" id="reportStudyBtn" data-i18n="report_study_btn">📋 先生に報告</button>
+    <div class="quizmsg" id="quizMsg"></div>
+    <div class="listbox">
+      <h3 id="listH">📝 わたしの単語（0）</h3>
+      <p class="listempty hidden" id="listEmpty" data-i18n="list_empty">まだ単語がないよ。最初の単語を追加してね！</p>
+      <div id="cardList"></div>
+    </div>
+    <div class="sharebox">
+      <h3 data-i18n="export_h">📤 共有する</h3>
+      <p class="hint" data-i18n="export_help">覚えた・まだの区別はコピーされないよ。</p>
+      <div class="studyctrl">
+        <button type="button" class="mini" id="exportBtn" data-i18n="export_btn">📤 エクスポート / 共有</button>
+        <button type="button" class="mini" id="exportDlBtn" data-i18n="export_dl">💾 テキストで保存</button>
+      </div>
+      <div class="addmsg" id="exportMsg"></div>
+      <textarea id="exportManual" class="shareta hidden" readonly></textarea>
+      <h3 data-i18n="import_h">📥 ほかの人の単語を入れる</h3>
+      <p class="hint" data-i18n="import_help">1回貼るだけで、全部の単語が一度に入るよ。</p>
+      <textarea id="importTa" class="shareta importta" data-i18n-ph="import_ph" placeholder="ここに貼り付けてね（1行に1つ：単語＋意味）"></textarea>
+      <div class="studyctrl">
+        <button type="button" class="mini" id="importBtn" data-i18n="import_btn">📥 インポート</button>
+      </div>
+      <div class="addmsg" id="importMsg"></div>
+    </div>
+    <div class="repbox hidden" id="studyReport">
+      <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+      <div class="quotebox" id="studyQuote"><img src="../assets/kabo-face.png" width="72" alt="Kabochamon" class="qface"><div class="qtext"><div class="qintro" id="studyQuoteIntro"></div><div class="qmsg" id="studyQuoteMsg"></div><div class="qwho" id="studyQuoteWho"></div></div></div>
+      <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+      <label><span data-i18n="report_name">なまえ</span> <input id="studyRepName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+      <div class="reppreview" id="studyRepPreview"></div>
+      <button type="button" class="repbtn" id="studyRepCopy" data-i18n="report_copy">📋 コピーする</button>
+      <button type="button" class="repbtn" id="studyRepSave" data-i18n="report_save">🖼️ 画像で保存</button>
+      <div class="repmsg" id="studyRepMsg"></div>
+      <button type="button" class="nextbtn" id="studyRepClose" data-i18n="report_close">とじる</button>
+    </div>
+  </div>
+</div>
+
+<!-- STUDY -->
+<div id="study" class="hidden">
+  <div class="filters">
+    <button type="button" data-filter="all" data-i18n="filter_all">全部</button>
+    <button type="button" data-filter="new" class="on" data-i18n="filter_new">まだ</button>
+    <button type="button" data-filter="learned" data-i18n="filter_learned">覚えたもの</button>
+  </div>
+  <button type="button" class="nextbtn big certbtn hidden" id="certBtnStudy" data-i18n="cert_btn">🏅 表彰状をもらう</button>
+  <div class="emptybox hidden" id="studyEmpty"></div>
+  <div class="cheer" id="studyCheer"></div>
+  <div id="studyBody">
+    <div class="fc-count" id="fcCount">1 / 1</div>
+    <div class="flashcard" id="flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front"><div class="fc-word" id="fcWord">apple</div><div class="fc-hint" id="fcHintFront" data-i18n="card_front_hint">タップして意味を見る</div></div>
+        <div class="fc-face fc-back"><div class="fc-mean" id="fcMean">りんご</div><div class="fc-hint" id="fcHintBack" data-i18n="card_back_hint">タップして単語を見る</div></div>
+      </div>
+    </div>
+    <div class="studyctrl">
+      <button type="button" id="speakBtn" data-i18n="speak_btn">🔊 きく</button>
+      <button type="button" id="markLearnedBtn" class="primary" data-i18n="mark_learned_btn">✓ 覚えた！</button>
+    </div>
+    <div class="speakmsg" id="speakMsg"></div>
+    <div class="studyctrl">
+      <button type="button" id="prevBtn" data-i18n="prev_btn">← まえ</button>
+      <button type="button" id="shuffleBtn" data-i18n="shuffle_btn">🔀 シャッフル</button>
+      <button type="button" id="nextBtn" data-i18n="next_btn">つぎ →</button>
+    </div>
+  </div>
+  <button type="button" class="nextbtn" id="studyHomeBtn" data-i18n="home_btn">← はじめにもどる</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+  <div class="bar"><span class="pill" id="qProg">もんだい 1 / 10</span><span class="pill" id="qScore">せいかい 0</span></div>
+  <div class="wordcard">
+    <div class="word" id="qWord">apple</div>
+    <p class="q" id="qAsk">「apple」の意味は？</p>
+  </div>
+  <div class="choices" id="qChoices"></div>
+  <div class="feedback" id="qFb"></div>
+  <button type="button" class="nextbtn" id="quizHomeBtn" data-i18n="home_btn">← はじめにもどる</button>
+</div>
+
+<!-- END -->
+<div id="end" class="endcard hidden">
+  <img src="../assets/kabo-face.png" width="96" alt="Kabochamon" style="height:auto">
+  <div class="roundlbl" id="endTitle" data-i18n="end_title">🎉 おわり！</div>
+  <div class="score" id="endScore"></div>
+  <div class="detail" id="endDetail"></div>
+  <div class="tierline" id="endTier"></div>
+  <div class="quotebox" id="endQuote"><img src="../assets/kabo-face.png" width="72" alt="Kabochamon" class="qface"><div class="qtext"><div class="qintro" id="endQuoteIntro"></div><div class="qmsg" id="endQuoteMsg"></div><div class="qwho" id="endQuoteWho"></div></div></div>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button class="nextbtn" id="againBtn" data-i18n="again">もういちど</button>
+  <button class="nextbtn" id="endHomeBtn" data-i18n="home_btn">← はじめにもどる</button>
+</div>
+
+<!-- CERTIFICATE (表彰状) -->
+<div id="cert" class="hidden">
+  <div class="certcard">
+    <img src="../assets/sgi-emblem.jpg" class="emblem" id="certEmblem" width="120" alt="Sopheakmongkol Global Institute">
+    <div class="cert-title" data-i18n="cert_title">表彰状</div>
+    <p class="cert-sub" data-i18n="cert_sub">学校からの表彰状だよ。よくがんばったね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="certName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <p class="cert-body" id="certBody"></p>
+    <div class="cert-date" id="certDate"></div>
+    <div class="cert-issuer">Sopheakmongkol Global Institute</div>
+    <div class="cert-face"><img src="../assets/kabo-face.png" width="72" alt="Kabochamon" style="height:auto"></div>
+    <button type="button" class="repbtn" id="certCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="certSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="certMsg"></div>
+  </div>
+  <button type="button" class="nextbtn" id="certBack" data-i18n="cert_back">← 勉強にもどる</button>
+</div>
+
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
+   need teacher check before they are treated as final. Japanese wording is
+   in the user's own style. The 31 great-person quotes are from the Kabochamon
+   Word Calendar 2027-01 (Ikeda-free public v3). The 表彰状 shows the
+   official SGI school emblem (assets/sgi-emblem.jpg) and Kabochamon's
+   face. */
+var STR={"add_btn":{"en":"➕ Add","ja":"➕ 追加する","km":"➕ បន្ថែម","zh":"➕ 添加"},"add_dup":{"en":"That word is already in your list.","ja":"その単語はもうあるよ。","km":"ពាក្យនេះមាននៅក្នុងបញ្ជីរបស់អ្នកហើយ។","zh":"这个单词已经有了。"},"add_empty":{"en":"Please fill in both the word and the meaning.","ja":"単語と意味を両方入れてね。","km":"សូមបញ្ចូលទាំងពាក្យ និងន័យ។","zh":"请把单词和意思都填上。"},"add_mean_ph":{"en":"Meaning (e.g. an apple)","ja":"意味（れい：りんご）","km":"ន័យ (ឧ. ផ្លែប៉ោម)","zh":"意思（比如 苹果）"},"add_ok":{"en":"Added “{w}”!","ja":"「{w}」を追加したよ！","km":"បានបន្ថែម «{w}» ហើយ!","zh":"已添加「{w}」！"},"add_word_ph":{"en":"Word (e.g. apple)","ja":"単語（れい：apple）","km":"ពាក្យ (ឧ. apple)","zh":"单词（比如 apple）"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再来一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"card_back_hint":{"en":"Tap to see the word","ja":"タップして単語を見る","km":"ចុចដើម្បីមើលពាក្យ","zh":"点一下看单词"},"card_front_hint":{"en":"Tap to see the meaning","ja":"タップして意味を見る","km":"ចុចដើម្បីមើលន័យ","zh":"点一下看意思"},"cert_back":{"en":"← Back to Study","ja":"← 勉強にもどる","km":"← ត្រឡប់ទៅការរៀន","zh":"← 返回学习"},"cert_body":{"en":"You have learned every word in your Word Cards. You worked so hard! Keep going — Overcome!","ja":"あなたは単語カードのすべての単語を覚えました。よくがんばりました。これからも、負けんばい！","km":"អ្នកបានចាំពាក្យទាំងអស់ក្នុងកាតពាក្យរបស់អ្នកហើយ។ អ្នកខំប្រឹងបានល្អណាស់! បន្តទៅមុខទៀត — តស៊ូតស៊ូ!","zh":"你已经记住了单词卡里的所有单词。你真努力！继续加油——绝不认输！"},"cert_btn":{"en":"🏅 Get Your Certificate","ja":"🏅 表彰状をもらう","km":"🏅 ទទួលវិញ្ញាបនបត្រ","zh":"🏅 领取表彰状"},"cert_sub":{"en":"A certificate from your school. You did great!","ja":"学校からの表彰状だよ。よくがんばったね！","km":"វិញ្ញាបនបត្រពីសាលារបស់អ្នក។ អ្នកធ្វើបានល្អណាស់!","zh":"这是学校颁发的表彰状。你真棒！"},"cert_title":{"en":"Certificate of Commendation","ja":"表彰状","km":"វិញ្ញាបនបត្រ","zh":"表彰状"},"cheer_all_done":{"en":"You learned them all! Yay! Amazing!","ja":"全部覚えたね！やったー！すごいよ！","km":"អ្នកចាំបានទាំងអស់ហើយ! យេ! អស្ចារ្យណាស់!","zh":"全部都记住了！太好了！真棒！"},"cheer_learned_1":{"en":"You remembered it! Amazing!","ja":"覚えたね！すごい！","km":"អ្នកចាំវាហើយ! អស្ចារ្យណាស់!","zh":"记住了！真棒！"},"cheer_learned_2":{"en":"Yay! You worked so hard!","ja":"やったー！よくがんばったね！","km":"យេ! អ្នកខំប្រឹងបានល្អណាស់!","zh":"太好了！你真努力！"},"cheer_learned_3":{"en":"One more word learned!","ja":"またひとつ、覚えたね！","km":"ចាំបានមួយពាក្យទៀតហើយ!","zh":"又记住一个单词！"},"cheer_wrong_1":{"en":"It's okay! You'll get the next one!","ja":"だいじょうぶ！つぎはできるよ！","km":"មិនអីទេ! សំណួរបន្ទាប់ អ្នកនឹងធ្វើបាន!","zh":"没关系！下一题你一定行！"},"cheer_wrong_2":{"en":"Mistakes are fine. Trying is what makes you great!","ja":"まちがえても大丈夫。チャレンジしたことがすごいよ！","km":"ខុសមិនអីទេ។ ការព្យាយាមរបស់អ្នកអស្ចារ្យណាស់!","zh":"答错了也没关系。敢于挑战就很棒！"},"cheer_wrong_3":{"en":"Overcome! Let's try once more!","ja":"負けんばい！もう一回やってみよう！","km":"តស៊ូតស៊ូ! តោះសាកម្ដងទៀត!","zh":"绝不认输！再试一次吧！"},"correct_fb":{"en":"Correct! 🎉","ja":"せいかい！🎉","km":"ត្រូវហើយ! 🎉","zh":"答对啦！🎉"},"counter":{"en":"{a} / {b}","ja":"{a} / {b}","km":"{a} / {b}","zh":"{a} / {b}"},"delete_btn":{"en":"🗑 Delete","ja":"🗑 けす","km":"🗑 លុប","zh":"🗑 删除"},"edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"end_title":{"en":"🎉 Finished!","ja":"🎉 おわり！","km":"🎉 ចប់ហើយ!","zh":"🎉 完成啦！"},"export_btn":{"en":"📤 Export / Share","ja":"📤 エクスポート / 共有","km":"📤 នាំចេញ / ចែករំលែក","zh":"📤 导出 / 分享"},"export_dl":{"en":"💾 Save as text file","ja":"💾 テキストで保存","km":"💾 រក្សាទុកជាឯកសារអត្ថបទ","zh":"💾 保存为文本文件"},"export_empty":{"en":"No words yet.","ja":"まだ単語がないよ。","km":"មិនទាន់មានពាក្យទេ។","zh":"还没有单词。"},"export_h":{"en":"📤 Share","ja":"📤 共有する","km":"📤 ចែករំលែក","zh":"📤 分享"},"export_help":{"en":"Learned marks are not included in the export.","ja":"覚えた・まだの区別はコピーされないよ。","km":"សញ្ញា «ចាំហើយ» មិនត្រូវបានបញ្ចូលក្នុងការនាំចេញទេ។","zh":"导出时不包含“记住了”的标记。"},"export_manual":{"en":"Copy didn't work. Please copy the text below by hand.","ja":"コピーできなかったよ。下の文字を手でコピーしてね。","km":"ការចម្លងមិនបានជោគជ័យ។ សូមចម្លងអត្ថបទខាងក្រោមដោយខ្លួនឯង។","zh":"复制失败了。请手动复制下面的文字。"},"export_ok":{"en":"Copied {n} words!","ja":"{n}この単語をコピーしたよ！","km":"បានចម្លងពាក្យ {n} ហើយ!","zh":"已复制 {n} 个单词！"},"export_saved":{"en":"Saved the text file!","ja":"テキストを保存したよ！","km":"បានរក្សាទុកឯកសារអត្ថបទហើយ!","zh":"文本文件已保存！"},"filter_all":{"en":"All","ja":"全部","km":"ទាំងអស់","zh":"全部"},"filter_empty_all":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"filter_empty_learned":{"en":"No learned words yet. Study and tap “Learned!” when you know a word!","ja":"まだ覚えた単語がないよ。勉強して「覚えた！」を押してね！","km":"មិនទាន់មានពាក្យដែលចាំហើយទេ។ តោះរៀន ហើយចុច «ចាំហើយ!» នៅពេលអ្នកចាំពាក្យ!","zh":"还没有记住的单词。学习后点「记住了！」吧！"},"filter_empty_new":{"en":"No words left to learn! Add new words or bring back some learned ones.","ja":"まだ覚えていない単語がないよ！新しい単語を追加するか、覚えた単語をもどしてね。","km":"គ្មានពាក្យដែលមិនទាន់ចាំទេ! តោះបន្ថែមពាក្យថ្មី ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ។","zh":"没有还没记住的单词了！添加新单词，或把记住的单词放回来吧。"},"filter_learned":{"en":"Learned","ja":"覚えたもの","km":"ចាំហើយ","zh":"记住了的"},"filter_new":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"finish_good":{"en":"You worked so hard!","ja":"よくがんばったね！","km":"ខំប្រឹងបានល្អណាស់!","zh":"你真努力！"},"finish_keep":{"en":"Overcome! Keep going, and you'll get it!","ja":"負けんばい！つづければ、できるようになるよ！","km":"តស៊ូតស៊ូ! បន្តធ្វើទៅ អ្នកនឹងធ្វើបាន!","zh":"绝不认输！坚持下去，你一定能学会！"},"finish_perfect":{"en":"Amazing! Every answer correct!","ja":"すごい！ぜんぶせいかい！","km":"អស្ចារ្យណាស់! ត្រូវទាំងអស់!","zh":"太棒了！全部答对了！"},"game_short":{"en":"Word Cards","ja":"単語カード","km":"កាតពាក្យ","zh":"单词卡"},"h1":{"en":"🃏 Kabochamon Word Cards","ja":"🃏 カボチャモン 単語カード","km":"🃏 កាតពាក្យ កាបូឆាម៉ុន","zh":"🃏 南瓜萌单词卡"},"home_btn":{"en":"← Back to home","ja":"← はじめにもどる","km":"← ត្រឡប់ទៅទំព័រដើម","zh":"← 返回首页"},"how1":{"en":"Type a word and its meaning, then tap Add!","ja":"単語と意味を入れて、「追加」を押してね！","km":"សូមបញ្ចូលពាក្យ និងន័យ រួចចុច «បន្ថែម»!","zh":"输入单词和意思，点「添加」！"},"how2":{"en":"Tap the card to flip it and remember!","ja":"カードをタップしてめくって、覚えよう！","km":"ចុចកាតដើម្បីបង្វិល ហើយចាំ!","zh":"点一下卡片可以翻面，记住它！"},"how3":{"en":"Tap “Learned!” to set aside words you already know.","ja":"「覚えた！」を押すと、その単語はよけておけるよ。","km":"ចុច «ចាំហើយ!» ដើម្បីដាក់ពាក្យដែលចាំហើយមួយឡែក។","zh":"点「记住了！」，把学会的单词放到一边。"},"import_btn":{"en":"📥 Import","ja":"📥 インポート","km":"📥 នាំចូល","zh":"📥 导入"},"import_done":{"en":"Added {a} words!","ja":"{a}この単語が入ったよ！","km":"បានបញ្ចូលពាក្យ {a} ហើយ!","zh":"已导入 {a} 个单词！"},"import_empty":{"en":"Nothing pasted yet.","ja":"貼り付けた文字がないよ。","km":"មិនទាន់បានបិទភ្ជាប់អ្វីទេ។","zh":"还没有粘贴内容。"},"import_h":{"en":"📥 Add someone else's words","ja":"📥 ほかの人の単語を入れる","km":"📥 បញ្ចូលពាក្យរបស់អ្នកដទៃ","zh":"📥 导入别人的单词"},"import_help":{"en":"Paste once, and ALL the words come in together!","ja":"1回貼るだけで、全部の単語が一度に入るよ。","km":"បិទភ្ជាប់តែម្តងគត់ ពាក្យទាំងអស់នឹងចូលមកជាមួយគ្នា!","zh":"粘贴一次，全部单词就一起进来了！"},"import_ph":{"en":"Paste here (one card per line: word + meaning)","ja":"ここに貼り付けてね（1行に1つ：単語＋意味）","km":"បិទភ្ជាប់នៅទីនេះ (មួយជួរ មួយកាត៖ ពាក្យ + ន័យ)","zh":"粘贴到这里（一行一个：单词＋意思）"},"import_result":{"en":"Added {a}, skipped {b}.","ja":"{a}こ追加して、{b}こスキップしたよ。","km":"បានបន្ថែម {a} ហើយ រំលង {b}។","zh":"已添加 {a} 个，跳过 {b} 个。"},"learned_btn":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"learned_mark":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"list_empty":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"list_h":{"en":"📝 My Words ({n})","ja":"📝 わたしの単語（{n}）","km":"📝 ពាក្យរបស់ខ្ញុំ ({n})","zh":"📝 我的单词（{n}）"},"mark_learned_btn":{"en":"✓ Learned!","ja":"✓ 覚えた！","km":"✓ ចាំហើយ!","zh":"✓ 记住了！"},"next_btn":{"en":"Next →","ja":"つぎ →","km":"បន្ទាប់ →","zh":"下一个 →"},"prev_btn":{"en":"← Prev","ja":"← まえ","km":"← មុន","zh":"← 上一个"},"q_text_1":{"en":"The word \"impossible\" is only in a fool's dictionary.","ja":"「不可能」って文字は、愚か者の辞書にしかないんだよ。","km":"ពាក្យថា «មិនអាចធ្វើបាន» មានតែនៅក្នុងវចនានុក្រមរបស់មនុស្សល្ងង់ទេ。","zh":"“不可能”这个词，只存在于傻瓜的字典里。"},"q_text_10":{"en":"Look for the good in people.","ja":"人のいいところを見つめよう。","km":"តោះមើលរកចំណុចល្អរបស់អ្នកដទៃ។","zh":"去发现别人的优点吧。"},"q_text_11":{"en":"Everything looks impossible until it's done.","ja":"できるまでは、なんだって不可能に見えるよ。","km":"មុនពេលធ្វើបាន អ្វីៗមើលទៅដូចជាមិនអាចធ្វើបានទាំងអស់។","zh":"在做成之前，一切看起来都不可能。"},"q_text_12":{"en":"If you have the courage to keep chasing your dreams, they will come true.","ja":"夢を追い続ける勇気があれば、夢は叶うよ。","km":"បើអ្នកមានភាពក្លាហានដេញតាមក្តីសុបិនជានិច្ច ក្តីសុបិននឹងក្លាយជាការពិត។","zh":"只要有勇气一直追逐梦想，梦想就会实现。"},"q_text_13":{"en":"If you want to change the world, start by changing yourself.","ja":"世界を変えたいなら、まず自分から変わろう。","km":"បើចង់ផ្លាស់ប្តូរពិភពលោក ចូរចាប់ផ្តើមផ្លាស់ប្តូរខ្លួនឯងជាមុន។","zh":"想改变世界，就先从改变自己开始。"},"q_text_14":{"en":"Small steps piled up become something big.","ja":"小さなことを積み重ねれば、大きなことになるよ。","km":"រឿងតូចៗដែលប្រមូលផ្តុំគ្នា នឹងក្លាយជារឿងធំ។","zh":"小事积累起来，就会变成大事。"},"q_text_15":{"en":"Things you can't do alone, you can do together.","ja":"一人じゃできないことも、みんなで力を合わせればできるよ。","km":"អ្វីដែលធ្វើតែម្នាក់ឯងមិនបាន បើរួមគ្នា យើងធ្វើបាន។","zh":"一个人做不到的事，大家一起努力就能做到。"},"q_text_16":{"en":"I succeeded because I failed so many times.","ja":"何度も失敗したから、成功できたんだよ。","km":"ខ្ញុំជោគជ័យ ព្រោះខ្ញុំបានបរាជ័យច្រើនដង។","zh":"因为失败过很多次，所以成功了。"},"q_text_17":{"en":"The world is full of suffering. But it is also full of overcoming it.","ja":"世界は苦しみに満ちている。でも、それを乗り越えることにも満ちているよ。","km":"ពិភពលោកពោរពេញដោយទុក្ខលំបាក តែវាក៏ពោរពេញដោយការជម្នះទុក្ខលំបាកផងដែរ។","zh":"世界充满苦难，但也充满了战胜苦难的力量。"},"q_text_18":{"en":"What matters most is invisible to the eyes.","ja":"いちばん大切なことは、目に見えないんだよ。","km":"អ្វីដែលសំខាន់បំផុត គឺមើលមិនឃើញដោយភ្នែកទេ។","zh":"最重要的东西，是眼睛看不见的。"},"q_text_19":{"en":"Don't make excuses — just try. That's the reason for success.","ja":"言い訳をしないで、やってみよう。それが成功の理由だよ。","km":"កុំរកលេស តោះសាកល្បងមើល។ នោះហើយជាហេតុផលនៃជោគជ័យ។","zh":"别找借口，试试看吧。那就是成功的原因。"},"q_text_2":{"en":"Peace begins with a smile.","ja":"平和は、笑顔から始まるよ。","km":"សន្តិភាព ចាប់ផ្តើមពីស្នាមញញឹម។","zh":"和平，从微笑开始。"},"q_text_20":{"en":"Walk with three people, and one of them is sure to be your teacher.","ja":"3人で歩けば、必ず先生がいるよ。","km":"ដើរជាមួយមនុស្សបីនាក់ ម្នាក់ក្នុងចំណោមពួកគេប្រាកដជា​ជាគ្រូរបស់អ្នក។","zh":"三个人一起走，其中一定有可以当我老师的人。"},"q_text_21":{"en":"Never, ever give up.","ja":"けっして、あきらめないで。","km":"កុំបោះបង់ជាដាច់ខាត។","zh":"永远、永远不要放弃。"},"q_text_22":{"en":"There's nothing to fear. Just try to understand.","ja":"こわがることはないよ。わかろうとすればいいんだよ。","km":"គ្មានអ្វីត្រូវខ្លាចទេ។ គ្រាន់តែព្យាយាមយល់។","zh":"没什么好害怕的。去理解就好了。"},"q_text_23":{"en":"Everyone is equal. No one is above or below anyone.","ja":"人はみんな、平等だよ。だれもが上でも下でもないよ。","km":"មនុស្សគ្រប់គ្នាស្មើគ្នា។ គ្មានអ្នកណាខ្ពស់ ឬទាបជាងអ្នកណាទេ។","zh":"人人都是平等的，没有谁高谁低。"},"q_text_24":{"en":"Don't put off until tomorrow what you can do today.","ja":"今日できることは、明日にのばさないで。","km":"អ្វីដែលអាចធ្វើបានថ្ងៃនេះ កុំទុកទៅថ្ងៃស្អែក។","zh":"今天能做的事，别拖到明天。"},"q_text_25":{"en":"Darkness cannot drive out darkness. Only light can do that.","ja":"暗闇は、暗闇では消せないよ。光だけが、消せるんだよ。","km":"ភាពងងឹតមិនអាចបណ្តេញភាពងងឹតបានទេ។ មានតែពន្លឺទេដែលធ្វើបាន។","zh":"黑暗驱不走黑暗，只有光才能做到。"},"q_text_26":{"en":"Push through the hardship, and joy is waiting on the other side.","ja":"苦しいことを突き抜けた先に、喜びがあるよ。","km":"ជម្នះទុក្ខលំបាកទៅ នោះសេចក្តីរីករាយកំពុងរង់ចាំនៅម្ខាងទៀត។","zh":"穿过痛苦之后，喜悦就在前面等着。"},"q_text_27":{"en":"No matter what happens, I believe in people's kindness.","ja":"どんなことがあっても、人のやさしさを信じているよ。","km":"មិនថាមានរឿងអ្វីកើតឡើង ខ្ញុំជឿលើភាពសប្បុរសរបស់មនុស្ស។","zh":"不管发生什么，我都相信人的善良。"},"q_text_28":{"en":"The most beautiful things can't be seen. They are felt with the heart.","ja":"いちばん大切なものは、目に見えない。心で感じるんだよ。","km":"អ្វីដែលសំខាន់បំផុត មើលមិនឃើញទេ ត្រូវមានអារម្មណ៍ដោយបេះដូង។","zh":"最重要的东西看不见，要用心去感受。"},"q_text_29":{"en":"A journey of a thousand miles begins with a single step.","ja":"千里の道も、一歩から始まるよ。","km":"ផ្លូវមួយពាន់លី ក៏ចាប់ផ្តើមពីជំហានដំបូងដែរ។","zh":"千里之行，始于足下。"},"q_text_3":{"en":"Our destiny is not in the stars. It is in ourselves.","ja":"運命は星が決めるのではない。自分が決めるんだよ。","km":"ជោគវាសនាមិនមែនផ្កាយជាអ្នកកំណត់ទេ គឺខ្លួនយើងជាអ្នកកំណត់។","zh":"命运不是星星决定的，是自己决定的。"},"q_text_30":{"en":"Only when everyone is happy can I be happy too.","ja":"みんなが幸せになって、はじめてぼくも幸せなんだよ。","km":"លុះត្រាតែអ្នកទាំងអស់គ្នាមានសេចក្តីសុខ ទើបខ្ញុំមានសេចក្តីសុខដែរ។","zh":"只有大家都幸福了，我才会幸福。"},"q_text_31":{"en":"Trust yourself. That is the secret of success.","ja":"自分を信じること。それが、成功のひけつだよ。","km":"ជឿលើខ្លួនឯង។ នោះហើយជាអាថ៌កំបាំងនៃជោគជ័យ។","zh":"相信自己，那就是成功的秘诀。"},"q_text_4":{"en":"Genius is 1% inspiration and 99% hard work.","ja":"天才は、1％のひらめきと、99％の努力だよ。","km":"ទេពកោសល្យ គឺការបំផុសគំនិត ១% និងការខំប្រឹង ៩៩%។","zh":"天才就是百分之一的灵感，加上百分之九十九的努力。"},"q_text_5":{"en":"What matters is not how big the thing is, but how much love you put into it.","ja":"大切なのは、大きなことをすることじゃない。どれだけ愛をこめるかだよ。","km":"អ្វីដែលសំខាន់ មិនមែនជាធ្វើរឿងធំៗទេ តែជាក្តីស្រឡាញ់ដែលអ្នកដាក់ចូល។","zh":"重要的不是做多大的事，而是付出了多少爱。"},"q_text_6":{"en":"A person who never failed never tried anything new.","ja":"しっぱいしたことがない人は、ちょうせんしたことがない人だよ。","km":"មនុស្សដែលមិនដែលបរាជ័យ គឺជាមនុស្សដែលមិនដែលសាកល្បងអ្វីថ្មី។","zh":"从没失败过的人，就是从没挑战过的人。"},"q_text_7":{"en":"I have a dream. And you have one too, don't you?","ja":"私には夢があるよ。きみにも、あるよね。","km":"ខ្ញុំមានក្តីសុបិន។ អ្នកក៏មានដែរ មែនទេ?","zh":"我有一个梦想。你也有，对吧？"},"q_text_8":{"en":"Every child is an artist. You too.","ja":"子どもはみんな、芸術家だよ。きみもね。","km":"កុមារគ្រប់រូបគឺជាវិចិត្រករ។ អ្នកក៏ដូចគ្នា។","zh":"每个孩子都是艺术家。你也是。"},"q_text_9":{"en":"Piling up small things is the only road to somewhere amazing.","ja":"小さなことを積み重ねることが、すごいところへ行くただひとつの道だよ。","km":"ការប្រមូលផ្តុំរឿងតូចៗ គឺជាផ្លូវតែមួយគត់ទៅកាន់កន្លែងអស្ចារ្យ។","zh":"把小事一点点积累起来，是通往了不起的地方唯一的路。"},"q_who_1":{"en":"Napoleon","ja":"ナポレオン","km":"Napoleon","zh":"Napoleon"},"q_who_10":{"en":"Audrey Hepburn","ja":"オードリー・ヘプバーン","km":"Audrey Hepburn","zh":"Audrey Hepburn"},"q_who_11":{"en":"Nelson Mandela","ja":"マンデラ","km":"Nelson Mandela","zh":"Nelson Mandela"},"q_who_12":{"en":"Walt Disney","ja":"ディズニー","km":"Walt Disney","zh":"Walt Disney"},"q_who_13":{"en":"Gandhi","ja":"ガンジー","km":"Gandhi","zh":"Gandhi"},"q_who_14":{"en":"Ninomiya Sontoku","ja":"二宮尊徳","km":"Ninomiya Sontoku","zh":"Ninomiya Sontoku"},"q_who_15":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_16":{"en":"Michael Jordan","ja":"マイケル・ジョーダン","km":"Michael Jordan","zh":"Michael Jordan"},"q_who_17":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_18":{"en":"Saint-Exupéry","ja":"サン＝テグジュペリ","km":"Saint-Exupéry","zh":"Saint-Exupéry"},"q_who_19":{"en":"Florence Nightingale","ja":"ナイチンゲール","km":"Florence Nightingale","zh":"Florence Nightingale"},"q_who_2":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_20":{"en":"Confucius","ja":"孔子","km":"Confucius","zh":"Confucius"},"q_who_21":{"en":"Winston Churchill","ja":"チャーチル","km":"Winston Churchill","zh":"Winston Churchill"},"q_who_22":{"en":"Marie Curie","ja":"キュリー夫人","km":"Marie Curie","zh":"Marie Curie"},"q_who_23":{"en":"Fukuzawa Yukichi","ja":"福沢諭吉","km":"Fukuzawa Yukichi","zh":"Fukuzawa Yukichi"},"q_who_24":{"en":"Abraham Lincoln","ja":"リンカーン","km":"Abraham Lincoln","zh":"Abraham Lincoln"},"q_who_25":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_26":{"en":"Beethoven","ja":"ベートーヴェン","km":"Beethoven","zh":"Beethoven"},"q_who_27":{"en":"Anne Frank","ja":"アンネ・フランク","km":"Anne Frank","zh":"Anne Frank"},"q_who_28":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_29":{"en":"Laozi","ja":"老子","km":"Laozi","zh":"Laozi"},"q_who_3":{"en":"Shakespeare","ja":"シェイクスピア","km":"Shakespeare","zh":"Shakespeare"},"q_who_30":{"en":"Miyazawa Kenji","ja":"宮沢賢治","km":"Miyazawa Kenji","zh":"Miyazawa Kenji"},"q_who_31":{"en":"Ralph Waldo Emerson","ja":"エマーソン","km":"Ralph Waldo Emerson","zh":"Ralph Waldo Emerson"},"q_who_4":{"en":"Edison","ja":"エジソン","km":"Edison","zh":"Edison"},"q_who_5":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_6":{"en":"Einstein","ja":"アインシュタイン","km":"Einstein","zh":"Einstein"},"q_who_7":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_8":{"en":"Picasso","ja":"ピカソ","km":"Picasso","zh":"Picasso"},"q_who_9":{"en":"Ichiro","ja":"イチロー","km":"Ichiro","zh":"Ichiro"},"quiz_btn":{"en":"📝 Take a Quiz","ja":"📝 テストする","km":"📝 ធ្វើតេស្ត","zh":"📝 开始测验"},"quiz_need_more":{"en":"You need at least 4 not-yet-learned words for a quiz. Add more words or bring back some learned ones!","ja":"テストには、まだ覚えていない単語が4つ以上いるよ。単語を追加するか、覚えた単語をもどしてね！","km":"ត្រូវការពាក្យយ៉ាងហោចណាស់ ៤ ដែលមិនទាន់ចាំ ដើម្បីធ្វើតេស្ត។ តោះបន្ថែមពាក្យ ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ!","zh":"测验至少需要4个还没记住的单词。请添加单词，或把记住的单词放回来！"},"quiz_progress":{"en":"Question {a} / {b}","ja":"もんだい {a} / {b}","km":"សំណួរ {a} / {b}","zh":"第 {a} / {b} 题"},"quiz_q_mean":{"en":"Which word means “{m}”?","ja":"「{m}」はどの単語？","km":"«{m}» ជាពាក្យអ្វី?","zh":"「{m}」是哪个单词？"},"quiz_q_word":{"en":"What does “{w}” mean?","ja":"「{w}」の意味は？","km":"«{w}» មានន័យថាម៉េច?","zh":"「{w}」是什么意思？"},"quote_intro":{"en":"Here is today's word","ja":"今日の言葉だよ","km":"នេះជាពាក្យថ្ងៃនេះ","zh":"这是今天的话"},"quote_who":{"en":"— Words of {w}","ja":"— {w}さんの言葉","km":"— ពាក្យរបស់ {w}","zh":"— {w}的话"},"report_close":{"en":"Close","ja":"とじる","km":"បិទ","zh":"关闭"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_correct":{"en":"Correct","ja":"せいかい","km":"ត្រូវ","zh":"答对"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_learned":{"en":"Learned","ja":"覚えた","km":"ចាំហើយ","zh":"已记住"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_notyet":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_score":{"en":"Score","ja":"スコア","km":"ពិន្ទុ","zh":"得分"},"report_study_btn":{"en":"📋 Report to Teacher","ja":"📋 先生に報告","km":"📋 រាយការណ៍ទៅគ្រូ","zh":"📋 向老师汇报"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"report_total":{"en":"Words","ja":"単語の数","km":"ចំនួនពាក្យ","zh":"单词总数"},"shuffle_btn":{"en":"🔀 Shuffle","ja":"🔀 シャッフル","km":"🔀 សាប់","zh":"🔀 洗牌"},"speak_btn":{"en":"🔊 Listen","ja":"🔊 きく","km":"🔊 ស្តាប់","zh":"🔊 听发音"},"speak_no_support":{"en":"This device does not support speech.","ja":"この機械では音声の読み上げができないよ。","km":"ឧបករណ៍នេះមិនគាំទ្រការអានសំឡេងទេ។","zh":"这台设备不支持语音朗读。"},"speak_no_voice":{"en":"No voice found for this language.","ja":"そのことばの声が見つからなかったよ。","km":"រកមិនឃើញសម្លេងសម្រាប់ភាសានេះទេ។","zh":"找不到这个语言的语音。"},"speech_auto":{"en":"Auto","ja":"自動","km":"ស្វ័យប្រវត្តិ","zh":"自动"},"speech_lang_lbl":{"en":"Read-aloud language:","ja":"読むことば：","km":"ភាសាសម្រាប់អាន៖","zh":"朗读语言："},"speech_speed_lbl":{"en":"Speed:","ja":"はやさ：","km":"ល្បឿន៖","zh":"速度："},"speed_normal":{"en":"Normal","ja":"ふつう","km":"ធម្មតា","zh":"正常"},"speed_slow":{"en":"Slow","ja":"ゆっくり","km":"យឺត","zh":"慢速"},"study_btn":{"en":"📖 Study with Cards","ja":"📖 カードで勉強する","km":"📖 រៀនដោយកាត","zh":"📖 用卡片学习"},"sub":{"en":"Add your own words and learn them with cards!","ja":"自分の単語を入れて、カードで覚えよう！","km":"ដាក់ពាក្យរបស់អ្នក ហើយចាំដោយកាត!","zh":"输入自己的单词，用卡片记住它们！"},"title":{"en":"Word Cards | Kabochamon","ja":"単語カード | カボチャモン","km":"កាតពាក្យ | កាបូឆាម៉ុន","zh":"单词卡 | 南瓜萌"},"unlearned_btn":{"en":"↺ Not yet","ja":"↺ まだ","km":"↺ មិនទាន់ចាំ","zh":"↺ 还没记住"},"wrong_fb":{"en":"Oops… the answer was “{a}”","ja":"ざんねん… せいかいは「{a}」","km":"ខុសហើយ… ចម្លើយគឺ «{a}»","zh":"不对哦……正确答案是“{a}”"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+/* ---- storage ---- */
+var CARDS_KEY="kabo_word_cards";
+var SPEECH_KEY="kabo_word_cards_speech";
+var cards=[];
+function seedCards(){
+  var ex={ja:[["apple","りんご"],["book","本"],["friend","友だち"]],
+          en:[["apple","an apple"],["book","a book"],["friend","a friend"]],
+          km:[["apple","ផ្លែប៉ោម"],["book","សៀវភៅ"],["friend","មិត្តភក្តិ"]],
+          zh:[["apple","苹果"],["book","书"],["friend","朋友"]]};
+  var arr=ex[LANG]||ex.ja;
+  return arr.map(function(p){return{w:p[0],m:p[1],learned:false};});
+}
+function loadCards(){
+  try{
+    var raw=localStorage.getItem(CARDS_KEY);
+    if(raw===null){cards=seedCards();saveCards();}
+    else{cards=JSON.parse(raw)||[];cards.forEach(function(c){if(typeof c.learned!=="boolean")c.learned=false;});}
+  }catch(e){cards=seedCards();}
+}
+function saveCards(){try{localStorage.setItem(CARDS_KEY,JSON.stringify(cards));}catch(e){}}
+var speech={lang:"auto",speed:"normal"};
+function loadSpeech(){
+  try{var s=JSON.parse(localStorage.getItem(SPEECH_KEY)||"null");if(s){if(s.lang)speech.lang=s.lang;if(s.speed)speech.speed=s.speed;}}catch(e){}
+}
+function saveSpeech(){try{localStorage.setItem(SPEECH_KEY,JSON.stringify(speech));}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function $(id){return document.getElementById(id);}
+/* ---- certificate (表彰状) images ---- */
+var emblemImg=new Image(); emblemImg.src="../assets/sgi-emblem.jpg";
+var faceImg=new Image(); faceImg.src="../assets/kabo-face.png";
+function allLearned(){return cards.length>0&&cards.every(function(c){return c.learned;});}
+/* ---- views ---- */
+function showView(name){
+  ["home","study","quiz","end","cert"].forEach(function(v){$(v).classList.toggle("hidden",v!==name);});
+  window.scrollTo(0,0);
+}
+/* ---- add / list ---- */
+function addCard(){
+  var w=$("inWord").value.trim();
+  var m=$("inMean").value.trim();
+  var msg=$("addMsg");
+  if(!w||!m){msg.textContent=t("add_empty");return;}
+  var dup=cards.some(function(c){return c.w.toLowerCase()===w.toLowerCase();});
+  if(dup){msg.textContent=t("add_dup");return;}
+  cards.push({w:w,m:m,learned:false});
+  saveCards();
+  $("inWord").value="";$("inMean").value="";
+  msg.textContent=t("add_ok",{w:w});
+  renderList();
+}
+function renderList(){
+  var list=$("cardList");list.innerHTML="";
+  $("listH").textContent=t("list_h",{n:cards.length});
+  $("listEmpty").classList.toggle("hidden",cards.length>0);
+  cards.forEach(function(c,i){
+    var row=document.createElement("div");
+    row.className="cardrow"+(c.learned?" learned":"");
+    var txt=document.createElement("div");txt.className="cardtxt";
+    var w=document.createElement("div");w.className="cw";w.textContent=c.w;
+    var m=document.createElement("div");m.className="cm";m.textContent=c.m;
+    txt.appendChild(w);txt.appendChild(m);
+    if(c.learned){var mk=document.createElement("span");mk.className="lmark";mk.textContent=" "+t("learned_mark");m.appendChild(mk);}
+    txt.addEventListener("click",function(){openEdit(i,row);});
+    var btns=document.createElement("div");btns.className="rowbtns";
+    var tg=document.createElement("button");tg.type="button";tg.className="mini"+(c.learned?"":" done");tg.textContent=t(c.learned?"unlearned_btn":"learned_btn");
+    tg.addEventListener("click",function(ev){ev.stopPropagation();c.learned=!c.learned;saveCards();renderList();});
+    var del=document.createElement("button");del.type="button";del.className="mini del";del.textContent=t("delete_btn");
+    del.addEventListener("click",function(ev){ev.stopPropagation();cards.splice(i,1);saveCards();renderList();});
+    btns.appendChild(tg);btns.appendChild(del);
+    row.appendChild(txt);row.appendChild(btns);
+    list.appendChild(row);
+  });
+  updateModeButtons();
+  if(!$("studyReport").classList.contains("hidden"))renderStudyReport();
+}
+function updateModeButtons(){
+  var empty=cards.length===0;
+  $("studyBtn").disabled=empty;
+  $("quizBtn").disabled=empty;
+  if(!empty)$("quizMsg").textContent="";
+}
+function openEdit(i,row){
+  var c=cards[i];
+  row.innerHTML="";
+  var iw=document.createElement("input");iw.type="text";iw.value=c.w;iw.className="editin";
+  var im=document.createElement("input");im.type="text";im.value=c.m;im.className="editin";
+  var sv=document.createElement("button");sv.type="button";sv.className="mini done";sv.textContent=t("edit_save");
+  var cx=document.createElement("button");cx.type="button";cx.className="mini";cx.textContent=t("edit_cancel");
+  sv.addEventListener("click",function(){
+    var w=iw.value.trim(),m=im.value.trim();
+    var msg=$("addMsg");
+    if(!w||!m){msg.textContent=t("add_empty");return;}
+    var dup=cards.some(function(x,j){return j!==i&&x.w.toLowerCase()===w.toLowerCase();});
+    if(dup){msg.textContent=t("add_dup");return;}
+    c.w=w;c.m=m;saveCards();renderList();
+  });
+  cx.addEventListener("click",function(){renderList();});
+  row.appendChild(iw);row.appendChild(im);row.appendChild(sv);row.appendChild(cx);
+  iw.focus();
+}
+/* ---- export / import ---- */
+function exportText(){
+  return cards.map(function(c){
+    var w=String(c.w).replace(/[\t\r\n]+/g," ");
+    var m=String(c.m).replace(/[\t\r\n]+/g," ");
+    return w+"\t"+m;
+  }).join("\n");
+}
+function doExport(){
+  var msg=$("exportMsg");
+  if(cards.length===0){msg.textContent=t("export_empty");return;}
+  var txt=exportText();
+  var done=function(){$("exportManual").classList.add("hidden");msg.textContent=t("export_ok",{n:cards.length});};
+  var fail=function(){$("exportManual").value=txt;$("exportManual").classList.remove("hidden");msg.textContent=t("export_manual");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){try{fallbackCopy(txt);done();}catch(e){fail();}});}
+  else{try{fallbackCopy(txt);done();}catch(e){fail();}}
+}
+function downloadExport(){
+  var msg=$("exportMsg");
+  if(cards.length===0){msg.textContent=t("export_empty");return;}
+  var blob=new Blob([exportText()],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="kabochamon-word-cards.txt";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  msg.textContent=t("export_saved");
+}
+function doImport(){
+  var msg=$("importMsg");
+  var raw=$("importTa").value;
+  if(!raw||!raw.trim()){msg.textContent=t("import_empty");return;}
+  var added=0,skipped=0;
+  var seen={};
+  cards.forEach(function(c){seen[c.w.toLowerCase()]=1;});
+  raw.split(/\r?\n/).forEach(function(line){
+    if(!line.trim())return;
+    var idx=-1;
+    for(var i=0;i<line.length;i++){var ch=line[i];if(ch==="\t"||ch===","||ch==="、"||ch==="："){idx=i;break;}}
+    if(idx<0){skipped++;return;}
+    var w=line.slice(0,idx).trim();
+    var m=line.slice(idx+1).trim();
+    if(!w||!m){skipped++;return;}
+    if(seen[w.toLowerCase()]){skipped++;return;}
+    seen[w.toLowerCase()]=1;
+    cards.push({w:w,m:m,learned:false});
+    added++;
+  });
+  saveCards();renderList();
+  $("importTa").value="";
+  msg.textContent=skipped===0?t("import_done",{a:added}):t("import_result",{a:added,b:skipped});
+}
+/* ---- speech ---- */
+function detectLang(text){
+  if(/[\u1780-\u17FF]/.test(text))return "km";
+  if(/[\u3040-\u30FF]/.test(text))return "ja";
+  if(/[\u4E00-\u9FFF]/.test(text))return "zh";
+  return "en";
+}
+function speak(text){
+  var msg=$("speakMsg");
+  if(!("speechSynthesis" in window)){if(msg)msg.textContent=t("speak_no_support");return;}
+  var lang=speech.lang==="auto"?detectLang(text):speech.lang;
+  var bcp={en:"en-US",ja:"ja-JP",km:"km-KH",zh:"zh-CN"}[lang]||"en-US";
+  var voices=[];try{voices=window.speechSynthesis.getVoices()||[];}catch(e){}
+  var voice=null;
+  for(var i=0;i<voices.length;i++){if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(lang)===0){voice=voices[i];break;}}
+  if(!voice&&speech.lang!=="auto"&&voices.length>0){if(msg)msg.textContent=t("speak_no_voice");return;}
+  try{window.speechSynthesis.cancel();}catch(e){}
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang=bcp;if(voice)u.voice=voice;
+  u.rate=speech.speed==="slow"?0.7:1.0;
+  if(msg)msg.textContent="";
+  try{window.speechSynthesis.speak(u);}catch(e){if(msg)msg.textContent=t("speak_no_support");}
+}
+function renderSpeechSettings(){
+  $("speechLang").value=speech.lang;
+  $("speedBtn").textContent=t(speech.speed==="slow"?"speed_slow":"speed_normal");
+}
+/* ---- study ---- */
+var filter="new"; /* all | new | learned */
+var deck=[];
+var pos=0, flipped=false;
+function deckFor(f){
+  var d=[];
+  for(var i=0;i<cards.length;i++){
+    var c=cards[i];
+    if(f==="all"||(f==="new"&&!c.learned)||(f==="learned"&&c.learned))d.push(i);
+  }
+  return d;
+}
+function buildDeck(resetPos){
+  deck=deckFor(filter);
+  if(resetPos)pos=0;
+  if(pos<0)pos=0;
+  if(pos>=deck.length)pos=Math.max(0,deck.length-1);
+  flipped=false;
+  renderStudy();
+}
+function renderStudy(){
+  document.querySelectorAll(".filters button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-filter")===filter);});
+  $("certBtnStudy").classList.toggle("hidden",!allLearned());
+  var empty=$("studyEmpty"),body=$("studyBody");
+  var msgKey=filter==="new"?"filter_empty_new":(filter==="learned"?"filter_empty_learned":"filter_empty_all");
+  if(deck.length===0){
+    var allDone=cards.length>0&&cards.every(function(c){return c.learned;});
+    if(filter==="new"&&allDone){
+      empty.innerHTML='<img src="../assets/kabo-face.png" width="96" alt="Kabochamon" style="height:auto"><br><span class="cheerline">'+t("cheer_all_done")+'</span>';
+    }else{
+      empty.textContent=t(msgKey);
+    }
+    empty.classList.remove("hidden");
+    body.classList.add("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  body.classList.remove("hidden");
+  var c=cards[deck[pos]];
+  $("fcWord").textContent=c.w;
+  $("fcMean").textContent=c.m;
+  $("fcCount").textContent=t("counter",{a:pos+1,b:deck.length});
+  $("flashcard").classList.toggle("flipped",flipped);
+  $("markLearnedBtn").textContent=t(c.learned?"unlearned_btn":"mark_learned_btn");
+}
+function flipCard(){if(deck.length===0)return;flipped=!flipped;renderStudy();}
+function nextCard(){if(deck.length===0)return;pos=(pos+1)%deck.length;flipped=false;renderStudy();}
+function prevCard(){if(deck.length===0)return;pos=(pos-1+deck.length)%deck.length;flipped=false;renderStudy();}
+function shuffleDeck(){if(deck.length===0)return;deck=shuffle(deck);pos=0;flipped=false;renderStudy();}
+var cheerTimer=null;
+function showCheer(txt){
+  var el=$("studyCheer");if(!el)return;
+  el.textContent=txt;
+  if(cheerTimer)clearTimeout(cheerTimer);
+  cheerTimer=setTimeout(function(){el.textContent="";},2600);
+}
+function markCurrent(){
+  if(deck.length===0)return;
+  var c=cards[deck[pos]];
+  if(c.learned){
+    c.learned=false;saveCards();renderList();
+    buildDeck(false);
+  }else{
+    c.learned=true;saveCards();renderList();
+    showCheer(pickCheer("learned"));
+    buildDeck(false);
+  }
+}
+/* ---- quiz ---- */
+var qPool=[],qOrder=[],qPos=0,qCorrect=0,qMistakes=0,qAnswered=false,qTotal=0;
+function startQuiz(){
+  var pool=[];
+  for(var i=0;i<cards.length;i++)if(!cards[i].learned)pool.push(i);
+  if(pool.length<4){$("quizMsg").textContent=t("quiz_need_more");return;}
+  $("quizMsg").textContent="";
+  qPool=pool;qOrder=shuffle(pool.slice());
+  qTotal=Math.min(10,qOrder.length);
+  qPos=0;qCorrect=0;qMistakes=0;
+  showView("quiz");
+  nextQuizQ();
+}
+function nextQuizQ(){
+  if(qPos>=qTotal){finishQuiz();return;}
+  qAnswered=false;
+  var card=cards[qOrder[qPos]];
+  var dir=qPos%2; /* 0: word -> meaning, 1: meaning -> word */
+  $("qFb").innerHTML="";
+  $("qProg").textContent=t("quiz_progress",{a:qPos+1,b:qTotal});
+  $("qScore").textContent=t("report_correct")+" "+qCorrect;
+  var answer,opts,seen={},guard=0;
+  if(dir===0){
+    $("qWord").textContent=card.w;
+    $("qAsk").textContent=t("quiz_q_word",{w:card.w});
+    answer=card.m;opts=[card.m];seen[card.m]=1;
+    while(opts.length<4&&guard<200){guard++;var c=cards[qPool[Math.floor(Math.random()*qPool.length)]];if(!seen[c.m]){seen[c.m]=1;opts.push(c.m);}}
+  }else{
+    $("qWord").textContent=card.m;
+    $("qAsk").textContent=t("quiz_q_mean",{m:card.m});
+    answer=card.w;opts=[card.w];seen[card.w]=1;
+    while(opts.length<4&&guard<200){guard++;var c2=cards[qPool[Math.floor(Math.random()*qPool.length)]];if(!seen[c2.w]){seen[c2.w]=1;opts.push(c2.w);}}
+  }
+  opts=shuffle(opts);
+  var ch=$("qChoices");ch.innerHTML="";
+  opts.forEach(function(txt){
+    var b=document.createElement("button");b.type="button";b.textContent=txt;
+    b._isAnswer=(txt===answer);
+    b.addEventListener("click",function(){pickQuiz(b,txt,answer);});
+    ch.appendChild(b);
+  });
+}
+function pickQuiz(btn,txt,answer){
+  if(qAnswered)return;
+  qAnswered=true;
+  var btns=document.querySelectorAll("#qChoices button");
+  btns.forEach(function(b){b.disabled=true;});
+  var fb=$("qFb");
+  if(txt===answer){
+    qCorrect++;
+    btn.classList.add("right");
+    fb.innerHTML='<span class="good">'+t("correct_fb")+'</span>';
+    $("qScore").textContent=t("report_correct")+" "+qCorrect;
+    setTimeout(function(){qPos++;nextQuizQ();},450);
+  }else{
+    qMistakes++;
+    btn.classList.add("wrong");
+    btns.forEach(function(b){if(b._isAnswer)b.classList.add("right");});
+    fb.innerHTML='<span class="cheerline">'+pickCheer("wrong")+'</span><br><span class="bad">'+t("wrong_fb",{a:answer})+'</span>';
+    setTimeout(function(){qPos++;nextQuizQ();},1200);
+  }
+}
+function finishQuiz(){
+  reportKind="quiz";
+  showView("end");
+  $("endScore").textContent=t("report_correct")+" "+qCorrect+" / "+qTotal;
+  $("endDetail").innerHTML=t("report_correct")+"："+qCorrect+"<br>"+t("report_mistakes")+"："+qMistakes;
+  var pct=qTotal>0?qCorrect/qTotal:0;
+  $("endTier").textContent=pct===1?t("finish_perfect"):(pct>=0.7?t("finish_good"):t("finish_keep"));
+  endQuoteIdx=pickQuoteIdx();
+  renderQuoteBox("endQuote",endQuoteIdx);
+  renderReport();
+}
+/* ---- encouragement: cheers + great-person quotes ----
+   The 31 quotes come from the Kabochamon Word Calendar 2027-01 (Ikeda-free
+   public v3). Japanese wording is verbatim from the calendar; English is
+   from the /happy daily fortune. Khmer/Chinese are Muse drafts. */
+var QUOTES_LAST_KEY="kabo_word_cards_lastquote";
+var lastQuoteIdx=-1;
+var endQuoteIdx=-1, studyQuoteIdx=-1;
+var lastCheer={wrong:-1,learned:-1};
+function loadLastQuote(){try{var v=parseInt(localStorage.getItem(QUOTES_LAST_KEY)||"-1",10);if(!isNaN(v))lastQuoteIdx=v;}catch(e){}}
+function pickCheer(kind){var i;do{i=Math.floor(Math.random()*3);}while(i===lastCheer[kind]);lastCheer[kind]=i;return t("cheer_"+kind+"_"+(i+1));}
+function pickQuoteIdx(){var i;do{i=Math.floor(Math.random()*31);}while(i===lastQuoteIdx);lastQuoteIdx=i;try{localStorage.setItem(QUOTES_LAST_KEY,String(i));}catch(e){}return i;}
+function renderQuoteBox(prefix,idx){
+  var intro=$(prefix+"Intro"),msg=$(prefix+"Msg"),who=$(prefix+"Who");
+  if(!intro||!msg||!who)return;
+  intro.textContent=t("quote_intro");
+  msg.textContent=t("q_text_"+(idx+1));
+  who.textContent=t("quote_who",{w:t("q_who_"+(idx+1))});
+}
+/* ---- report card (せいせきカード) ---- */
+var reportKind="quiz"; /* "quiz" | "study" */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){
+  var b=$("studyRepName");
+  if(b&&!$("studyReport").classList.contains("hidden"))return b.value;
+  var a=$("repName");
+  if(a)return a.value;
+  return getReportName();
+}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function studyCounts(){var l=0;cards.forEach(function(c){if(c.learned)l++;});return{total:cards.length,learned:l,notyet:cards.length-l};}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  if(reportKind==="study"){
+    var s=studyCounts();
+    L.push(t("report_total")+"："+s.total);
+    L.push(t("report_learned")+"："+s.learned);
+    L.push(t("report_notyet")+"："+s.notyet);
+  }else{
+    L.push(t("report_score")+"："+qCorrect+" / "+qTotal);
+    L.push(t("report_correct")+"："+qCorrect);
+    L.push(t("report_mistakes")+"："+qMistakes);
+  }
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=$("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=$("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=$("repMsg");if(m)m.textContent="";
+}
+function renderStudyReport(){
+  var el=$("studyRepName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=$("studyRepPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=$("studyRepMsg");if(m)m.textContent="";
+}
+function showStudyReport(){
+  reportKind="study";
+  studyQuoteIdx=pickQuoteIdx();
+  renderQuoteBox("studyQuote",studyQuoteIdx);
+  $("studyReport").classList.remove("hidden");
+  renderStudyReport();
+  $("studyReport").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function hideStudyReport(){$("studyReport").classList.add("hidden");}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(msgId){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=$(msgId||"repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(msgId){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=$(msgId||"repMsg");if(m)m.textContent=t("report_saved");
+}
+/* ---- certificate (表彰状) ----
+   Shown only when every registered word is learned (allLearned()).
+   The school emblem is drawn onto the PNG; if it fails to load, the
+   PNG falls back to text only rather than a broken image. */
+function certNameVal(){var a=$("certName");return a?a.value:getReportName();}
+function certLines(){
+  var L=[t("cert_title")];
+  L.push(t("report_name")+"："+certNameVal());
+  L.push(t("cert_body"));
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("Sopheakmongkol Global Institute");
+  L.push("kabochamon.com");
+  return L;
+}
+function renderCert(){
+  var el=$("certName");
+  if(el&&!el.value){el.value=getReportName();}
+  $("certBody").textContent=t("cert_body");
+  $("certDate").textContent=t("report_date")+"："+reportDateStr();
+  var m=$("certMsg");if(m)m.textContent="";
+}
+function showCert(){
+  if(!allLearned())return;
+  renderCert();
+  showView("cert");
+}
+function copyCert(){
+  var txt=certLines().join("\n");
+  var done=function(){var m=$("certMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function wrapText(ctx,text,maxW){
+  var lines=[],cur="";
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    var test=cur+ch;
+    if(ctx.measureText(test).width>maxW&&cur!==""){lines.push(cur);cur=ch;}
+    else cur=test;
+  }
+  if(cur!=="")lines.push(cur);
+  return lines;
+}
+function drawCertCanvas(cv,emblemOk,faceOk){
+  var ctx=cv.getContext("2d");
+  var W=cv.width,H=cv.height;
+  ctx.fillStyle="#FFFDF5";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#C9962E";ctx.lineWidth=10;
+  roundRectPath(ctx,18,18,W-36,H-36,30);ctx.stroke();
+  ctx.strokeStyle="#E8C97A";ctx.lineWidth=3;
+  roundRectPath(ctx,34,34,W-68,H-68,24);ctx.stroke();
+  var y=70;
+  if(emblemOk){
+    var ew=240,eh=Math.round(240*emblemImg.naturalHeight/emblemImg.naturalWidth);
+    ctx.drawImage(emblemImg,(W-ew)/2,y,ew,eh);
+    y+=eh+30;
+  }
+  ctx.textAlign="center";ctx.fillStyle="#B25F0E";ctx.font="900 72px sans-serif";
+  ctx.fillText(t("cert_title"),W/2,y+72);y+=150;
+  ctx.fillStyle="#5A3E2B";ctx.font="800 40px sans-serif";
+  ctx.fillText(certNameVal()||" ",W/2,y+40);y+=90;
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 34px sans-serif";
+  var bodyLines=wrapText(ctx,t("cert_body"),W-160);
+  bodyLines.forEach(function(ln){ctx.fillText(ln,80,y+40);y+=52;});
+  y+=30;
+  ctx.textAlign="center";ctx.fillStyle="#8a6a4a";ctx.font="800 30px sans-serif";
+  ctx.fillText(t("report_date")+"："+reportDateStr(),W/2,y+40);y+=60;
+  ctx.fillStyle="#5A3E2B";ctx.font="800 30px sans-serif";
+  ctx.fillText("Sopheakmongkol Global Institute",W/2,y+40);y+=60;
+  ctx.fillStyle="#8a6a4a";ctx.font="800 28px sans-serif";
+  ctx.fillText("kabochamon.com",W/2,y+40);y+=70;
+  if(faceOk){
+    var fw=120,fh=Math.round(120*faceImg.naturalHeight/faceImg.naturalWidth);
+    ctx.drawImage(faceImg,(W-fw)/2,y,fw,fh);
+  }
+}
+function saveCertImage(){
+  var cv=document.createElement("canvas");
+  cv.width=1080;cv.height=1600;
+  var done=function(){
+    var a=document.createElement("a");
+    a.href=cv.toDataURL("image/png");
+    a.download="kabochamon-certificate-"+reportDateStr()+".png";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    var m=$("certMsg");if(m)m.textContent=t("report_saved");
+  };
+  function finish(){
+    var emblemOk=emblemImg.complete&&emblemImg.naturalWidth>0;
+    var faceOk=faceImg.complete&&faceImg.naturalWidth>0;
+    drawCertCanvas(cv,emblemOk,faceOk);
+    done();
+  }
+  if(emblemImg.complete){finish();}
+  else{
+    emblemImg.onload=function(){finish();};
+    emblemImg.onerror=function(){finish();};
+  }
+}
+/* ---- wiring ---- */
+$("addBtn").addEventListener("click",function(){addCard();});
+$("inWord").addEventListener("keydown",function(e){if(e.key==="Enter"){$("inMean").focus();}});
+$("inMean").addEventListener("keydown",function(e){if(e.key==="Enter"){addCard();}});
+$("studyBtn").addEventListener("click",function(){buildDeck(true);showView("study");});
+$("quizBtn").addEventListener("click",function(){startQuiz();});
+$("studyHomeBtn").addEventListener("click",function(){renderList();showView("home");});
+$("quizHomeBtn").addEventListener("click",function(){renderList();showView("home");});
+$("endHomeBtn").addEventListener("click",function(){renderList();showView("home");});
+$("againBtn").addEventListener("click",function(){startQuiz();});
+document.querySelectorAll(".filters button").forEach(function(b){b.addEventListener("click",function(){filter=b.getAttribute("data-filter");buildDeck(true);});});
+$("flashcard").addEventListener("click",function(){flipCard();});
+$("nextBtn").addEventListener("click",function(){nextCard();});
+$("prevBtn").addEventListener("click",function(){prevCard();});
+$("shuffleBtn").addEventListener("click",function(){shuffleDeck();});
+$("markLearnedBtn").addEventListener("click",function(){markCurrent();});
+$("speakBtn").addEventListener("click",function(){if(deck.length===0)return;speak(cards[deck[pos]].w);});
+$("speechLang").addEventListener("change",function(){speech.lang=this.value;saveSpeech();});
+$("speedBtn").addEventListener("click",function(){speech.speed=(speech.speed==="slow"?"normal":"slow");saveSpeech();renderSpeechSettings();});
+$("exportBtn").addEventListener("click",function(){doExport();});
+$("exportDlBtn").addEventListener("click",function(){downloadExport();});
+$("importBtn").addEventListener("click",function(){doImport();});
+$("reportStudyBtn").addEventListener("click",function(){showStudyReport();});
+$("studyRepClose").addEventListener("click",function(){hideStudyReport();});
+$("studyRepCopy").addEventListener("click",function(){copyReport("studyRepMsg");});
+$("studyRepSave").addEventListener("click",function(){saveReportImage("studyRepMsg");});
+$("studyRepName").addEventListener("input",function(){saveReportName(this.value);var a=$("repName");if(a)a.value=this.value;var c=$("certName");if(c)c.value=this.value;renderStudyReport();});
+$("repName").addEventListener("input",function(){saveReportName(this.value);var b=$("studyRepName");if(b)b.value=this.value;var c=$("certName");if(c)c.value=this.value;renderReport();});
+$("certBtnStudy").addEventListener("click",function(){showCert();});
+$("certBack").addEventListener("click",function(){buildDeck(false);showView("study");});
+$("certCopy").addEventListener("click",function(){copyCert();});
+$("certSave").addEventListener("click",function(){saveCertImage();});
+$("certName").addEventListener("input",function(){saveReportName(this.value);var a=$("repName");if(a)a.value=this.value;var b=$("studyRepName");if(b)b.value=this.value;});
+$("repCopy").addEventListener("click",function(){copyReport();});
+$("repSave").addEventListener("click",function(){saveReportImage();});
+document.addEventListener("keydown",function(e){
+  if($("study").classList.contains("hidden"))return;
+  if(e.key==="ArrowRight")nextCard();
+  else if(e.key==="ArrowLeft")prevCard();
+  else if(e.key===" "||e.key==="Enter"){if(document.activeElement&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();flipCard();}}
+});
+if("speechSynthesis" in window){try{window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=function(){};}catch(e){}}
+window.onLangChange=function(){
+  renderList();
+  renderSpeechSettings();
+  if(!$("study").classList.contains("hidden"))renderStudy();
+  if(!$("quiz").classList.contains("hidden")&&qTotal>0){
+    $("qProg").textContent=t("quiz_progress",{a:Math.min(qPos+1,qTotal),b:qTotal});
+    $("qScore").textContent=t("report_correct")+" "+qCorrect;
+  }
+  if(!$("end").classList.contains("hidden")){if(endQuoteIdx>=0)renderQuoteBox("endQuote",endQuoteIdx);renderReport();}
+  if(!$("studyReport").classList.contains("hidden")){if(studyQuoteIdx>=0)renderQuoteBox("studyQuote",studyQuoteIdx);renderStudyReport();}
+  if(!$("cert").classList.contains("hidden"))renderCert();
+};
+(function(){
+  var q=new URLSearchParams(location.search).get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  loadLastQuote();
+  loadSpeech();
+  loadCards();
+  applyLang();
+  renderSpeechSettings();
+  renderList();
+  buildDeck(true);
+})();
+</script></body></html>
