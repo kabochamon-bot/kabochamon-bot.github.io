@@ -37,6 +37,8 @@ h1{font-size:24px;margin:8px 0 2px}
 .hist b{color:#FF8A1E}
 .gain{font-size:19px;font-weight:900;color:#2E7DE9;margin:6px 0}
 .newbest{display:inline-block;background:#FFD93B;color:#7A4A00;font-weight:900;border-radius:999px;padding:4px 16px;margin-top:6px}
+.medal{font-size:26px;font-weight:900;margin:8px 0}
+.award{font-size:19px;font-weight:900;color:#B25F0E;margin:8px 0;line-height:1.6}
 .nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;
   border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
 .newgrid{margin-top:10px;font-size:16px;font-weight:700;padding:9px 22px;border-radius:999px;
@@ -73,9 +75,11 @@ h1{font-size:24px;margin:8px 0 2px}
   <span class="pill" id="mistakes">❌ 0</span>
   <span class="pill" id="progress">0 / 100</span>
   <span class="pill" id="best">🏆 —</span>
+  <span class="pill" id="bestMedal">🏅 —</span>
 </div>
 <p class="hint" data-i18n="how">マスをタップして、数字ボタンで答えを入れよう！</p>
 <p class="hint" id="readyHint" data-i18n="ready">数字を入れたら、タイマーがスタートするよ！</p>
+<p class="hint" id="starLine"></p>
 <div class="grid size10" id="grid"></div>
 <div class="pad" id="pad"></div>
 <div style="margin-top:14px"><button class="newgrid" id="newGridBtn" data-i18n="newgrid">🔀 あたらしい問題</button></div>
@@ -85,6 +89,8 @@ h1{font-size:24px;margin:8px 0 2px}
   <div class="score" id="endtime"></div>
   <div class="detail" id="enddetail"></div>
   <div id="endbest"></div>
+  <div class="medal" id="endmedal"></div>
+  <div class="award" id="endaward"></div>
   <div class="hist" id="endhist"></div>
   <div class="gain" id="endgain"></div>
   <p id="endmsg"></p>
@@ -104,8 +110,11 @@ h1{font-size:24px;margin:8px 0 2px}
 <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
 <script>
-/* ---- i18n (ja/en/km/zh) ---- */
-var STR={"attempt_lbl":{"en":"Try {n}","ja":"{n}かいめ","km":"លើកទី {n}","zh":"第 {n} 次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"best":{"en":"🏆 Best {t}","ja":"🏆 ベスト {t}","km":"🏆 ល្អបំផុត {t}","zh":"🏆 最佳用时 {t}"},"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳用时 —"},"challenge":{"en":"🏆 3-Round Challenge","ja":"🏆 3かいチャレンジ","km":"🏆 បញ្ហាប្រឈម 3 ជុំ","zh":"🏆 3次挑战"},"clear":{"en":"⌫ Delete","ja":"⌫ けす","km":"⌫ លុប","zh":"⌫ 删除"},"enter":{"en":"✅ OK","ja":"✅ けってい","km":"✅ យល់ព្រម","zh":"✅ 确定"},"faster":{"en":"{s} seconds faster than last time!","ja":"まえより {s}びょう はやい！","km":"លឿនជាងលើកមុន {s} វិនាទី!","zh":"比上次快了 {s} 秒！"},"finish_msg":{"en":"All done! Amazing! 🎉","ja":"ぜんぶできたよ！すごいね！🎉","km":"ធ្វើបានទាំងអស់ហើយ! ពូកែណាស់! 🎉","zh":"全部做完啦！你真棒！🎉"},"game_short":{"en":"100-Cell Calculation","ja":"ひゃくマスけいさん","km":"គណនា ១០០ ក្រឡា","zh":"百格计算"},"h1":{"en":"🔢 Kabochamon 100-Cell Calculation","ja":"🔢 カボチャモン ひゃくマスけいさん","km":"🔢 កាបូឆាម៉ុន គណនា ១០០ ក្រឡា","zh":"🔢 南瓜萌百格计算"},"hist_title":{"en":"Times for this grid","ja":"この問題のきろく","km":"កំណត់ត្រាសម្រាប់លំហាត់នេះ","zh":"本组练习记录"},"how":{"en":"Tap a cell, then tap the number buttons to enter your answer!","ja":"マスをタップして、数字ボタンで答えを入れよう！","km":"ចុចក្រឡាមួយ រួចចុចប៊ូតុងលេខដើម្បីបញ្ចូលចម្លើយ!","zh":"点一下格子，再点数字按钮输入答案！"},"mistakes":{"en":"❌ Mistakes {n}","ja":"❌ まちがい {n}","km":"❌ ខុស {n}","zh":"❌ 答错 {n} 次"},"mode_add":{"en":"➕ Add","ja":"➕ たし算","km":"➕ បូក","zh":"➕ 加法"},"mode_mul":{"en":"✖️ Multiply","ja":"✖️ かけ算","km":"✖️ គុណ","zh":"✖️ 乘法"},"mode_sub":{"en":"➖ Subtract","ja":"➖ ひき算","km":"➖ ដក","zh":"➖ 减法"},"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},"newgrid":{"en":"🔀 New grid","ja":"🔀 あたらしい問題","km":"🔀 លំហាត់ថ្មី","zh":"🔀 换新题"},"nextround":{"en":"Next round →","ja":"つぎのラウンドへ →","km":"ទៅជុំបន្ទាប់ →","zh":"下一轮 →"},"progress":{"en":"{n} / {total} cells","ja":"{n} / {total} マス","km":"{n} / {total} ក្រឡា","zh":"{n} / {total} 格"},"ready":{"en":"The timer starts when you enter your first number!","ja":"数字を入れたら、タイマーがスタートするよ！","km":"នាឡិកានឹងចាប់ផ្តើម នៅពេលអ្នកបញ្ចូលលេខដំបូង!","zh":"输入第一个数字后，就开始计时啦！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_from":{"en":"Kabochamon World","ja":"カボチャモンワールド","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_level":{"en":"Level","ja":"レベル","km":"កម្រិត","zh":"难度"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_mode":{"en":"Mode","ja":"モード","km":"របៀប","zh":"模式"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_time":{"en":"Time","ja":"タイム","km":"ពេលវេលា","zh":"用时"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_lbl":{"en":"Round {n} / 3","ja":"ラウンド {n} / 3","km":"ជុំទី {n} / 3","zh":"第 {n} 轮 / 共 3 轮"},"same":{"en":"Same problem again","ja":"おなじ もんだいにもういちど","km":"លំហាត់ដដែលម្ដងទៀត","zh":"再做一次这组题"},"size_easy":{"en":"🌱 Easy 5×5","ja":"🌱 やさしい 5×5","km":"🌱 ងាយៗ 5×5","zh":"🌱 简单 5×5"},"size_first":{"en":"🌱 First steps 3×3","ja":"🌱 はじめて 3×3","km":"🌱 ដំបូង 3×3","zh":"🌱 入门 3×3"},"size_normal":{"en":"💪 Normal 10×10","ja":"💪 ふつう 10×10","km":"💪 ធម្មតា 10×10","zh":"💪 普通 10×10"},"slower":{"en":"{s} seconds slower than last time.","ja":"まえより {s}びょう おそかったよ","km":"យឺតជាងលើកមុន {s} វិនាទី។","zh":"这次比上次多用了 {s} 秒哦！"},"sub":{"en":"Calculate the row and column numbers and fill all the cells! How fast and accurate can you be?","ja":"たてとよこの数字を計算して、マスを全部うめよう！はやく正確にできるかな？","km":"តោះគណនាលេខជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! តើអ្នកអាចធ្វើបានលឿន និងត្រឹមត្រូវប៉ុណ្ណា?","zh":"根据横行和竖列的数字进行计算，填满所有格子！看看你能不能算得又快又准！"},"timer":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},"title":{"en":"100-Cell Calculation | Kabochamon","ja":"ひゃくマスけいさん | カボチャモン","km":"គណនា ១០០ ក្រឡា | កាបូឆាម៉ុន","zh":"百格计算 | 南瓜萌"},"total_gain":{"en":"{s} seconds faster than round 1!","ja":"1かいめより {s}びょう はやくなったよ！","km":"លឿនជាងជុំទី 1 ចំនួន {s} វិនាទី!","zh":"比第一次快了 {s} 秒！"}};
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
+   need teacher check before they are treated as final. Japanese wording is
+   in the user's own style. */
+var STR={"attempt_lbl":{"en":"Try {n}","ja":"{n}かいめ","km":"លើកទី {n}","zh":"第 {n} 次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"best":{"en":"🏆 Best {t}","ja":"🏆 ベスト {t}","km":"🏆 ល្អបំផុត {t}","zh":"🏆 最佳用时 {t}"},"best_none":{"en":"🏆 Best —","ja":"🏆 ベスト —","km":"🏆 ល្អបំផុត —","zh":"🏆 最佳用时 —"},"challenge":{"en":"🏆 3-Round Challenge","ja":"🏆 3かいチャレンジ","km":"🏆 បញ្ហាប្រឈម 3 ជុំ","zh":"🏆 3次挑战"},"challenge_stamp":{"en":"🎉 You cleared the 3-Round Challenge! A Calculation Master stamp was added to your passport!","ja":"🎉 3かいチャレンジをクリア！パスポートに「けいさんマスター」のスタンプがついたよ！","km":"🎉 អ្នកបានឆ្លងកាត់បញ្ហាប្រឈម 3 ជុំហើយ! ត្រាជើងឯកគណនាត្រូវបានបន្ថែមទៅក្នុងលិខិតឆ្លងដែនរបស់អ្នក!","zh":"🎉 你完成了 3 次挑战！护照上盖上了「计算大师」印章！"},"clear":{"en":"⌫ Delete","ja":"⌫ けす","km":"⌫ លុប","zh":"⌫ 删除"},"enter":{"en":"✅ OK","ja":"✅ けってい","km":"✅ យល់ព្រម","zh":"✅ 确定"},"faster":{"en":"{s} seconds faster than last time!","ja":"まえより {s}びょう はやい！","km":"លឿនជាងលើកមុន {s} វិនាទី!","zh":"比上次快了 {s} 秒！"},"finish_msg":{"en":"All done! Amazing! 🎉","ja":"ぜんぶできたよ！すごいね！🎉","km":"ធ្វើបានទាំងអស់ហើយ! ពូកែណាស់! 🎉","zh":"全部做完啦！你真棒！🎉"},"game_short":{"en":"100-Cell Calculation","ja":"ひゃくマスけいさん","km":"គណនា ១០០ ក្រឡា","zh":"百格计算"},"h1":{"en":"🔢 Kabochamon 100-Cell Calculation","ja":"🔢 カボチャモン ひゃくマスけいさん","km":"🔢 កាបូឆាម៉ុន គណនា ១០០ ក្រឡា","zh":"🔢 南瓜萌百格计算"},"hist_title":{"en":"Times for this grid","ja":"この問題のきろく","km":"កំណត់ត្រាសម្រាប់លំហាត់នេះ","zh":"本组练习记录"},"how":{"en":"Tap a cell, then tap the number buttons to enter your answer!","ja":"マスをタップして、数字ボタンで答えを入れよう！","km":"ចុចក្រឡាមួយ រួចចុចប៊ូតុងលេខដើម្បីបញ្ចូលចម្លើយ!","zh":"点一下格子，再点数字按钮输入答案！"},"medal_best":{"en":"🏅 New best medal!","ja":"🏅 ベストメダル更新！","km":"🏅 មេដាយល្អបំផុតថ្មី!","zh":"🏅 最佳奖牌新纪录！"},"medal_bronze":{"en":"🥉 Bronze Medal","ja":"🥉 銅メダル","km":"🥉 មេដាយសំរឹទ្ធ","zh":"🥉 铜牌"},"medal_gold":{"en":"🥇 Gold Medal","ja":"🥇 金メダル","km":"🥇 មេដាយមាស","zh":"🥇 金牌"},"medal_next":{"en":"Next, aim for {medal} (within {t})!","ja":"つぎは {medal}（{t}以内）をめざそう！","km":"លើកក្រោយ សូមព្យាយាមទទួលបាន {medal} (ក្នុងរយៈពេល {t})!","zh":"下一次，争取获得{medal}（{t}以内）！"},"medal_none":{"en":"No medal","ja":"メダルなし","km":"គ្មានមេដាយ","zh":"暂无奖牌"},"medal_silver":{"en":"🥈 Silver Medal","ja":"🥈 銀メダル","km":"🥈 មេដាយប្រាក់","zh":"🥈 银牌"},"mistakes":{"en":"❌ Mistakes {n}","ja":"❌ まちがい {n}","km":"❌ ខុស {n}","zh":"❌ 答错 {n} 次"},"mode_add":{"en":"➕ Add","ja":"➕ たし算","km":"➕ បូក","zh":"➕ 加法"},"mode_mul":{"en":"✖️ Multiply","ja":"✖️ かけ算","km":"✖️ គុណ","zh":"✖️ 乘法"},"mode_sub":{"en":"➖ Subtract","ja":"➖ ひき算","km":"➖ ដក","zh":"➖ 减法"},"newbest":{"en":"🎉 New best!","ja":"🎉 新記録！","km":"🎉 កំណត់ត្រាថ្មី!","zh":"🎉 新纪录！"},"newgrid":{"en":"🔀 New grid","ja":"🔀 あたらしい問題","km":"🔀 លំហាត់ថ្មី","zh":"🔀 换新题"},"nextround":{"en":"Next round →","ja":"つぎのラウンドへ →","km":"ទៅជុំបន្ទាប់ →","zh":"下一轮 →"},"progress":{"en":"{n} / {total} cells","ja":"{n} / {total} マス","km":"{n} / {total} ក្រឡា","zh":"{n} / {total} 格"},"ready":{"en":"The timer starts when you enter your first number!","ja":"数字を入れたら、タイマーがスタートするよ！","km":"នាឡិកានឹងចាប់ផ្តើម នៅពេលអ្នកបញ្ចូលលេខដំបូង!","zh":"输入第一个数字后，就开始计时啦！"},"report_attempt":{"en":"Attempt: {n}","ja":"なん回目：{n}回目","km":"លើកទី {n}","zh":"第 {n} 次"},"report_challenge_attempt":{"en":"3-Round Challenge: attempts 1–3","ja":"3かいチャレンジ：1〜3回目","km":"បញ្ហាប្រឈម 3 ជុំ៖ លើកទី 1–3","zh":"3 次挑战：第 1–3 次"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_from":{"en":"Kabochamon World","ja":"カボチャモンワールド","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_level":{"en":"Level","ja":"レベル","km":"កម្រិត","zh":"难度"},"report_medal":{"en":"Medal","ja":"メダル","km":"មេដាយ","zh":"奖牌"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_mode":{"en":"Mode","ja":"モード","km":"របៀប","zh":"模式"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_stars":{"en":"Stars & title","ja":"ほし・称号","km":"ផ្កាយ និងងារ","zh":"星星与称号"},"report_time":{"en":"Time","ja":"タイム","km":"ពេលវេលា","zh":"用时"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_lbl":{"en":"Round {n} / 3","ja":"ラウンド {n} / 3","km":"ជុំទី {n} / 3","zh":"第 {n} 轮 / 共 3 轮"},"same":{"en":"Same problem again","ja":"おなじ もんだいにもういちど","km":"លំហាត់ដដែលម្ដងទៀត","zh":"再做一次这组题"},"size_easy":{"en":"🌱 Easy 5×5","ja":"🌱 やさしい 5×5","km":"🌱 ងាយៗ 5×5","zh":"🌱 简单 5×5"},"size_first":{"en":"🌱 First steps 3×3","ja":"🌱 はじめて 3×3","km":"🌱 ដំបូង 3×3","zh":"🌱 入门 3×3"},"size_normal":{"en":"💪 Normal 10×10","ja":"💪 ふつう 10×10","km":"💪 ធម្មតា 10×10","zh":"💪 普通 10×10"},"slower":{"en":"{s} seconds slower than last time.","ja":"まえより {s}びょう おそかったよ","km":"យឺតជាងលើកមុន {s} វិនាទី។","zh":"这次比上次多用了 {s} 秒哦！"},"star_award_gold":{"en":"You got a Gold Star and the Calculation Master title! 🎉🎉","ja":"金の星と「けいさんマスター」の称号をゲットしたよ！🎉🎉","km":"អ្នកទទួលបានផ្កាយមាស និងងារជើងឯកគណនា! 🎉🎉","zh":"你获得了一颗金星和「计算大师」称号！🎉🎉"},"star_award_silver":{"en":"You got a Silver Star! 🎉","ja":"銀の星をゲットしたよ！🎉","km":"អ្នកទទួលបានផ្កាយប្រាក់ហើយ! 🎉","zh":"你获得了一颗银星！🎉"},"star_gold":{"en":"🥇 Gold Star","ja":"🥇 金の星","km":"🥇 ផ្កាយមាស","zh":"🥇 金星"},"star_hint":{"en":"Play the same grid twice for a Silver Star, three times for a Gold Star and the Calculation Master title!","ja":"おなじ問題を2かいやると銀の星、3かいやると金の星と「けいさんマスター」の称号がもらえるよ！","km":"លេងលំហាត់ដដែល 2 ដង ដើម្បីទទួលបានផ្កាយប្រាក់ ហើយ 3 ដង ដើម្បីទទួលបានផ្កាយមាស និងងារជើងឯកគណនា!","zh":"同一组题做 2 次可获得银星，做 3 次可获得金星和「计算大师」称号！"},"star_next":{"en":"Play this grid once more to earn a Silver Star!","ja":"この問題をもう1かいやると銀の星がもらえるよ！","km":"លេងលំហាត់នេះម្តងទៀត ដើម្បីទទួលបានផ្កាយប្រាក់!","zh":"再做一次这组题，就能获得银星啦！"},"star_next_gold":{"en":"Play this grid once more to earn a Gold Star!","ja":"この問題をもう1かいやると金の星がもらえるよ！","km":"លេងលំហាត់នេះម្តងទៀត ដើម្បីទទួលបានផ្កាយមាស!","zh":"再做一次这组题，就能获得金星啦！"},"star_silver":{"en":"🥈 Silver Star","ja":"🥈 銀の星","km":"🥈 ផ្កាយប្រាក់","zh":"🥈 银星"},"sub":{"en":"Calculate the row and column numbers and fill all the cells! How fast and accurate can you be?","ja":"たてとよこの数字を計算して、マスを全部うめよう！はやく正確にできるかな？","km":"តោះគណនាលេខជួរដេក និងជួរឈរ ហើយបំពេញក្រឡាទាំងអស់! តើអ្នកអាចធ្វើបានលឿន និងត្រឹមត្រូវប៉ុណ្ណា?","zh":"根据横行和竖列的数字进行计算，填满所有格子！看看你能不能算得又快又准！"},"timer":{"en":"⏱ {t}","ja":"⏱ {t}","km":"⏱ {t}","zh":"⏱ {t}"},"title":{"en":"100-Cell Calculation | Kabochamon","ja":"ひゃくマスけいさん | カボチャモン","km":"គណនា ១០០ ក្រឡា | កាបូឆាម៉ុន","zh":"百格计算 | 南瓜萌"},"title_master":{"en":"👑 Calculation Master","ja":"👑 けいさんマスター","km":"👑 ជើងឯកគណនា","zh":"👑 计算大师"},"total_gain":{"en":"{s} seconds faster than round 1!","ja":"1かいめより {s}びょう はやくなったよ！","km":"លឿនជាងជុំទី 1 ចំនួន {s} វិនាទី!","zh":"比第一次快了 {s} 秒！"}};
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
@@ -129,6 +138,7 @@ var started=false,startTs=0,timerId=null,elapsed=0,mistakes=0,doneCount=0,maxDig
 var endShown=false,endTimeSec=0,endMistakes=0,endIsBest=false;
 var CHALLENGE=false,challengeRound=0,challengeTimes=[],endChallengeRound=0;
 var endHist=[],endPrevAttempt=null;
+var endMedal=0,endMedalIsBest=false,endNewAward="",endStampNew=false,endAttemptNo=0,endAnyMedalBest=false;
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function calc(a,b){
   if(MODE==="add")return a+b;
@@ -139,6 +149,52 @@ function fmt(sec){sec=Math.floor(sec);var m=Math.floor(sec/60),s=sec%60;return m
 function bestKey(){return "kabo_hyakumasu_best_"+MODE+"_"+SIZE;}
 function getBest(){try{var v=localStorage.getItem(bestKey());return v===null?null:parseFloat(v);}catch(e){return null;}}
 function setBest(v){try{localStorage.setItem(bestKey(),String(v));}catch(e){}}
+/* ---- stars & medals ---- */
+var MEDAL_T={3:{g:30,s:60,b:120},5:{g:90,s:150,b:240},10:{g:180,s:300,b:480}};
+function medalFor(sec,size){var tt=MEDAL_T[size]||MEDAL_T[10];if(sec<=tt.g)return 3;if(sec<=tt.s)return 2;if(sec<=tt.b)return 1;return 0;}
+function medalLabel(m){return m===3?t("medal_gold"):(m===2?t("medal_silver"):(m===1?t("medal_bronze"):t("medal_none")));}
+function medalKey(){return "kabo_hyakumasu_medal_"+MODE+"_"+SIZE;}
+function getBestMedal(){try{var v=localStorage.getItem(medalKey());return v===null?0:parseInt(v,10);}catch(e){return 0;}}
+function setBestMedal(m){try{localStorage.setItem(medalKey(),String(m));}catch(e){}}
+function getStarsAll(){try{var v=localStorage.getItem("kabo_masu_stars");return v?JSON.parse(v):{};}catch(e){return {};}}
+function saveStarsAll(o){try{localStorage.setItem("kabo_masu_stars",JSON.stringify(o));}catch(e){}}
+function getStars(){var o=getStarsAll();return o[gridId()]||{};}
+function saveStars(s){var o=getStarsAll();o[gridId()]=s;saveStarsAll(o);}
+function starsText(s){var p=[];if(s.silver)p.push(t("star_silver"));if(s.gold)p.push(t("star_gold"));if(s.title)p.push(t("title_master"));return p.join(" ");}
+function updateStarLine(){
+  var el=document.getElementById("starLine");if(!el)return;
+  var st=getStars();var n=getHist().length;var h="";
+  if(st.gold){h=t("title_master")+" "+t("star_gold");}
+  else if(st.silver){h=t("star_silver")+" "+t("star_next_gold");}
+  else if(n>=1){h=t("star_next");}
+  else{h=t("star_hint");}
+  el.textContent=h;
+}
+function nextMedalTarget(m,size){
+  var tt=MEDAL_T[size]||MEDAL_T[10];
+  if(m===0)return{medal:1,t:tt.b};
+  if(m===1)return{medal:2,t:tt.s};
+  return{medal:3,t:tt.g};
+}
+function renderMedalAward(){
+  var mEl=document.getElementById("endmedal");
+  var aEl=document.getElementById("endaward");
+  var m=endMedal,best=false;
+  if(CHALLENGE&&endChallengeRound>=3){
+    m=0;for(var i=0;i<challengeTimes.length;i++){var mm=medalFor(challengeTimes[i],SIZE);if(mm>m)m=mm;}
+    endMedal=m;best=endAnyMedalBest;
+  }else{best=endMedalIsBest;}
+  var h=medalLabel(m);
+  if(best&&m>0)h+=" "+t("medal_best");
+  if(m<3){var nx=nextMedalTarget(m,SIZE);h+="<br><span style=\"font-size:17px\">"+t("medal_next",{medal:medalLabel(nx.medal),t:fmt(nx.t)})+"</span>";}
+  if(mEl)mEl.innerHTML=h;
+  var aw="";
+  if(endNewAward==="silver")aw=t("star_award_silver");
+  if(endNewAward==="gold")aw=t("star_award_gold");
+  if(endStampNew)aw+=(aw?"<br>":"")+t("challenge_stamp");
+  if(aEl)aEl.innerHTML=aw;
+}
+
 /* grid ID = mode + size + header arrangement; attempt history lives under this key */
 function gridId(){return MODE+"_"+SIZE+"_"+rowH.join("")+"_"+colH.join("");}
 function histKey(){return "kabo_hyakumasu_hist_"+gridId();}
@@ -160,11 +216,13 @@ function startGrid(keepHeaders){
   document.getElementById("readyHint").classList.remove("hidden");
   buildGrid();
   updateBar();
+  updateStarLine();
 }
 /* new shuffled problem (also starts a fresh 3-round challenge when challenge is on) */
 function newGame(){
   challengeRound=CHALLENGE?1:0;
   challengeTimes=[];
+  endAnyMedalBest=false;
   startGrid(false);
 }
 /* same problem again: identical headers, answers + timer reset */
@@ -254,11 +312,27 @@ function finish(){
   endPrevAttempt=hist.length?hist[hist.length-1]:null;
   hist.push(elapsed);saveHist(hist);
   endHist=hist;
+  endAttemptNo=hist.length;
+  /* stars: 2nd completion of this grid -> silver, 3rd -> gold + title */
+  var st=getStars();endNewAward="";
+  if(endAttemptNo===2&&!st.silver){st.silver=true;endNewAward="silver";saveStars(st);}
+  if(endAttemptNo===3&&!st.gold){st.gold=true;st.title=true;endNewAward="gold";saveStars(st);}
+  /* medal for this round */
+  endMedal=medalFor(elapsed,SIZE);
+  endMedalIsBest=endMedal>getBestMedal();
+  if(endMedalIsBest)setBestMedal(endMedal);
+  if(endMedalIsBest)endAnyMedalBest=true;
+  endStampNew=false;
   endChallengeRound=0;
   if(CHALLENGE){
     challengeTimes.push(elapsed);
     endChallengeRound=challengeRound;
     challengeRound++;
+    if(endChallengeRound>=3){
+      try{var pp=JSON.parse(localStorage.getItem("kabo-passport")||"{}");
+        if(!pp.mathmaster){pp.mathmaster=reportDateStr();localStorage.setItem("kabo-passport",JSON.stringify(pp));endStampNew=true;}
+      }catch(e){}
+    }
   }
   renderEnd();
   document.getElementById("end").classList.remove("hidden");
@@ -282,6 +356,7 @@ function renderEnd(){
   var newBtn=document.getElementById("finishNewBtn");
   var nextBtn=document.getElementById("nextRoundBtn");
   document.getElementById("endmsg").textContent=t("finish_msg");
+  renderMedalAward();
   if(CHALLENGE){
     roundEl.textContent=t("round_lbl",{n:endChallengeRound});
     if(endChallengeRound>=3){
@@ -305,6 +380,7 @@ function renderEnd(){
     sameBtn.classList.remove("hidden");newBtn.classList.remove("hidden");nextBtn.classList.add("hidden");
   }
   renderReport();
+  updateStarLine();
 }
 
 /* ---- report card (せいせきカード) ---- */
@@ -320,8 +396,15 @@ function reportLines(){
   L.push(t("report_game")+"："+t("game_short"));
   L.push(t("report_mode")+"："+modeLabel());
   L.push(t("report_level")+"："+levelLabel());
-  if(CHALLENGE&&endChallengeRound>=3){for(var i=0;i<challengeTimes.length;i++){L.push(t("attempt_lbl",{n:i+1})+" "+fmt(challengeTimes[i]));}}
-  else{L.push(t("report_time")+"："+fmt(endTimeSec));}
+  if(CHALLENGE&&endChallengeRound>=3){
+    L.push(t("report_challenge_attempt"));
+    for(var i=0;i<challengeTimes.length;i++){L.push(t("attempt_lbl",{n:i+1})+" "+fmt(challengeTimes[i]));}
+  }else{
+    L.push(t("report_time")+"："+fmt(endTimeSec));
+    L.push(t("report_attempt",{n:endAttemptNo}));
+  }
+  L.push(t("report_medal")+"："+medalLabel(endMedal));
+  var st=getStars();var sx=starsText(st);if(sx)L.push(t("report_stars")+"："+sx);
   L.push(t("report_mistakes")+"："+endMistakes);
   L.push(t("report_date")+"："+reportDateStr());
   L.push("kabochamon.com");
@@ -374,6 +457,8 @@ function updateBar(){
   document.getElementById("progress").textContent=t("progress",{n:doneCount,total:SIZE*SIZE});
   var b=getBest();
   document.getElementById("best").textContent=(b===null)?t("best_none"):t("best",{t:fmt(b)});
+  var bm=document.getElementById("bestMedal");
+  if(bm){var mm=getBestMedal();bm.textContent=(mm>0?medalLabel(mm):"🏅 —");}
 }
 function setMode(m){
   MODE=m;
@@ -425,7 +510,7 @@ document.getElementById("repSave").addEventListener("click",function(){saveRepor
 })();
 newGame();
 window.onLangChange=function(){
-  if(endShown)renderEnd();
+  if(endShown)renderEnd();updateStarLine();
   var pad=document.getElementById("pad");
   var btns=pad.querySelectorAll("button");
   if(btns.length===12){btns[10].textContent=t("clear");btns[11].textContent=t("enter");}
