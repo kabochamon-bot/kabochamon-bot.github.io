@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WHY QUEST — 自分の未来を言葉にする | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px}
+.startcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:22px 14px;margin-top:10px}
+.how{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.story{font-size:17px;line-height:1.8;margin:6px 0;text-align:left}
+.privacy{font-size:15px;line-height:1.7;color:#8a6a4a;margin:10px 0 0}
+.qcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:20px 14px;margin:12px 0}
+.roundlbl{font-weight:900;font-size:19px;color:#B25F0E;margin:0 0 6px}
+.qtext{font-size:19px;font-weight:700;line-height:1.8;white-space:pre-line;margin:6px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:18px;font-weight:800;padding:14px 10px;min-height:68px;border:3px solid #FF8A1E;border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer;line-height:1.3}
+.choices button:hover{background:#FFF1D6}
+.choices button.wide{grid-column:1/-1}
+.journeybox{text-align:left;background:#FFF8EC;border:2px dashed #FFD9A8;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.9;margin:12px 0;white-space:pre-line}
+.journeybox .gl{font-weight:800;color:#B25F0E}
+.freebox{margin-top:14px;text-align:left}
+.freelbl{font-weight:800;font-size:16px;color:#B25F0E;margin-bottom:6px}
+.freetext{font:inherit;font-size:17px;line-height:1.6;padding:10px 12px;border:2px solid #FFD9A8;border-radius:12px;width:94%;min-height:64px;background:#FFF8EC;color:#5A3E2B}
+.backbtn{margin-top:10px;font-size:16px;font-weight:700;padding:9px 20px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .roundlbl{font-weight:900;font-size:19px;color:#B25F0E;margin:4px 0}
+.endp{font-size:17px;line-height:1.8;text-align:left;margin:10px 0}
+.xpline{font-weight:900;font-size:19px;color:#E8871E;margin:8px 0}
+.nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.declbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.decltitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0 10px;font-size:15px}
+.decltext{font:inherit;font-size:17px;line-height:1.8;padding:12px;border:2px solid #FFD9A8;border-radius:12px;width:94%;min-height:150px;background:#FFF8EC;color:#5A3E2B}
+.declbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.declmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+.nbbox{text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.nbitem{border-bottom:1px dashed #FFD9A8;padding:6px 0}
+.nbitem:last-child{border-bottom:none}
+.nbdate{color:#8a6a4a;font-size:13px;font-weight:700}
+.nbtext{overflow-wrap:anywhere}
+.nbEdit{font:inherit;font-size:15px;line-height:1.6;padding:8px 10px;border:2px solid #FFD9A8;border-radius:10px;width:94%;min-height:72px;background:#fff;color:#5A3E2B;margin:6px 0}
+.smallbtn{margin-top:8px;font-size:14px;font-weight:700;padding:7px 16px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.draftbox{background:#FFF1D6;border:2px dashed #E8871E;border-radius:12px;padding:10px 12px;margin:12px 0}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">MY FUTURE QUEST</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">「なぜ？」を深掘りして、自分の未来を自分の言葉で語ろう。</p>
+<div id="start" class="startcard">
+  <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
+  <p class="story" data-i18n="story1">「将来、何になりたい？」——そう聞かれると、答えに困ることもあるよね。でも大丈夫。夢は、いきなり決めなくていいんだ。カボチャモンと一緒に、「なぜ？」を1つずつたどっていこう。</p>
+  <p class="story" data-i18n="story2">4つの質問に答えるだけで、自分の未来宣言ができるよ。まだ決まってない人も大歓迎。探している途中も、立派なクエストだよ。</p>
+  <p class="how" data-i18n="how1">はじめに、気になる夢の分野を1つ選ぼう。</p>
+  <p class="how" data-i18n="how2">4つの質問に、選んで答えていくよ。どの質問でも、自分の言葉で書くこともできるよ。</p>
+  <p class="how" data-i18n="how3">できた未来宣言は、ゆめノートに保存されるよ。だれにも送らないよ。</p>
+  <p class="privacy" data-i18n="privacy">夢はこの端末だけに保存されます。誰にも送られません。</p>
+  <div id="inheritBox" class="hidden"></div>
+  <div id="draftBox" class="draftbox hidden"></div>
+  <div id="nbStart"></div>
+  <button class="nextbtn" id="startBtn" data-i18n="start">クエストをはじめる</button>
+</div>
+<div id="game" class="hidden">
+  <div class="qcard">
+    <p class="roundlbl" id="roundLbl"></p>
+    <p class="qtext" id="qtext"></p>
+    <div class="choices" id="choices"></div>
+    <div class="freebox" id="freeBox">
+      <div class="freelbl" data-i18n="free_label">自分の言葉で書く</div>
+      <textarea class="freetext" id="freeText" data-i18n-ph="free_ph" placeholder="ここに書いてね"></textarea>
+      <button type="button" class="nextbtn" id="freeUseBtn" data-i18n="free_use">この言葉を使う ▶</button>
+    </div>
+    <button type="button" class="backbtn" id="backStepBtn" data-i18n="back_step">← もどる</button>
+    <div class="journeybox hidden" id="journeyBox"></div>
+  </div>
+</div>
+<div id="end" class="endcard hidden">
+  <img src="../assets/kabo-face.png" width="96" alt="Kabochamon" style="height:auto">
+  <div class="roundlbl" data-i18n="end_h">MY VISION ができた！</div>
+  <p class="endp" data-i18n="end_p">夢は、まだ変わってもいいんだ。大切なのは、自分の言葉で語れたこと。これからも、自分の未来を自分で選んでいこう。</p>
+  <div class="journeybox" id="journeyFinal"></div>
+  <div class="declbox">
+    <div class="decltitle" data-i18n="decl_title">MY VISION — わたしの未来宣言</div>
+    <p class="hint" data-i18n="decl_hint">自分の言葉に変えたかったら、下の文を直してね。</p>
+    <textarea class="decltext" id="declText" data-i18n-ph="decl_edit_ph" placeholder="自分の言葉で直してみよう"></textarea>
+    <button type="button" class="declbtn" id="declCopy" data-i18n="decl_copy">コピーする</button>
+    <button type="button" class="declbtn" id="declSave" data-i18n="decl_save">画像で保存</button>
+    <div class="declmsg" id="declMsg"></div>
+    <p class="privacy" data-i18n="privacy">夢はこの端末だけに保存されます。誰にも送られません。</p>
+  </div>
+  <div class="xpline" id="xpLine"></div>
+  <p class="hint" data-i18n="xp_note">ためた経験値は、これからのレベルアップにつながるよ。</p>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">見せたくなったら、自分でコピーして見せよう。</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button class="nextbtn" id="againBtn" data-i18n="again">もういちど</button>
+</div>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
+   need teacher check before they are treated as final. Japanese wording is
+   in the user's own style.
+   STR is built at build time from kabochamon-games-i18n/dream-academy-common.json
+   (shared UI strings, single source of truth) + why-quest-strings.json. */
+var STR={"a_art":{"en":"Art / Expression","ja":"アート・表現","km":"សិល្បៈ / ការបញ្ចេញមតិ","zh":"艺术·表达"},"a_doctor":{"en":"Doctor / Medicine","ja":"医者・医療","km":"គ្រូពេទ្យ / វេជ្ជសាស្ត្រ","zh":"医生·医疗"},"a_maker":{"en":"Making / Technology","ja":"ものづくり・技術","km":"ការផលិត / បច្ចេកវិទ្យា","zh":"制造·技术"},"a_sport":{"en":"Sports","ja":"スポーツ","km":"កីឡា","zh":"运动"},"a_teacher":{"en":"Teacher / Education","ja":"先生・教育","km":"គ្រូបង្រៀន / ការអប់រំ","zh":"老师·教育"},"a_undecided":{"en":"Not decided yet","ja":"まだ決まってない","km":"មិនទាន់សម្រេចចិត្ត","zh":"还没决定"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"area_q":{"en":"Which dream moves your heart most?","ja":"どの夢に、いちばん心が動く？","km":"តើក្តីសុបិនណាដែលធ្វើឲ្យចិត្តរបស់អ្នករំភើបបំផុត?","zh":"哪个梦想最让你心动？"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"d_art":{"en":"expressing myself through art","ja":"アートで表現すること","km":"បង្ហាញខ្លួនតាមរយៈសិល្បៈ","zh":"通过艺术表达自己"},"d_doctor":{"en":"becoming a doctor","ja":"医者になること","km":"ក្លាយជាគ្រូពេទ្យ","zh":"成为一名医生"},"d_maker":{"en":"making things with technology","ja":"ものづくりの仕事をすること","km":"ធ្វើការផលិតនិងបច្ចេកវិទ្យា","zh":"从事制造与技术工作"},"d_sport":{"en":"becoming an athlete","ja":"スポーツ選手になること","km":"ក្លាយជាកីឡាករ","zh":"成为一名运动员"},"d_teacher":{"en":"becoming a teacher","ja":"先生になること","km":"ក្លាយជាគ្រូបង្រៀន","zh":"成为一名老师"},"d_undecided":{"en":"exploring my dream","ja":"自分の夢を探すこと","km":"ស្វែងរកក្តីសុបិនរបស់ខ្ញុំ","zh":"寻找我的梦想"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_title":{"en":"MY VISION — My Future Declaration","ja":"MY VISION — わたしの未来宣言","km":"MY VISION — ការប្រកាសអនាគតរបស់ខ្ញុំ","zh":"MY VISION——我的未来宣言"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"end_h":{"en":"Your MY VISION is ready!","ja":"MY VISION ができた！","km":"MY VISION របស់អ្នកបានរួចរាល់ហើយ!","zh":"我的未来宣言完成啦！"},"end_p":{"en":"Your dream may still change — and that's fine. What matters is that you spoke it in your own words. Keep choosing your own future.","ja":"夢は、まだ変わってもいいんだ。大切なのは、自分の言葉で語れたこと。これからも、自分の未来を自分で選んでいこう。","km":"ក្តីសុបិនរបស់អ្នកអាចនឹងផ្លាស់ប្តូរនៅពេលក្រោយ — ហើយវាមិនអីទេ។ អ្វីដែលសំខាន់គឺអ្នកបាននិយាយវាដោយពាក្យរបស់អ្នកផ្ទាល់។ តោះបន្តជ្រើសរើសអនាគតរបស់អ្នកដោយខ្លួនឯង។","zh":"梦想以后还可以改变，没关系。重要的是，你用自己的话说出来了。继续由自己来选择未来吧。"},"f1_0":{"en":"In that moment, I felt excited.","ja":"そのとき、わくわくした。","km":"នៅពេលនោះ ខ្ញុំមានអារម្មណ៍រំភើប។","zh":"那一刻，我感到很兴奋。"},"f1_1":{"en":"In that moment, my heart felt warm.","ja":"そのとき、心があたたかくなった。","km":"នៅពេលនោះ ចិត្តរបស់ខ្ញុំមានអារម្មណ៍កក់ក្តៅ។","zh":"那一刻，我的心感到很温暖。"},"f1_2":{"en":"In that moment, I thought, “I want to try it too.”","ja":"そのとき、「自分もやってみたい」と思った。","km":"នៅពេលនោះ ខ្ញុំបានគិតថា «ខ្ញុំក៏ចង់សាកល្បងដែរ»។","zh":"那一刻，我想：“我也想试试。”"},"f1q":{"en":"Tell me a little more about how you felt then.","ja":"そのときの気持ちを、もう少し教えて。","km":"សូមប្រាប់ខ្ញុំបន្ថែមទៀតអំពីអារម្មណ៍របស់អ្នកនៅពេលនោះ។","zh":"再多告诉我一点你当时的心情吧。"},"f2_0":{"en":"If that person smiled, I would feel happy too.","ja":"その人が笑顔になったら、わたしもうれしくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំក៏នឹងសប្បាយចិត្តដែរ។","zh":"如果那个人笑了，我也会很开心。"},"f2_1":{"en":"If that person smiled, I would want to work even harder.","ja":"その人が笑顔になったら、もっとがんばりたくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងចង់ខិតខំជាងនេះទៀត។","zh":"如果那个人笑了，我会想更加努力。"},"f2_2":{"en":"If that person smiled, I would feel at ease.","ja":"その人が笑顔になったら、安心する。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងមានអារម្មណ៍ស្ងប់ចិត្ត។","zh":"如果那个人笑了，我会感到安心。"},"f2q":{"en":"How would you feel if that person smiled?","ja":"その人が笑顔になったら、あなたはどう感じる？","km":"តើអ្នកនឹងមានអារម្មណ៍យ៉ាងណា ប្រសិនបើអ្នកនោះញញឹម?","zh":"如果那个人笑了，你会有什么感觉？"},"f2q_self":{"en":"How do you think you would feel as you get closer to your dream?","ja":"自分が夢に近づいたら、どんな気持ちになると思う？","km":"តើអ្នកគិតថាអ្នកនឹងមានអារម្មណ៍យ៉ាងណា នៅពេលអ្នកកាន់តែខិតជិតក្តីសុបិនរបស់អ្នក?","zh":"当你离梦想越来越近时，你觉得自己会有什么感觉？"},"f2s_0":{"en":"As I get closer to my dream, I know I'll feel happy.","ja":"夢に近づいたら、きっとうれしくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំដឹងថាខ្ញុំនឹងសប្បាយចិត្ត។","zh":"离梦想越来越近时，我一定会很开心。"},"f2s_1":{"en":"As I get closer to my dream, I think I'll gain confidence.","ja":"夢に近づいたら、自信がつくと思う。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំគិតថាខ្ញុំនឹងមានទំនុកចិត្ត។","zh":"离梦想越来越近时，我想我会变得更有自信。"},"f2s_2":{"en":"As I get closer to my dream, I'll want to aim even higher.","ja":"夢に近づいたら、もっと上をめざしたくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំនឹងចង់ទៅឲ្យខ្ពស់ជាងនេះទៀត។","zh":"离梦想越来越近时，我会想瞄准更高的目标。"},"f3_0":{"en":"When that future comes, I want to tell my family and friends first.","ja":"その未来が来たら、まず家族や友だちに伝えたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ប្រាប់គ្រួសារ និងមិត្តភក្តិរបស់ខ្ញុំជាមុន។","zh":"当那个未来到来时，我想先告诉家人和朋友。"},"f3_1":{"en":"When that future comes, I want to try new things.","ja":"その未来が来たら、新しいことにちょうせんしたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់សាកល្បងរឿងថ្មីៗ។","zh":"当那个未来到来时，我想尝试新事物。"},"f3_2":{"en":"When that future comes, I want to protect it.","ja":"その未来が来たら、その未来を守りたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ការពារវា។","zh":"当那个未来到来时，我想守护它。"},"f3q":{"en":"When that future comes, what would you want to do first?","ja":"その未来が来たら、最初に何をしたい？","km":"នៅពេលអនាគតនោះមកដល់ តើអ្នកចង់ធ្វើអ្វីជាមុនគេ?","zh":"当那个未来到来时，你最想先做什么？"},"f4_0":{"en":"If I can't keep it up, I'll rest and start again.","ja":"続けられなくなったら、休んで、また始める。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសម្រាក ហើយចាប់ផ្តើមម្តងទៀត។","zh":"如果坚持不下去了，我就休息一下，再重新开始。"},"f4_1":{"en":"If I can't keep it up, I'll try a different way.","ja":"続けられなくなったら、やり方を変えてみる。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសាកល្បងវិធីផ្សេង។","zh":"如果坚持不下去了，我就换个方法试试。"},"f4_2":{"en":"If I can't keep it up, I'll talk to someone about it.","ja":"続けられなくなったら、だれかに相談する。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងពិគ្រោះជាមួយអ្នកណាម្នាក់។","zh":"如果坚持不下去了，我就找人商量商量。"},"f4q":{"en":"What will you do if you can't keep it up?","ja":"それを続けられなくなったら、どうする？","km":"តើអ្នកនឹងធ្វើអ្វី ប្រសិនបើអ្នកមិនអាចបន្តវាបាន?","zh":"如果坚持不下去了，你会怎么办？"},"f_label":{"en":"Think a little more","ja":"もう少し考えてみよう","km":"តោះគិតបន្តិចទៀត","zh":"再想一想"},"final_action":{"en":"To do that, starting now, I will {action}.","ja":"そのために、今から{action}。","km":"ដើម្បីធ្វើដូច្នេះ ចាប់ពីពេលនេះទៅ ខ្ញុំនឹង {action}។","zh":"为了做到这一点，从现在开始，我要{action}。"},"final_intro":{"en":"My dream is {dream}.","ja":"私の夢は、{dream}です。","km":"ក្តីសុបិនរបស់ខ្ញុំគឺ {dream}។","zh":"我的梦想是{dream}。"},"final_intro_undecided":{"en":"I am still exploring my dream.","ja":"私は今、自分の夢を探しています。","km":"ខ្ញុំកំពុងស្វែងរកក្តីសុបិនរបស់ខ្ញុំ។","zh":"我现在还在寻找我的梦想。"},"final_main":{"en":"For {who}, I want to build {future}.","ja":"私は、{who}のために、{future}を実現したい。","km":"សម្រាប់ {who} ខ្ញុំចង់សាង {future} ឲ្យក្លាយជាការពិត។","zh":"为了{who}，我想实现{future}。"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"game_short":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"h1":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"how1":{"en":"First, choose one dream area that interests you.","ja":"はじめに、気になる夢の分野を1つ選ぼう。","km":"ដំបូង សូមជ្រើសរើសវិស័យក្តីសុបិនមួយដែលអ្នកចាប់អារម្មណ៍។","zh":"首先，选择一个你感兴趣的梦想领域。"},"how2":{"en":"Answer 4 questions by choosing. You can also write in your own words at every question.","ja":"4つの質問に、選んで答えていくよ。どの質問でも、自分の言葉で書くこともできるよ。","km":"តោះឆ្លើយសំណួរទាំង ៤ ដោយការជ្រើសរើស។ នៅគ្រប់សំណួរ អ្នកក៏អាចសរសេរជាពាក្យរបស់អ្នកផ្ទាល់បានដែរ។","zh":"通过选择来回答4个问题。在每个问题里，你也可以用自己的话来写。"},"how3":{"en":"Your finished declaration is saved in your dream notebook — on this device only. It is never sent to anyone.","ja":"できた未来宣言は、ゆめノートに保存されるよ。だれにも送らないよ。","km":"ការប្រកាសដែលបានធ្វើរួចនឹងត្រូវរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក — នៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"完成的宣言会保存在你的梦想笔记本里——只存在这台设备上，不会发给任何人。"},"inherit_btn":{"en":"Continue the dream from the Magic Word Maker","ja":"魔法の言葉メーカーの夢をつづける","km":"បន្តក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"继续魔法词语制造机的梦想"},"inherit_h":{"en":"📖 A dream from the Magic Word Maker","ja":"📖 魔法の言葉メーカーの夢","km":"📖 ក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"📖 来自魔法词语制造机的梦想"},"inherit_note":{"en":"Let's dig deeper into this dream with WHY QUEST.","ja":"この夢を、WHY QUESTで深掘りしよう。","km":"តោះជីកសួរអំពីក្តីសុបិននេះឲ្យកាន់តែស៊ីជម្រៅជាមួយ WHY QUEST។","zh":"让我们用 WHY QUEST 把这个梦想挖得更深吧。"},"inherit_start":{"en":"The dream I'm continuing:","ja":"つづける夢：","km":"ក្តីសុបិនដែលខ្ញុំកំពុងបន្ត៖","zh":"要继续的梦想："},"journey_h":{"en":"Your answers so far:","ja":"これまでの答え：","km":"ចម្លើយរបស់អ្នករហូតមកដល់ពេលនេះ៖","zh":"到目前为止的回答："},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"q1":{"en":"What sparked that dream?","ja":"その夢のきっかけは、何だった？","km":"តើអ្វីជាហេតុផលដែលធ្វើឲ្យអ្នកមានក្តីសុបិននេះ?","zh":"那个梦想的契机是什么？"},"q2":{"en":"Who do you want to work hard for?","ja":"だれのために、がんばりたい？","km":"តើអ្នកចង់ខិតខំដើម្បីអ្នកណា?","zh":"你想为了谁而努力？"},"q3":{"en":"What kind of future do you want?","ja":"どんな未来にしたい？","km":"តើអ្នកចង់បានអនាគតបែបណា?","zh":"你想要怎样的未来？"},"q4":{"en":"What can you do right now?","ja":"今の自分に、できることは何？","km":"តើអ្នកអាចធ្វើអ្វីបានឥឡូវនេះ?","zh":"现在的你，能做些什么？"},"r1_0":{"en":"I saw someone working hard at it, and I thought they were amazing.","ja":"だれかががんばる姿を見て、すごいと思った。","km":"ខ្ញុំបានឃើញអ្នកណាម្នាក់ខិតខំធ្វើវា ហើយខ្ញុំគិតថាពួកគេអស្ចារ្យណាស់។","zh":"我看到有人在努力做这件事，觉得他很了不起。"},"r1_1":{"en":"Something happened to me, and it moved my heart.","ja":"自分が体験して、心が動いた。","km":"មានរឿងមួយបានកើតឡើងចំពោះខ្ញុំ ហើយវាបានប៉ះពាល់ចិត្តខ្ញុំ។","zh":"我亲身经历过一件事，深受感动。"},"r1_2":{"en":"I have always loved it, and it grew on me naturally.","ja":"ずっと好きで、自然とそう思うようになった。","km":"ខ្ញុំតែងតែចូលចិត្តវា ហើយវាក៏កើតឡើងតាមធម្មជាតិ។","zh":"我一直很喜欢它，不知不觉就有了这个梦想。"},"r1_name":{"en":"The spark","ja":"きっかけ","km":"ចំណុចចាប់ផ្តើម","zh":"契机"},"r2_0":{"en":"my family and the people close to me","ja":"家族や身近な人","km":"គ្រួសាររបស់ខ្ញុំ និងអ្នកនៅជិតខ្ញុំ","zh":"我的家人和身边的人"},"r2_1":{"en":"people who are struggling","ja":"困っている人たち","km":"មនុស្សដែលកំពុងមានការលំបាក","zh":"正在遇到困难的人们"},"r2_2":{"en":"the children of the future","ja":"未来の子どもたち","km":"កុមារនាពេលអនាគត","zh":"未来的孩子们"},"r2_3":{"en":"myself","ja":"自分のため","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_3_who":{"en":"myself","ja":"自分","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_name":{"en":"Who it's for","ja":"だれのため","km":"សម្រាប់អ្នកណា","zh":"为了谁"},"r3_0":{"en":"a future where everyone can live in peace","ja":"だれもが安心して暮らせる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចរស់នៅដោយសន្តិភាព","zh":"一个人人都能安心生活的未来"},"r3_1":{"en":"a future where everyone can smile","ja":"みんなが笑顔でいられる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចញញឹម","zh":"一个人人都能露出笑容的未来"},"r3_2":{"en":"a future where my own efforts make the world a little better","ja":"自分の力で世界が少しよくなる未来","km":"អនាគតដែលកិច្ចខិតខំរបស់ខ្ញុំធ្វើឲ្យពិភពលោកប្រសើរឡើងបន្តិច","zh":"一个靠我的努力让世界变得更好一点的未来"},"r3_name":{"en":"The future","ja":"どんな未来","km":"អនាគតបែបណា","zh":"怎样的未来"},"r4_0":{"en":"study 15 minutes every day for my future","ja":"毎日15分、未来につながる勉強をする","km":"រៀន ១៥ នាទីរាល់ថ្ងៃសម្រាប់អនាគតរបស់ខ្ញុំ","zh":"每天花15分钟为未来学习"},"r4_1":{"en":"learn more from books and videos","ja":"本や動画で、くわしく調べてみる","km":"ស្វែងយល់បន្ថែមពីសៀវភៅ និងវីដេអូ","zh":"通过书和视频深入了解"},"r4_2":{"en":"talk with people who share my dream","ja":"同じ夢を持つ人と話してみる","km":"និយាយជាមួយអ្នកដែលមានក្តីសុបិនដូចខ្ញុំ","zh":"和有同样梦想的人聊聊"},"r4_name":{"en":"What I can do now","ja":"今できること","km":"អ្វីដែលខ្ញុំអាចធ្វើបានឥឡូវនេះ","zh":"现在能做的事"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_decl":{"en":"MY VISION declaration","ja":"MY VISION 宣言","km":"ការប្រកាស MY VISION","zh":"MY VISION 宣言"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_of":{"en":"ROUND {n} / 4 · {name}","ja":"ROUND {n} / 4 ・ {name}","km":"ជុំទី {n} / 4 · {name}","zh":"第 {n} 轮 / 共4轮 · {name}"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"start":{"en":"Start the quest","ja":"クエストをはじめる","km":"ចាប់ផ្ដើមបេសកកម្ម","zh":"开始任务"},"story1":{"en":"“What do you want to be in the future?” — sometimes that question is hard to answer. But that's OK. You don't have to decide your dream all at once. Let's follow the “why?” together with Kabochamon, one step at a time.","ja":"「将来、何になりたい？」——そう聞かれると、答えに困ることもあるよね。でも大丈夫。夢は、いきなり決めなくていいんだ。カボチャモンと一緒に、「なぜ？」を1つずつたどっていこう。","km":"«តើអ្នកចង់ក្លាយជាអ្វីនៅពេលអនាគត?» — ពេលខ្លះសំណួរនេះពិបាកឆ្លើយ។ ប៉ុន្តែវាមិនអីទេ។ អ្នកមិនចាំបាច់សម្រេចចិត្តក្តីសុបិនរបស់អ្នកភ្លាមៗទេ។ តោះតាមដាន «ហេតុអ្វី?» ជាមួយកាបូឆាម៉ុន ម្តងមួយៗ។","zh":"“将来，你想成为什么？”——听到这个问题，有时很难回答。但没关系。梦想不用一下子决定。和南瓜萌一起，一个一个追问“为什么”吧。"},"story2":{"en":"Answer 4 questions and your own future declaration is ready. People who haven't decided yet are very welcome too — exploring is a fine quest in itself.","ja":"4つの質問に答えるだけで、自分の未来宣言ができるよ。まだ決まってない人も大歓迎。探している途中も、立派なクエストだよ。","km":"គ្រាន់តែឆ្លើយសំណួរ ៤ ការប្រកាសអនាគតរបស់អ្នកនឹងរួចរាល់។ អ្នកដែលមិនទាន់សម្រេចចិត្តក៏ត្រូវបានស្វាគមន៍យ៉ាងកក់ក្តៅដែរ — ការស្វែងរកខ្លួនឯងក៏ជាបេសកកម្មដ៏ល្អមួយដែរ។","zh":"回答4个问题，你的未来宣言就完成啦。还没决定的人也非常欢迎——正在探索本身，就是一个了不起的任务。"},"sub":{"en":"Dig into “why?” and speak your future in your own words.","ja":"「なぜ？」を深掘りして、自分の未来を自分の言葉で語ろう。","km":"តោះជីកសួរថា «ហេតុអ្វី?» ហើយនិយាយអំពីអនាគតរបស់អ្នកដោយពាក្យរបស់អ្នកផ្ទាល់។","zh":"深挖“为什么”，用自己的话说出自己的未来。"},"title":{"en":"WHY QUEST — Speak Your Future | Kabochamon","ja":"WHY QUEST — 自分の未来を言葉にする | カボチャモン","km":"WHY QUEST — និយាយអំពីអនាគតរបស់អ្នក | កាបូឆាម៉ុន","zh":"WHY QUEST——说出自己的未来 | 南瓜萌"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+/* ---- shared helpers ---- */
+function addXP(n){try{var v=parseInt(localStorage.getItem("kabo_xp")||"0",10)||0;localStorage.setItem("kabo_xp",String(v+n));}catch(e){}}
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function nowISO(){return new Date().toISOString();}
+function newId(prefix){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+function escapeHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function normText(s){return String(s||"").replace(/\s+/g," ").trim();}
+function ensureEnd(s){
+  if(!s)return s;
+  var x=String(s).trim();
+  if(/[。！？.!?]$/.test(x))return x;
+  return x+(LANG==="en"?".":(LANG==="km"?"។":"。"));
+}
+/* ---- dream notebook (on-device only, shared with Magic Word Maker) ----
+   Schema v1 — entry: {id, v:1, game, lang, text, topic, sourceId, created, updated}
+   Meta: kabo_dream_meta {version:1, xpGranted:[ids]}.
+   Phase 2 (ゆめの木, 心の質問365) reuses the same keys. */
+var NB_KEY="kabo_dream_notebook";
+var META_KEY="kabo_dream_meta";
+function migrateEntry(it){
+  if(!it||typeof it!=="object")return null;
+  if(it.v===1&&it.id&&typeof it.text==="string")return it;
+  if(typeof it.t==="string"){
+    return {id:it.id||("mig-"+(it.d||"")+"-"+Math.random().toString(36).slice(2,8)),v:1,game:it.g||"why-quest",lang:LANG,text:it.t,topic:it.topic||null,sourceId:null,created:it.d||reportDateStr(),updated:it.d||reportDateStr()};
+  }
+  return null;
+}
+function loadNotebook(){try{var v=JSON.parse(localStorage.getItem(NB_KEY)||"[]");if(!Array.isArray(v))return [];return v.map(migrateEntry).filter(function(x){return !!x;});}catch(e){return [];}}
+function saveNotebook(nb){try{localStorage.setItem(NB_KEY,JSON.stringify(nb));}catch(e){}}
+function loadMeta(){try{var m=JSON.parse(localStorage.getItem(META_KEY)||"null");if(m&&typeof m==="object"&&Array.isArray(m.xpGranted))return m;}catch(e){}return {version:1,xpGranted:[]};}
+function saveMeta(m){try{localStorage.setItem(META_KEY,JSON.stringify(m));}catch(e){}}
+function upsertEntry(entry){
+  var nb=loadNotebook();var found=false;
+  for(var i=0;i<nb.length;i++){if(nb[i].id===entry.id){nb[i]=entry;found=true;break;}}
+  if(!found)nb.push(entry);
+  saveNotebook(nb);
+}
+function deleteEntry(id){saveNotebook(loadNotebook().filter(function(it){return it.id!==id;}));}
+/* XP rule: +30 ONLY for a NEW declaration (text not already in the notebook).
+   No XP for replays, edits, or re-saving the same text. */
+function grantXPForEntry(nb,entry){
+  var dup=false;
+  for(var i=0;i<nb.length;i++){if(normText(nb[i].text)===normText(entry.text)){dup=true;break;}}
+  if(dup)return 0;
+  var m=loadMeta();
+  if(m.xpGranted.indexOf(entry.id)>=0)return 0;
+  addXP(30);m.xpGranted.push(entry.id);saveMeta(m);
+  return 30;
+}
+function exportNotebook(){
+  var data={version:1,app:"kabochamon-dream-academy",exported:nowISO(),entries:loadNotebook()};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kabo-dream-notebook.json";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function mergeNotebookData(data){
+  if(!data||!Array.isArray(data.entries))return -1;
+  var nb=loadNotebook();var ids={};nb.forEach(function(it){ids[it.id]=1;});
+  var added=0;
+  data.entries.forEach(function(it){
+    var e=migrateEntry(it);if(!e)return;
+    if(ids[e.id])return;ids[e.id]=1;nb.push(e);added++;
+  });
+  if(added)saveNotebook(nb);
+  return added;
+}
+function renderNotebook(){
+  var nb=loadNotebook();
+  var box=document.getElementById("nbStart");
+  if(!box)return;
+  var h='<div class="nbbox"><div style="font-weight:900;color:#B25F0E">'+escapeHtml(t("notebook_h"))+"</div>";
+  if(nb.length===0){h+='<div>'+escapeHtml(t("notebook_empty"))+"</div>";}
+  else{
+    var show=nb.slice(-5).reverse();
+    show.forEach(function(it){
+      h+='<div class="nbitem"><span class="nbdate">'+escapeHtml((it.created||"").slice(0,10))+"</span><br><span class=\"nbtext\">"+escapeHtml(it.text)+"</span><br>"
+      +'<button type="button" class="smallbtn nbEditBtn" data-id="'+escapeHtml(it.id)+'">'+escapeHtml(t("nb_edit"))+"</button> "
+      +'<button type="button" class="smallbtn nbDelBtn" data-id="'+escapeHtml(it.id)+'">'+escapeHtml(t("nb_delete"))+"</button></div>";
+    });
+    h+='<div style="margin-top:8px"><button type="button" class="smallbtn" id="nbClearBtn">'+escapeHtml(t("notebook_clear"))+"</button> "
+    +'<button type="button" class="smallbtn" id="nbDlBtn">'+escapeHtml(t("nb_backup_dl"))+"</button> "
+    +'<button type="button" class="smallbtn" id="nbImportBtn">'+escapeHtml(t("nb_backup_import"))+"</button></div>"
+    +'<input type="file" id="nbImportFile" accept=".json,application/json" class="hidden">'
+    +'<div class="declmsg" id="nbMsg"></div>';
+  }
+  h+="</div>";
+  box.innerHTML=h;
+  var cb=document.getElementById("nbClearBtn");
+  if(cb)cb.addEventListener("click",function(){saveNotebook([]);renderNotebook();var m=document.getElementById("nbMsg");if(m)m.textContent=t("notebook_cleared");});
+  var dl=document.getElementById("nbDlBtn");
+  if(dl)dl.addEventListener("click",exportNotebook);
+  var ib=document.getElementById("nbImportBtn");
+  var fi=document.getElementById("nbImportFile");
+  if(ib&&fi){
+    ib.addEventListener("click",function(){fi.click();});
+    fi.addEventListener("change",function(){
+      var f=fi.files&&fi.files[0];if(!f)return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        var added=-1;
+        try{added=mergeNotebookData(JSON.parse(rd.result));}catch(e){added=-1;}
+        renderNotebook();
+        var m=document.getElementById("nbMsg");
+        if(m)m.textContent=added<0?t("nb_import_bad"):(added===0?t("nb_import_none"):t("nb_imported",{n:added}));
+      };
+      rd.readAsText(f);
+      fi.value="";
+    });
+  }
+  box.querySelectorAll(".nbDelBtn").forEach(function(b){
+    b.addEventListener("click",function(){deleteEntry(b.getAttribute("data-id"));renderNotebook();});
+  });
+  box.querySelectorAll(".nbEditBtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-id");
+      var nb2=loadNotebook();var entry=null;
+      for(var i=0;i<nb2.length;i++){if(nb2[i].id===id){entry=nb2[i];break;}}
+      if(!entry)return;
+      var item=b.parentNode;
+      item.innerHTML='<textarea class="nbEdit"></textarea><br>'
+      +'<button type="button" class="smallbtn nbSaveEdit">'+escapeHtml(t("nb_edit_save"))+"</button> "
+      +'<button type="button" class="smallbtn nbCancelEdit">'+escapeHtml(t("nb_edit_cancel"))+"</button>";
+      var ta=item.querySelector("textarea");ta.value=entry.text;
+      item.querySelector(".nbSaveEdit").addEventListener("click",function(){
+        var v=ta.value.trim();if(!v)return;
+        entry.text=v;entry.updated=nowISO();
+        upsertEntry(entry);renderNotebook();
+        var m=document.getElementById("nbMsg");if(m)m.textContent=t("nb_updated");
+      });
+      item.querySelector(".nbCancelEdit").addEventListener("click",function(){renderNotebook();});
+    });
+  });
+}
+/* ---- quest flow ---- */
+var AREAS=["doctor","teacher","maker","sport","art","undecided"];
+var STEPS=["area","r1","f1","r2","f2","r3","f3","r4","f4"];
+var TOPIC_AREA={draw:"art",sing:"art",dance:"sport",move:"sport",make:"maker",cook:"maker",gamemake:"maker",read:"teacher",learn:"teacher",play:"teacher",animals:"doctor",plants:"doctor",try:"undecided",free:"undecided"};
+var DRAFT_KEY="kabo_whyquest_draft";
+var step="area",area=null,answers={},follows={},inheritId=null,inheritText=null,finished=false,declEdited=false,currentEntryId=null,currentXP=0;
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,step:step,area:area,answers:answers,follows:follows,inheritId:inheritId,inheritText:inheritText,lang:LANG,savedAt:nowISO()}));}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d&&d.v===1&&d.answers)return d;}catch(e){}return null;}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function clearAfterStep(s){
+  var idx=STEPS.indexOf(s);
+  for(var i=idx+1;i<STEPS.length;i++){
+    var st=STEPS[i];
+    if(st.charAt(0)==="r")delete answers[+st.slice(1)];
+    else delete follows[+st.slice(1)];
+  }
+  if(idx<=0){area=null;inheritId=null;inheritText=null;}
+}
+function dispAns(v){if(!v)return "";if(v.free)return v.free;return t(v);}
+function journeyLines(){
+  var L=[];
+  if(inheritText)L.push(t("inherit_start")+" "+inheritText);
+  if(area)L.push(t("area_q")+" "+t("a_"+area));
+  for(var r=1;r<=4;r++){
+    if(answers[r]===undefined)continue;
+    L.push(t("r"+r+"_name")+"："+dispAns(answers[r]));
+    if(follows[r]!==undefined)L.push("　→ "+dispAns(follows[r]));
+  }
+  return L;
+}
+function renderJourney(){
+  var jb=document.getElementById("journeyBox");
+  var L=journeyLines();
+  if(L.length){jb.classList.remove("hidden");jb.innerHTML='<span class="gl">'+escapeHtml(t("journey_h"))+"</span>\n"+L.map(escapeHtml).join("\n");}
+  else{jb.classList.add("hidden");jb.innerHTML="";}
+}
+function followQ(f){
+  if(f===2&&answers[2]==="r2_3")return t("f2q_self");
+  return t("f"+f+"q");
+}
+function followKeys(f){
+  if(f===2&&answers[2]==="r2_3")return ["f2s_0","f2s_1","f2s_2"];
+  return ["f"+f+"_0","f"+f+"_1","f"+f+"_2"];
+}
+function startGame(){
+  step="area";area=null;answers={};follows={};inheritId=null;inheritText=null;finished=false;declEdited=false;currentEntryId=null;currentXP=0;
+  clearDraft();
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  renderStage();
+  window.scrollTo(0,0);
+}
+function renderStage(){
+  var ch=document.getElementById("choices");ch.innerHTML="";
+  var fb=document.getElementById("freeBox");fb.classList.remove("hidden");
+  var ft=document.getElementById("freeText");if(ft)ft.value="";
+  if(step==="area"){
+    document.getElementById("roundLbl").textContent=t("area_q");
+    document.getElementById("qtext").textContent=t("area_q");
+    fb.classList.add("hidden");
+    AREAS.forEach(function(a){
+      var b=document.createElement("button");b.type="button";b.textContent=t("a_"+a);
+      b.addEventListener("click",function(){
+        if(area!==a){clearAfterStep("area");area=a;}
+        step="r1";saveDraft();renderStage();window.scrollTo(0,0);
+      });
+      ch.appendChild(b);
+    });
+  }else if(step.charAt(0)==="r"){
+    var r=+step.slice(1);
+    document.getElementById("roundLbl").textContent=t("round_of",{n:r,name:t("r"+r+"_name")});
+    document.getElementById("qtext").textContent=t("q"+r);
+    var keys=["r"+r+"_0","r"+r+"_1","r"+r+"_2"];
+    if(r===2)keys.push("r2_3");
+    keys.forEach(function(key){
+      var b=document.createElement("button");b.type="button";b.textContent=t(key);
+      b.addEventListener("click",function(){pickMain(key);});
+      ch.appendChild(b);
+    });
+  }else{
+    var f=+step.slice(1);
+    document.getElementById("roundLbl").textContent=t("round_of",{n:f,name:t("r"+f+"_name")})+" · "+t("f_label");
+    document.getElementById("qtext").textContent=followQ(f);
+    followKeys(f).forEach(function(key){
+      var b=document.createElement("button");b.type="button";b.textContent=t(key);
+      b.addEventListener("click",function(){pickFollow(key);});
+      ch.appendChild(b);
+    });
+  }
+  renderJourney();
+}
+function pickMain(key){
+  var r=+step.slice(1);
+  var changed=answers[r]!==key;
+  if(changed)clearAfterStep(step);
+  answers[r]=key;
+  step="f"+r;saveDraft();renderStage();window.scrollTo(0,0);
+}
+function pickFollow(key){
+  var r=+step.slice(1);
+  var changed=follows[r]!==key;
+  if(changed)clearAfterStep(step);
+  follows[r]=key;
+  if(r<4){step="r"+(r+1);saveDraft();renderStage();window.scrollTo(0,0);}
+  else{finish();}
+}
+function useFree(){
+  var ft=document.getElementById("freeText");
+  var v=ft?ft.value.trim():"";
+  if(!v)return;
+  if(step.charAt(0)==="r"){
+    var r=+step.slice(1);
+    if(!(answers[r]&&answers[r].free===v)){if(answers[r]!==undefined)clearAfterStep(step);answers[r]={free:v};}
+    step="f"+r;saveDraft();renderStage();window.scrollTo(0,0);
+  }else{
+    var f=+step.slice(1);
+    if(!(follows[f]&&follows[f].free===v)){if(follows[f]!==undefined)clearAfterStep(step);follows[f]={free:v};}
+    if(f<4){step="r"+(f+1);saveDraft();renderStage();window.scrollTo(0,0);}
+    else{finish();}
+  }
+}
+function goBack(){
+  var i=STEPS.indexOf(step);
+  if(i>0){step=STEPS[i-1];renderStage();}
+  else{
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("start").classList.remove("hidden");
+    renderNotebook();renderDraftBox();renderInheritBox();
+  }
+}
+document.getElementById("backStepBtn").addEventListener("click",goBack);
+document.getElementById("freeUseBtn").addEventListener("click",useFree);
+function composeStatement(){
+  var intro=(area==="undecided")?t("final_intro_undecided"):t("final_intro",{dream:t("d_"+area)});
+  var spark=ensureEnd(dispAns(answers[1]));
+  var f1=ensureEnd(dispAns(follows[1]));
+  var who=(answers[2]==="r2_3")?t("r2_3_who"):dispAns(answers[2]);
+  var main=t("final_main",{who:who,future:dispAns(answers[3])});
+  var f2=ensureEnd(dispAns(follows[2]));
+  var f3=ensureEnd(dispAns(follows[3]));
+  var act=t("final_action",{action:dispAns(answers[4])});
+  var f4=ensureEnd(dispAns(follows[4]));
+  var lines=[intro];
+  lines.push([spark,f1].filter(function(x){return !!x;}).join(" "));
+  lines.push([main,f2].filter(function(x){return !!x;}).join(" "));
+  if(f3)lines.push(f3);
+  lines.push([act,f4].filter(function(x){return !!x;}).join(" "));
+  return lines.join("\n");
+}
+function finish(){
+  finished=true;
+  var st=composeStatement();
+  var entry={id:newId("wq"),v:1,game:"why-quest",lang:LANG,text:st,topic:area,sourceId:inheritId,created:nowISO(),updated:nowISO()};
+  var nb=loadNotebook();
+  currentXP=grantXPForEntry(nb,entry);
+  upsertEntry(entry);
+  currentEntryId=entry.id;
+  clearDraft();
+  document.getElementById("game").classList.add("hidden");
+  renderEnd(st);
+  var e=document.getElementById("end");e.classList.remove("hidden");
+  e.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderEnd(st){
+  document.getElementById("journeyFinal").innerHTML='<span class="gl">'+escapeHtml(t("journey_h"))+"</span>\n"+journeyLines().map(escapeHtml).join("\n");
+  var dt=document.getElementById("declText");
+  if(!declEdited)dt.value=st;
+  document.getElementById("xpLine").textContent=currentXP>0?t("xp_msg"):t("xp_msg_0");
+  var nb=document.getElementById("declMsg");if(nb)nb.textContent=t("notebook_saved");
+  renderReport();
+}
+function latestWordMakerEntry(){
+  var nb=loadNotebook();
+  for(var i=nb.length-1;i>=0;i--){if(nb[i].game==="word-maker")return nb[i];}
+  return null;
+}
+function renderInheritBox(){
+  var box=document.getElementById("inheritBox");if(!box)return;
+  var e=latestWordMakerEntry();
+  if(!e){box.classList.add("hidden");box.innerHTML="";return;}
+  box.classList.remove("hidden");
+  box.innerHTML='<div class="nbbox"><div style="font-weight:900;color:#B25F0E">'+escapeHtml(t("inherit_h"))+"</div>"
+  +'<div class="nbtext">'+escapeHtml(e.text)+"</div>"
+  +'<p class="hint">'+escapeHtml(t("inherit_note"))+'</p>'
+  +'<button type="button" class="nextbtn" id="inheritBtn">'+escapeHtml(t("inherit_btn"))+"</button></div>";
+  document.getElementById("inheritBtn").addEventListener("click",function(){startInherit(e);});
+}
+function startInherit(e){
+  area=TOPIC_AREA[e.topic]||"undecided";
+  inheritId=e.id;inheritText=e.text;
+  answers={};follows={};step="r1";finished=false;declEdited=false;currentEntryId=null;currentXP=0;
+  clearDraft();
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  saveDraft();renderStage();window.scrollTo(0,0);
+}
+function renderDraftBox(){
+  var d=loadDraft();
+  var box=document.getElementById("draftBox");if(!box)return;
+  if(d&&((d.answers&&Object.keys(d.answers).length>0)||(d.follows&&Object.keys(d.follows).length>0)||d.area)){
+    box.classList.remove("hidden");
+    box.innerHTML='<p class="hint">'+escapeHtml(t("draft_hint"))+'</p><button type="button" class="nextbtn" id="resumeBtn">'+escapeHtml(t("draft_resume"))+"</button>";
+    document.getElementById("resumeBtn").addEventListener("click",resumeDraft);
+  }else{box.classList.add("hidden");box.innerHTML="";}
+}
+function resumeDraft(){
+  var d=loadDraft();if(!d)return;
+  step=d.step||"area";area=d.area||null;answers=d.answers||{};follows=d.follows||{};inheritId=d.inheritId||null;inheritText=d.inheritText||null;
+  finished=false;declEdited=false;currentEntryId=null;currentXP=0;
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  renderStage();
+  window.scrollTo(0,0);
+}
+function declTextVal(){var el=document.getElementById("declText");return el?el.value:"";}
+function splitSentences(s){
+  var m=String(s).match(/[^。！？.!?\n]+[。！？.!?]?/g);
+  return m||[s];
+}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_decl")+"：");
+  splitSentences(declTextVal()).forEach(function(s){L.push(s);});
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyText(txt,done){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function wrapLine(ctx,text,maxW){
+  var lines=[],cur="";
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(ctx.measureText(cur+ch).width<=maxW){cur+=ch;}
+    else{
+      var sp=cur.lastIndexOf(" ");
+      if(sp>0){lines.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch;}
+      else{lines.push(cur);cur=ch;}
+    }
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+function drawCardImage(title,bodyLines,filePrefix){
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,maxW=W-88;
+  ctx.font="800 26px sans-serif";
+  var wrapped=[];
+  bodyLines.forEach(function(ln){wrapLine(ctx,ln,maxW).forEach(function(w){wrapped.push(w);});});
+  var rowH=40,top=118;
+  var H=top+wrapped.length*rowH+40;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 30px sans-serif";
+  wrapLine(ctx,title,W-120).forEach(function(w,i){ctx.fillText(w,W/2,70+i*36);});
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  wrapped.forEach(function(w){ctx.fillText(w,44,y);y+=rowH;});
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download=filePrefix+"-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function saveDeclImage(){
+  var lines=[t("report_name")+"："+repNameVal()];
+  splitSentences(declTextVal()).forEach(function(s){lines.push(s);});
+  lines.push(t("report_date")+"："+reportDateStr());
+  lines.push("kabochamon.com");
+  drawCardImage(t("decl_title"),lines,"kabochamon-vision");
+  var m=document.getElementById("declMsg");if(m)m.textContent=t("decl_saved");
+}
+function saveReportImage(){
+  drawCardImage(t("report_head"),reportLines().slice(1),"kabochamon-report");
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("startBtn").addEventListener("click",function(){startGame();});
+document.getElementById("againBtn").addEventListener("click",function(){startGame();});
+document.getElementById("declText").addEventListener("input",function(){
+  declEdited=true;
+  if(currentEntryId){
+    var nb=loadNotebook();
+    for(var i=0;i<nb.length;i++){
+      if(nb[i].id===currentEntryId){nb[i].text=this.value;nb[i].updated=nowISO();saveNotebook(nb);break;}
+    }
+    var m=document.getElementById("declMsg");if(m)m.textContent=t("decl_updated");
+  }
+  renderReport();
+});
+document.getElementById("declCopy").addEventListener("click",function(){
+  copyText(declTextVal(),function(){var m=document.getElementById("declMsg");if(m)m.textContent=t("decl_copied");});
+});
+document.getElementById("declSave").addEventListener("click",function(){saveDeclImage();});
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",function(){
+  copyText(reportLines().join("\n"),function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");});
+});
+document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
+window.onLangChange=function(){
+  renderNotebook();renderDraftBox();renderInheritBox();
+  if(!finished){
+    if(!document.getElementById("game").classList.contains("hidden"))renderStage();
+  }else{
+    renderEnd(composeStatement());
+  }
+};
+(function(){
+  var q=new URLSearchParams(location.search).get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  applyLang();
+  renderNotebook();
+  renderDraftBox();
+  renderInheritBox();
+})();
+</script></body></html>
