@@ -75,6 +75,7 @@ h1{font-size:24px;margin:8px 0 2px}
   <p class="how" data-i18n="how2">ことばが育つたびに、植物も大きくなるよ。さいごにカボチャがなるよ！</p>
   <p class="how" data-i18n="how3">できた宣言は、ゆめノートに保存されるよ。だれにも送らないよ。</p>
   <p class="privacy" data-i18n="privacy">夢はこの端末だけに保存されます。誰にも送られません。</p>
+  <div id="profileBar"></div>
   <div id="draftBox" class="draftbox hidden"></div>
   <div id="nbStart"></div>
   <button class="nextbtn" id="startBtn" data-i18n="start">はじめる！</button>
@@ -134,14 +135,389 @@ h1{font-size:24px;margin:8px 0 2px}
 <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
 <script>
+/* Dream Academy data infrastructure v2 — shared by all Phase 1+2 games.
+   Embedded at build time into every game file (single-file pattern, no fetch).
+   Pure JS core + small DOM helpers. Works in Node too (harness supplies a
+   localStorage mock). Spec: phase2-data-infra-v2.md */
+(function(global){
+"use strict";
+var DA2 = {};
+/* ---------- safe storage ---------- */
+function ls(){ return (typeof localStorage!=="undefined") ? localStorage : null; }
+DA2._get = function(k){ try{ var s=ls(); if(!s) return null; return s.getItem(k); }catch(e){ return null; } };
+DA2._set = function(k,v){ try{ var s=ls(); if(s) s.setItem(k,v); }catch(e){} };
+DA2._del = function(k){ try{ var s=ls(); if(s) s.removeItem(k); }catch(e){} };
+DA2._parse = function(txt,fb){ try{ var v=JSON.parse(txt); return (v===null||v===undefined)?fb:v; }catch(e){ return fb; } };
+/* ---------- utils ---------- */
+DA2.escapeHtml = function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); };
+DA2.normText = function(s){ return String(s||"").replace(/\s+/g," ").trim(); };
+DA2.nowISO = function(){ return new Date().toISOString(); };
+DA2.newId = function(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); };
+DA2.dateStr = function(d){ d=d||new Date(); var m=d.getMonth()+1,dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; };
+DA2.dateFromStr = function(s){ var p=String(s||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; };
+DA2.addDays = function(dateStr,n){ var d=DA2.dateFromStr(dateStr); if(!d) return null; d.setDate(d.getDate()+n); return DA2.dateStr(d); };
+DA2.daysBetween = function(a,b){ var da=DA2.dateFromStr(a),db=DA2.dateFromStr(b); if(!da||!db) return 0; return Math.round((db-da)/86400000); };
+DA2.daysSinceEpoch = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return 0; return Math.floor(d.getTime()/86400000); };
+/* ---------- language helpers (same pattern as Phase 1) ---------- */
+DA2.t = function(STR,LANG,k,v){ var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||""; if(v){ for(var p in v){ s=s.split("{"+p+"}").join(v[p]); } } return s; };
+DA2.withLang = function(u,LANG){ if(LANG==="ja") return u; var h=String(u).split("#"); return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:""); };
+DA2.langFromURL = function(){ try{ var q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="km"||q==="zh") return q; }catch(e){} return "ja"; };
+DA2.applyLang = function(STR,LANG){ try{
+  document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(STR[k]) el.innerHTML=DA2.t(STR,LANG,k); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k=el.getAttribute("data-i18n-ph"); if(STR[k]) el.setAttribute("placeholder",DA2.t(STR,LANG,k)); });
+  document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===LANG); });
+  document.querySelectorAll("a[data-back]").forEach(function(a){ a.href=a.getAttribute("data-back")+(LANG==="ja"?"":((a.getAttribute("data-back").indexOf("?")>=0?"&":"?")+"lang="+LANG)); });
+}catch(e){} };
+/* ---------- profiles ---------- */
+DA2.SCHEMA_KEY="kabo_da_schema";
+DA2.PROFILES_KEY="kabo_profiles";
+DA2.ACTIVE_KEY="kabo_active_profile";
+DA2.listProfiles = function(){ var v=DA2._parse(DA2._get(DA2.PROFILES_KEY),null); if(Array.isArray(v)) return v.filter(function(p){return p&&p.id;}); return []; };
+DA2.saveProfiles = function(list){ DA2._set(DA2.PROFILES_KEY,JSON.stringify(list)); };
+DA2.activeProfileId = function(){ return DA2._get(DA2.ACTIVE_KEY)||null; };
+DA2.activeProfile = function(){ var id=DA2.activeProfileId(); if(!id) return null; var l=DA2.listProfiles(); for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i]; } return null; };
+DA2.setActiveProfile = function(id){ if(id===null){ DA2._del(DA2.ACTIVE_KEY); return; } DA2._set(DA2.ACTIVE_KEY,String(id)); };
+DA2.nextProfileId = function(){ var l=DA2.listProfiles(),n=1; l.forEach(function(p){ var m=/^u(\d+)$/.exec(p.id||""); if(m) n=Math.max(n,parseInt(m[1],10)+1); }); return "u"+("00"+n).slice(-3); };
+DA2.createProfile = function(name,avatar){ var l=DA2.listProfiles(); var p={id:DA2.nextProfileId(),name:DA2.normText(name)||"わたし",avatar:avatar||"🌻",created:DA2.nowISO()}; l.push(p); DA2.saveProfiles(l); return p; };
+DA2.renameProfile = function(id,name){ var l=DA2.listProfiles(),ok=false; l.forEach(function(p){ if(p.id===id){ p.name=DA2.normText(name)||p.name; ok=true; } }); if(ok) DA2.saveProfiles(l); return ok; };
+DA2.deleteProfile = function(id){
+  var l=DA2.listProfiles().filter(function(p){ return p.id!==id; }); DA2.saveProfiles(l);
+  if(DA2.activeProfileId()===id) DA2.setActiveProfile(l.length?l[0].id:null);
+  ["kabo_dream_notebook_","kabo_dream_meta_","kabo_xp_","kabo_dream_tree_","kabo_daily_answers_","kabo_passport_"].forEach(function(pre){ DA2._del(pre+id); });
+  ["wordmaker","whyquest","dreamseed","heart"].forEach(function(g){ DA2._del("kabo_"+g+"_draft_"+id); });
+};
+/* ---------- per-profile keys ---------- */
+DA2.nbKey = function(pid){ return "kabo_dream_notebook_"+pid; };
+DA2.metaKey = function(pid){ return "kabo_dream_meta_"+pid; };
+DA2.xpKey = function(pid){ return "kabo_xp_"+pid; };
+DA2.treeKey = function(pid){ return "kabo_dream_tree_"+pid; };
+DA2.answersKey = function(pid){ return "kabo_daily_answers_"+pid; };
+DA2.passportKey = function(pid){ return "kabo_passport_"+pid; };
+DA2.draftKey = function(pid,game){ return "kabo_"+game+"_draft_"+pid; };
+/* ---------- notebook entry migration (Phase 1 semantics, kept) ---------- */
+DA2.migrateEntry = function(it,lang){
+  if(!it||typeof it!=="object") return null;
+  if(it.v===2&&it.id&&typeof it.text==="string") return it;
+  if(it.v===1&&it.id&&typeof it.text==="string"){ it.v=2; return it; }
+  if(typeof it.t==="string"){
+    /* deterministic id from content: re-importing the same v1 backup must not duplicate */
+    var hs=0,raw=(it.d||"")+"|"+(it.g||"")+"|"+it.t; for(var i=0;i<raw.length;i++){ hs=((hs<<5)-hs+raw.charCodeAt(i))|0; }
+    return {id:it.id||("mig-"+(hs>>>0).toString(36)),v:2,game:it.g||"word-maker",lang:lang||"ja",text:it.t,topic:it.topic||null,sourceId:null,created:it.d||DA2.dateStr(),updated:it.d||DA2.dateStr()};
+  }
+  return null;
+};
+DA2.loadNotebook = function(pid,lang){ var v=DA2._parse(DA2._get(DA2.nbKey(pid)),[]); if(!Array.isArray(v)) return []; var out=[]; v.forEach(function(it){ var e=DA2.migrateEntry(it,lang); if(e) out.push(e); }); return out; };
+DA2.saveNotebook = function(pid,nb){ DA2._set(DA2.nbKey(pid),JSON.stringify(nb)); };
+DA2.upsertEntry = function(pid,entry,lang){ var nb=DA2.loadNotebook(pid,lang),found=false; for(var i=0;i<nb.length;i++){ if(nb[i].id===entry.id){ nb[i]=entry; found=true; break; } } if(!found) nb.push(entry); DA2.saveNotebook(pid,nb);
+  /* answer entries are mirrored in the answers store — keep it in sync (deleteEntry already mirrors deletes) */
+  if(entry.game==="heart-questions"){ var a=DA2.loadAnswers(pid),changed=false; a.items.forEach(function(it){ if(it.id===entry.id){ it.text=entry.text; if(entry.updated) it.date=String(entry.updated).slice(0,10); changed=true; } }); if(changed) DA2.saveAnswers(pid,a); }
+  return nb; };
+DA2.deleteEntry = function(pid,id,lang){
+  DA2.saveNotebook(pid,DA2.loadNotebook(pid,lang).filter(function(it){ return it.id!==id; }));
+  /* answer entries are mirrored in the answers store — remove there too */
+  var a=DA2.loadAnswers(pid); var n=a.items.filter(function(it){ return it.id!==id; });
+  if(n.length!==a.items.length){ a.items=n; DA2.saveAnswers(pid,a); }
+  var tr=DA2.loadTree(pid); var c=tr.checkins.filter(function(it){ return it.id!==id; });
+  if(c.length!==tr.checkins.length){ tr.checkins=c; DA2.saveTree(pid,tr); }
+};
+DA2.loadMeta = function(pid){ var m=DA2._parse(DA2._get(DA2.metaKey(pid)),null); if(m&&typeof m==="object"&&Array.isArray(m.xpGranted)) return m; return {version:2,xpGranted:[]}; };
+DA2.saveMeta = function(pid,m){ DA2._set(DA2.metaKey(pid),JSON.stringify(m)); };
+/* ---------- XP ---------- */
+DA2.addXP = function(pid,n){ try{
+  var v=parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; DA2._set(DA2.xpKey(pid),String(v+n));
+  var g=parseInt(DA2._get("kabo_xp")||"0",10)||0; DA2._set("kabo_xp",String(g+n)); /* legacy global total */
+}catch(e){} };
+DA2.getXP = function(pid){ return parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; };
+DA2.getLegacyXP = function(){ return parseInt(DA2._get("kabo_xp")||"0",10)||0; };
+/* +30 ONLY for a NEW declaration (text not already in the notebook, id not granted). */
+DA2.grantXPForDeclaration = function(pid,nb,entry){
+  var dup=false; for(var i=0;i<nb.length;i++){ if(DA2.normText(nb[i].text)===DA2.normText(entry.text)){ dup=true; break; } }
+  if(dup) return 0;
+  var m=DA2.loadMeta(pid); if(m.xpGranted.indexOf(entry.id)>=0) return 0;
+  DA2.addXP(pid,30); m.xpGranted.push(entry.id); DA2.saveMeta(pid,m); return 30;
+};
+
+/* ---------- migration v1 -> v2 (idempotent) ---------- */
+DA2.migrateV1 = function(){
+  if(DA2._get(DA2.SCHEMA_KEY)==="2") return {migrated:false,profileId:DA2.activeProfileId()};
+  var legacyNb=DA2._parse(DA2._get("kabo_dream_notebook"),null);
+  var legacyXp=parseInt(DA2._get("kabo_xp")||"0",10)||0;
+  var legacyPass=DA2._parse(DA2._get("kabo-passport"),null);
+  var legacyDraftW=DA2._get("kabo_wordmaker_draft"), legacyDraftQ=DA2._get("kabo_whyquest_draft");
+  var hasLegacy=(Array.isArray(legacyNb)&&legacyNb.length>0)||legacyXp>0||(legacyPass&&typeof legacyPass==="object"&&Object.keys(legacyPass).length>0)||!!legacyDraftW||!!legacyDraftQ;
+  var profiles=DA2.listProfiles();
+  if(profiles.length===0){
+    var name="わたし"; try{ var rn=DA2._get("kabo_report_name"); if(rn&&DA2.normText(rn)) name=DA2.normText(rn); }catch(e){}
+    var p=DA2.createProfile(name,"🌻");
+    if(hasLegacy){
+      var nb=[]; if(Array.isArray(legacyNb)){ legacyNb.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(e) nb.push(e); }); }
+      if(nb.length) DA2.saveNotebook(p.id,nb);
+      if(legacyXp>0) DA2._set(DA2.xpKey(p.id),String(legacyXp));
+      if(legacyPass&&typeof legacyPass==="object"){ var ps={v:2,stamps:{}}; ["happy","secret","mathmaster","dreamfruit","restart","firstflower","firststep","bigtree"].forEach(function(k){ ps.stamps[k]=legacyPass[k]||null; }); DA2._set(DA2.passportKey(p.id),JSON.stringify(ps)); }
+      if(legacyDraftW) DA2._set(DA2.draftKey(p.id,"wordmaker"),legacyDraftW);
+      if(legacyDraftQ) DA2._set(DA2.draftKey(p.id,"whyquest"),legacyDraftQ);
+    }
+    DA2.setActiveProfile(p.id);
+  } else if(!DA2.activeProfileId()){
+    DA2.setActiveProfile(profiles[0].id);
+  }
+  DA2._set(DA2.SCHEMA_KEY,"2");
+  return {migrated:true,profileId:DA2.activeProfileId()};
+};
+/* ---------- tree store ---------- */
+DA2.emptyTree = function(){ return {v:2,checkins:[],fruitGranted:{},dreamStatus:{},dreamSeeds:{},stamps:{},letters:[],album:[]}; };
+DA2.loadTree = function(pid){ var t=DA2._parse(DA2._get(DA2.treeKey(pid)),null); if(t&&typeof t==="object"&&Array.isArray(t.checkins)) return t; return DA2.emptyTree(); };
+DA2.saveTree = function(pid,t){ DA2._set(DA2.treeKey(pid),JSON.stringify(t)); };
+DA2.LEVEL_DAYS=[0,1,3,7,14,30,90];
+DA2.LEVEL_NAMES=["seed","sprout","young","flower","fruit","bigtree","future"];
+DA2.levelForDays = function(d){ var lv=1; for(var i=0;i<DA2.LEVEL_DAYS.length;i++){ if(d>=DA2.LEVEL_DAYS[i]) lv=i+1; } return lv; };
+DA2.stageForLevel = function(lv){ return lv<=1?1:(lv<=3?2:(lv<=5?3:4)); };
+DA2.checkinsFor = function(t,dreamId){ return t.checkins.filter(function(c){ return c.dreamId===dreamId; }); };
+DA2.leavesFor = function(t,dreamId){ return DA2.checkinsFor(t,dreamId).length; };
+DA2.flowersFor = function(n){ return Math.floor(n/3); };
+DA2.fruitFor = function(n){ return Math.floor(n/7); };
+DA2.distinctDays = function(t){ var s={}; t.checkins.forEach(function(c){ s[c.date]=1; }); return Object.keys(s).length; };
+DA2.totalLeaves = function(t){ return t.checkins.length; };
+DA2.totalFlowers = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.flowersFor(by[k]); } return n; };
+DA2.totalFruit = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.fruitFor(by[k]); } return n; };
+DA2.lastCheckinDate = function(t){ var last=null; t.checkins.forEach(function(c){ if(!last||c.date>last) last=c.date; }); return last; };
+DA2.dreamStatus = function(t,dreamId){ return (t.dreamStatus&&t.dreamStatus[dreamId])||"active"; };
+DA2.setDreamStatus = function(pid,dreamId,status){ var t=DA2.loadTree(pid); t.dreamStatus=t.dreamStatus||{}; t.dreamStatus[dreamId]=status; DA2.saveTree(pid,t); return t; };
+DA2.deleteDream = function(pid,dreamId){ var t=DA2.loadTree(pid); t.checkins=t.checkins.filter(function(c){ return c.dreamId!==dreamId; }); if(t.dreamStatus) delete t.dreamStatus[dreamId]; if(t.dreamSeeds) delete t.dreamSeeds[dreamId]; if(t.fruitGranted) delete t.fruitGranted[dreamId]; DA2.saveTree(pid,t); return t; };
+DA2.linkSeedsToDream = function(pid,dreamId,seedIds){ var t=DA2.loadTree(pid); t.dreamSeeds=t.dreamSeeds||{}; var cur=t.dreamSeeds[dreamId]||[]; seedIds.forEach(function(s){ if(cur.indexOf(s)<0) cur.push(s); }); t.dreamSeeds[dreamId]=cur; DA2.saveTree(pid,t); return t; };
+/* check-in: max 1 leaf per dream per calendar day. Returns a result object.
+   tFn: optional (key, vars) -> string for milestone letter bodies.
+   lang: UI language for the letter entries. */
+DA2.checkIn = function(pid,dreamId,kind,note,dateStr,tFn,lang){
+  var t=DA2.loadTree(pid);
+  dateStr=dateStr||DA2.dateStr();
+  var already=false; t.checkins.forEach(function(c){ if(c.dreamId===dreamId&&c.date===dateStr) already=true; });
+  if(already) return {ok:false,already:true,leaves:DA2.leavesFor(t,dreamId),flowers:DA2.flowersFor(DA2.leavesFor(t,dreamId)),fruit:DA2.fruitFor(DA2.leavesFor(t,dreamId)),xpGranted:0,newFlower:false,newFruit:false,stampsNew:[],lettersNew:[]};
+  var prevLast=DA2.lastCheckinDate(t);
+  var prevLeaves=DA2.leavesFor(t,dreamId);
+  var prevFlowers=DA2.flowersFor(prevLeaves), prevFruit=DA2.fruitFor(prevLeaves);
+  t.checkins.push({id:DA2.newId("chk"),dreamId:dreamId,date:dateStr,kind:kind||"think",note:DA2.normText(note||"")});
+  var leaves=DA2.leavesFor(t,dreamId), flowers=DA2.flowersFor(leaves), fruit=DA2.fruitFor(leaves);
+  var newFlower=flowers>prevFlowers, newFruit=fruit>prevFruit, xpGranted=0;
+  if(newFruit){
+    var granted=t.fruitGranted[dreamId]||0;
+    var add=fruit-granted;
+    if(add>0){ xpGranted=add*10; DA2.addXP(pid,xpGranted); t.fruitGranted[dreamId]=fruit; }
+  }
+  var stampsNew=[];
+  if(t.checkins.length===1 && DA2.grantStamp(pid,"firststep",t)) stampsNew.push("firststep");
+  if(newFlower && DA2.totalFlowers(t)===1 && DA2.grantStamp(pid,"firstflower",t)) stampsNew.push("firstflower");
+  if(newFruit && DA2.totalFruit(t)===1 && DA2.grantStamp(pid,"dreamfruit",t)) stampsNew.push("dreamfruit");
+  if(DA2.levelForDays(DA2.distinctDays(t))>=6 && DA2.grantStamp(pid,"bigtree",t)) stampsNew.push("bigtree");
+  if(prevLast && DA2.daysBetween(prevLast,dateStr)>=14 && DA2.grantStamp(pid,"restart",t)) stampsNew.push("restart");
+  var lettersNew=DA2.checkMilestones(pid,tFn,t,lang||"ja");
+  DA2.saveTree(pid,t);
+  return {ok:true,already:false,leaves:leaves,flowers:flowers,fruit:fruit,xpGranted:xpGranted,newFlower:newFlower,newFruit:newFruit,stampsNew:stampsNew,lettersNew:lettersNew};
+};
+/* ---------- milestones & letters ---------- */
+DA2.MILESTONES=[7,30,90];
+/* tFn: optional (key, vars) -> string for letter bodies. tObj: optional in-memory
+   tree (mutated in place, NOT saved here — caller saves). lang: letter language. */
+DA2.checkMilestones = function(pid,tFn,tObj,lang){
+  var t=tObj||DA2.loadTree(pid);
+  var days=DA2.distinctDays(t);
+  var made=[];
+  DA2.MILESTONES.forEach(function(m){
+    if(days<m) return;
+    var has=false; t.letters.forEach(function(l){ if(l.milestone===m) has=true; });
+    if(has) return;
+    var leaves=DA2.totalLeaves(t);
+    var nb=DA2.loadNotebook(pid,"ja");
+    var dreams=[]; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&dreams.indexOf(e.text)<0) dreams.push(e.text); });
+    var body="";
+    if(typeof tFn==="function"){ body=tFn("letter_"+m+"_body",{days:String(days),leaves:String(leaves),dreams:dreams.slice(0,3).join(" / ")}); }
+    var letter={id:DA2.newId("let"),v:2,game:"dream-tree",lang:lang||"ja",text:body,milestone:m,created:DA2.dateStr(),updated:DA2.dateStr()};
+    t.letters.push(letter);
+    DA2.upsertEntry(pid,letter,lang||"ja");
+    made.push(letter);
+  });
+  if(made.length&&!tObj) DA2.saveTree(pid,t);
+  return made;
+};
+/* ---------- stamps ---------- */
+DA2.loadPassport = function(pid){ var p=DA2._parse(DA2._get(DA2.passportKey(pid)),null); if(p&&typeof p==="object"&&p.stamps) return p; return {v:2,stamps:{}}; };
+DA2.savePassport = function(pid,p){ DA2._set(DA2.passportKey(pid),JSON.stringify(p)); };
+/* tObj: optional in-memory tree (mutated in place, NOT saved here — caller saves).
+   Passport + legacy kabo-passport mirrors are always written. */
+DA2.grantStamp = function(pid,name,tObj){
+  var t=tObj||DA2.loadTree(pid); t.stamps=t.stamps||{};
+  if(t.stamps[name]) return false;
+  var d=DA2.dateStr(); t.stamps[name]=d;
+  if(!tObj) DA2.saveTree(pid,t);
+  var p=DA2.loadPassport(pid); p.stamps[name]=d; DA2.savePassport(pid,p);
+  /* mirror into the legacy kabo-passport object so games/passport.html can read it */
+  var leg=DA2._parse(DA2._get("kabo-passport"),{}); if(!leg||typeof leg!=="object") leg={}; leg[name]=d; DA2._set("kabo-passport",JSON.stringify(leg));
+  return true;
+};
+DA2.hasStamp = function(pid,name){ var t=DA2.loadTree(pid); return !!(t.stamps&&t.stamps[name]); };
+/* ---------- daily answers ---------- */
+DA2.loadAnswers = function(pid){ var a=DA2._parse(DA2._get(DA2.answersKey(pid)),null); if(a&&typeof a==="object"&&Array.isArray(a.items)) return a; return {v:2,items:[]}; };
+DA2.saveAnswers = function(pid,a){ DA2._set(DA2.answersKey(pid),JSON.stringify(a)); };
+DA2.saveAnswer = function(pid,qid,date,text,mode,lang,qtext){
+  var a=DA2.loadAnswers(pid);
+  var entry={id:DA2.newId("ans"),v:2,game:"heart-questions",lang:lang||"ja",text:text,qid:qid,qdate:date,mode:mode||"write",qtext:qtext||"",created:date,updated:date};
+  a.items.push({id:entry.id,qid:qid,date:date,text:text,mode:mode||"write",qtext:qtext||""});
+  DA2.saveAnswers(pid,a);
+  DA2.upsertEntry(pid,entry,lang||"ja");
+  return entry;
+};
+DA2.pastAnswer = function(pid,qid,beforeDate){
+  var a=DA2.loadAnswers(pid),best=null;
+  a.items.forEach(function(it){ if(it.qid!==qid) return; if(beforeDate&&it.date>=beforeDate) return; if(!best||it.date>best.date) best=it; });
+  return best;
+};
+DA2.answeredToday = function(pid,qid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.qid===qid&&it.date===date) hit=true; }); return hit; };
+DA2.todayWater = function(pid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.date===date) hit=true; }); return hit; };
+DA2.todaySun = function(pid,date){ var nb=DA2.loadNotebook(pid,"ja"),hit=false; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&(e.created||"").slice(0,10)===date) hit=true; }); return hit; };
+/* ---------- seeds ---------- */
+DA2.SEEDS=[
+  {id:"kindness",emoji:"❤️",color:"#F48FB1"},
+  {id:"courage",emoji:"🔥",color:"#E57373"},
+  {id:"curiosity",emoji:"🔍",color:"#FFD54F"},
+  {id:"creativity",emoji:"🎨",color:"#BA68C8"},
+  {id:"wisdom",emoji:"📚",color:"#64B5F6"},
+  {id:"friendship",emoji:"🤝",color:"#FFB74D"},
+  {id:"nature",emoji:"🌿",color:"#81C784"},
+  {id:"peace",emoji:"🌏",color:"#4DD0E1"},
+  {id:"challenge",emoji:"⭐",color:"#FFD54F"},
+  {id:"effort",emoji:"💪",color:"#A1887F"},
+  {id:"hope",emoji:"🌈",color:"#B39DDB"},
+  {id:"invention",emoji:"💡",color:"#4DB6AC"}
+];
+DA2.TOPICS=["draw","move","sing","dance","make","cook","read","animals","play","learn","plants","gamemake"];
+DA2.TOPIC_SEEDS={draw:["creativity","hope"],move:["challenge","courage"],sing:["creativity","friendship"],dance:["courage","friendship"],make:["creativity","invention"],cook:["creativity","kindness"],read:["wisdom","curiosity"],animals:["kindness","nature"],play:["friendship","peace"],learn:["wisdom","curiosity"],plants:["nature","effort"],gamemake:["invention","creativity"]};
+DA2.FEELING_SEEDS={excited:["curiosity","challenge","creativity"],happy:["kindness","friendship","hope"],nervous:["courage","challenge"],calm:["peace","nature","kindness"],try:["curiosity","challenge","invention"],dontknow:["hope","curiosity"]};
+DA2.WISH_SEEDS={help:["kindness","peace","friendship"],make:["creativity","invention","curiosity"],better:["effort","challenge","wisdom"],together:["friendship","hope","peace"]};
+DA2.inferSeeds = function(topic,feeling,wish){
+  var score={};
+  [[DA2.TOPIC_SEEDS[topic]],[DA2.FEELING_SEEDS[feeling]],[DA2.WISH_SEEDS[wish]]].forEach(function(list){
+    (list[0]||[]).forEach(function(s){ score[s]=(score[s]||0)+1; });
+  });
+  var order={}; DA2.SEEDS.forEach(function(s,i){ order[s.id]=i; });
+  var ids=Object.keys(score).sort(function(a,b){ if(score[b]!==score[a]) return score[b]-score[a]; return order[a]-order[b]; });
+  return ids.slice(0,3);
+};
+DA2.SEED_TOPICS={kindness:["animals","play"],courage:["move","dance"],curiosity:["learn","read","plants"],creativity:["draw","sing","make","gamemake"],wisdom:["read","learn"],friendship:["play","dance"],nature:["animals","plants"],peace:["play"],challenge:["move","gamemake"],effort:DA2.TOPICS.slice(),hope:DA2.TOPICS.slice(),invention:["make","gamemake","cook"]};
+DA2.SEED_AREAS={kindness:["doctor"],courage:["sport"],curiosity:["undecided"],creativity:["art"],wisdom:["teacher"],friendship:["teacher"],nature:["undecided"],peace:["undecided"],challenge:["sport"],effort:["doctor","teacher","maker","sport","art","undecided"],hope:["doctor","teacher","maker","sport","art","undecided"],invention:["maker"]};
+/* ---------- daily questions ---------- */
+DA2.THEMES=["mon","tue","wed","thu","fri","sat","sun"];
+DA2.weekdayTheme = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return "mon"; var w=(d.getDay()+6)%7; return DA2.THEMES[w]; };
+DA2.questionForDate = function(dateStr,perTheme){
+  perTheme=perTheme||4;
+  var theme=DA2.weekdayTheme(dateStr);
+  var weekIdx=Math.floor(DA2.daysSinceEpoch(dateStr)/7)%perTheme;
+  return {qid:"q_"+theme+"_"+("0"+(weekIdx+1)).slice(-2),theme:theme,index:weekIdx};
+};
+DA2.nextQuestion = function(qid,perTheme){
+  perTheme=perTheme||4;
+  var m=/^q_(mon|tue|wed|thu|fri|sat|sun)_(\d+)$/.exec(qid||"");
+  if(!m) return null;
+  var idx=(parseInt(m[2],10))%perTheme;
+  return {qid:"q_"+m[1]+"_"+("0"+(idx+1)).slice(-2),theme:m[1],index:idx};
+};
+
+/* ---------- backup / restore (whole profile) ---------- */
+DA2.exportAll = function(pid){
+  return {version:2,app:"kabochamon-dream-academy",exported:DA2.nowISO(),
+    profile:DA2.activeProfile(),
+    notebook:DA2.loadNotebook(pid,"ja"),
+    tree:DA2.loadTree(pid),
+    answers:DA2.loadAnswers(pid),
+    xp:DA2.getXP(pid),
+    passport:DA2.loadPassport(pid),
+    meta:DA2.loadMeta(pid)};
+};
+DA2.importAll = function(pid,data){
+  if(!data||typeof data!=="object") return -1;
+  var added=0,skipped=0;
+  /* v1 backup compatibility: Phase 1 exports used {version:1, entries:[...]} */
+  if(!Array.isArray(data.notebook)&&Array.isArray(data.entries)) data.notebook=data.entries;
+  if(Array.isArray(data.notebook)){
+    var nb=DA2.loadNotebook(pid,"ja"),ids={}; nb.forEach(function(it){ ids[it.id]=1; });
+    data.notebook.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(!e) return; if(ids[e.id]){ skipped++; return; } ids[e.id]=1; nb.push(e); added++; });
+    if(added) DA2.saveNotebook(pid,nb);
+  }
+  if(data.tree&&typeof data.tree==="object"&&Array.isArray(data.tree.checkins)){
+    var t=DA2.loadTree(pid),cids={}; t.checkins.forEach(function(c){ cids[c.id]=1; });
+    data.tree.checkins.forEach(function(c){ if(!c||!c.id||cids[c.id]) return; cids[c.id]=1; t.checkins.push(c); });
+    if(data.tree.fruitGranted) t.fruitGranted=data.tree.fruitGranted;
+    if(data.tree.dreamStatus) t.dreamStatus=data.tree.dreamStatus;
+    if(data.tree.dreamSeeds) t.dreamSeeds=data.tree.dreamSeeds;
+    DA2.saveTree(pid,t);
+  }
+  if(data.answers&&typeof data.answers==="object"&&Array.isArray(data.answers.items)){
+    var a=DA2.loadAnswers(pid),aids={}; a.items.forEach(function(it){ aids[it.id]=1; });
+    data.answers.items.forEach(function(it){ if(!it||!it.id||aids[it.id]) return; aids[it.id]=1; a.items.push(it); });
+    DA2.saveAnswers(pid,a);
+  }
+  if(data.passport&&typeof data.passport==="object"&&data.passport.stamps){
+    var p=DA2.loadPassport(pid);
+    for(var k in data.passport.stamps){ if(data.passport.stamps[k]&&!p.stamps[k]) p.stamps[k]=data.passport.stamps[k]; }
+    DA2.savePassport(pid,p);
+  }
+  return added;
+};
+/* ---------- profile bar (DOM helper) ----------
+   Three states: (1) one profile, active -> name chip + switch button;
+   (2) several profiles, active -> chip + switch + exit-to-selection;
+   (3) no active profile -> full chooser (list + create) rendered inline. */
+DA2.renderProfileBar = function(box,STR,LANG,onChange){
+  if(!box||typeof document==="undefined") return;
+  var profiles=DA2.listProfiles();
+  var active=DA2.activeProfile();
+  function esc(s){ return DA2.escapeHtml(s); }
+  function chooserHTML(){
+    var h='<div style="text-align:left"><div style="font-weight:900;color:#B25F0E;margin-bottom:8px">'+esc(DA2.t(STR,LANG,"profile_h"))+'</div>';
+    profiles.forEach(function(p){
+      h+='<button data-pid="'+esc(p.id)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:800;padding:12px;border:3px solid #FFD9A8;border-radius:14px;background:'+(active&&p.id===active.id?"#FFE1B8":"#fff")+';color:#5A3E2B;cursor:pointer;margin-bottom:8px">'+esc(p.avatar||"🌻")+" "+esc(p.name)+'</button>';
+    });
+    h+='<div style="margin-top:6px"><input id="da2NewName" placeholder="'+esc(DA2.t(STR,LANG,"profile_name_ph"))+'" style="font:inherit;font-size:16px;padding:9px 12px;border:2px solid #FFD9A8;border-radius:12px;width:62%"> <button id="da2NewBtn" style="font:inherit;font-size:16px;font-weight:800;padding:9px 16px;border-radius:999px;border:none;background:#FF8A1E;color:#fff;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_create"))+'</button></div>';
+    h+='<div style="font-size:14px;color:#8a6a4a;margin-top:8px">'+esc(DA2.t(STR,LANG,"profile_hint"))+'</div></div>';
+    return h;
+  }
+  function wireChooser(){
+    box.querySelectorAll("button[data-pid]").forEach(function(b){ b.addEventListener("click",function(){ DA2.setActiveProfile(b.getAttribute("data-pid")); if(typeof onChange==="function") onChange(); else location.reload(); }); });
+    var nb=document.getElementById("da2NewBtn");
+    if(nb) nb.addEventListener("click",function(){ var inp=document.getElementById("da2NewName"); var nm=inp?inp.value:""; var p=DA2.createProfile(nm,"🌻"); DA2.setActiveProfile(p.id); if(typeof onChange==="function") onChange(); else location.reload(); });
+  }
+  if(!active){
+    box.innerHTML=chooserHTML();
+    wireChooser();
+    return;
+  }
+  var h='<div style="font-size:15px;color:#8a6a4a">🌻 '+esc(active.name)+' <button id="da2ProfSwitch" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_switch"))+'</button>';
+  if(profiles.length>1) h+=' <button id="da2ProfExit" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px dashed #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_exit"))+'</button>';
+  h+='</div>';
+  box.innerHTML=h;
+  var ex=document.getElementById("da2ProfExit");
+  if(ex) ex.addEventListener("click",function(){ DA2.setActiveProfile(null); location.reload(); });
+  var sw=document.getElementById("da2ProfSwitch");
+  if(sw) sw.addEventListener("click",function(){ box.innerHTML=chooserHTML(); wireChooser(); });
+};
+if(typeof module!=="undefined"&&module.exports){ module.exports=DA2; }
+if(typeof window!=="undefined"){ window.DA2=DA2; }
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>
 /* ---- i18n (ja/en/km/zh) ----
    NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
    need teacher check before they are treated as final. Japanese wording is
    in the user's own style.
    STR is built at build time from kabochamon-games-i18n/dream-academy-common.json
    (shared UI strings, single source of truth) + word-maker-strings.json. */
-var STR={"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_join":{"en":"To do that, {a}","ja":"そのために、{a}","km":"ដើម្បីធ្វើដូច្នេះ, {a}","zh":"为了做到这一点，{a}"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_title":{"en":"🌟 My Dream Declaration","ja":"🌟 わたしの夢の宣言","km":"🌟 ការប្រកាសក្តីសុបិនរបស់ខ្ញុំ","zh":"🌟 我的梦想宣言"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"end_h":{"en":"🌱🎃 Your Dream Declaration is ready!","ja":"🌱🎃 夢の宣言ができた！","km":"🌱🎃 ការប្រកាសក្តីសុបិនរបស់អ្នកបានរួចរាល់ហើយ!","zh":"🌱🎃 梦想宣言完成啦！"},"end_p":{"en":"A small “I love it” grew into a big dream. A little every day, one step at a time. Kabochamon is always cheering for you!","ja":"小さな「好き」が、大きな夢になったよ。毎日少しずつ、一歩ずつ進もう。カボチャモンはいつも応援しているよ！","km":"«ចូលចិត្ត» តូចមួយបានរីកធំទៅជាក្តីសុបិនដ៏ធំ។ រាល់ថ្ងៃបន្តិចម្ដងៗ មួយជំហានម្ដងៗ។ កាបូឆាម៉ុនតែងតែគាំទ្រអ្នកជានិច្ច!","zh":"小小的“喜欢”长成了大大的梦想。每天一点点，一步一步前进吧。南瓜萌会一直为你加油！"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"game_short":{"en":"Magic Word Maker","ja":"魔法の言葉メーカー","km":"អ្នកបង្កើតពាក្យវេទមន្ត","zh":"魔法词语制造机"},"grow_label":{"en":"Your word is growing!","ja":"ことばが育っているよ！","km":"ពាក្យរបស់អ្នកកំពុងរីកធំ!","zh":"你的词语正在成长！"},"grown_h":{"en":"Your word so far:","ja":"ここまでのことば：","km":"ពាក្យរបស់អ្នករហូតមកដល់ពេលនេះ៖","zh":"到目前为止的话语："},"guide1":{"en":"That excited feeling is the seed of your dream!","ja":"わくわくする気持ちが、夢のタネだよ！","km":"អារម្មណ៍រំភើបនោះគឺជាគ្រាប់ពូជនៃក្តីសុបិនរបស់អ្នក!","zh":"那份兴奋的心情，就是梦想的种子！"},"guide2":{"en":"The person you want to become — wonderful!","ja":"なりたい自分、すてきだね！","km":"ខ្លួនអ្នកដែលអ្នកចង់ក្លាយជា — អស្ចារ្យណាស់!","zh":"想成为的自己，真棒！"},"guide3":{"en":"It's getting more and more specific!","ja":"もっとくわしくなってきたね！","km":"វាកាន់តែច្បាស់ឡើងៗហើយ!","zh":"越来越具体啦！"},"guide4":{"en":"That reason is so kind!","ja":"その理由、とってもやさしいね！","km":"ហេតុផលនោះមានចិត្តល្អណាស់!","zh":"这个理由，真温柔！"},"guide5":{"en":"Let's decide your very first step!","ja":"さいごの一歩を決めよう！","km":"តោះសម្រេចចិត្តជំហានដំបូងរបស់អ្នក!","zh":"来决定你的第一步吧！"},"h1":{"en":"🌱 Kabochamon Magic Word Maker","ja":"🌱 カボチャモン 魔法の言葉メーカー","km":"🌱 កាបូឆាម៉ុន៖ អ្នកបង្កើតពាក្យវេទមន្ត","zh":"🌱 南瓜萌魔法词语制造机"},"how1":{"en":"There are 5 levels — go one by one.","ja":"5つのレベルを、1つずつ進んでいくよ。","km":"មាន ៥ កម្រិត — តោះធ្វើម្តងមួយៗ។","zh":"一共有5级，一级一级前进吧。"},"how2":{"en":"Each time your word grows, the plant grows too. At the end, a pumpkin appears!","ja":"ことばが育つたびに、植物も大きくなるよ。さいごにカボチャがなるよ！","km":"រាល់ពេលពាក្យរបស់អ្នករីកធំ រុក្ខជាតិក៏រីកធំដែរ។ នៅទីបញ្ចប់ ល្ពៅនឹងលេចឡើង!","zh":"词语每长大一次，植物也会长大一点。最后会长出南瓜哦！"},"how3":{"en":"Your finished declaration is saved in your dream notebook — on this device only. It is never sent to anyone.","ja":"できた宣言は、ゆめノートに保存されるよ。だれにも送らないよ。","km":"ការប្រកាសដែលបានធ្វើរួចនឹងត្រូវរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក — នៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"完成的宣言会保存在你的梦想笔记本里——只存在这台设备上，不会发给任何人。"},"l1_name":{"en":"Level 1 · What you love","ja":"レベル1・好きなこと","km":"កម្រិត ១ · អ្វីដែលអ្នកចូលចិត្ត","zh":"第1级·喜欢的事"},"l1_tpl":{"en":"I love {topic}!","ja":"{topic}が好き！","km":"ខ្ញុំចូលចិត្ត{topic}!","zh":"我喜欢{topic}！"},"l2_animals_0":{"en":"I want to become friends with animals!","ja":"動物と仲良くなりたい！","km":"ខ្ញុំចង់រាប់អានជាមួយសត្វ!","zh":"我想和动物成为好朋友！"},"l2_animals_1":{"en":"I want to play happily with animals!","ja":"動物と楽しく遊びたい！","km":"ខ្ញុំចង់លេងជាមួយសត្វយ៉ាងសប្បាយ!","zh":"我想和动物开心地玩！"},"l2_animals_2":{"en":"I want to become an animal master!","ja":"動物の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញខាងសត្វ!","zh":"我想成为动物达人！"},"l2_cook_0":{"en":"I want to get better at cooking!","ja":"料理が上手になりたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបឲ្យបានល្អ!","zh":"我想把饭做得更好！"},"l2_cook_1":{"en":"I want everyone to taste my yummy cooking!","ja":"おいしい料理をみんなに食べさせたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាបានភ្លក់ម្ហូបឆ្ងាញ់របស់ខ្ញុំ!","zh":"我想让大家尝尝我做的美味料理！"},"l2_cook_2":{"en":"I want to become a cooking master!","ja":"料理の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើម្ហូប!","zh":"我想成为料理达人！"},"l2_dance_0":{"en":"I want to get better at dancing!","ja":"ダンスが上手になりたい！","km":"ខ្ញុំចង់រាំឲ្យបានល្អ!","zh":"我想把舞跳得更好！"},"l2_dance_1":{"en":"I want to dance happily with everyone!","ja":"みんなと楽しく踊りたい！","km":"ខ្ញុំចង់រាំយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地跳舞！"},"l2_dance_2":{"en":"I want to become a dance master!","ja":"ダンスの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញរាំ!","zh":"我想成为跳舞达人！"},"l2_draw_0":{"en":"I want to get better at drawing!","ja":"絵が上手になりたい！","km":"ខ្ញុំចង់គូររូបឲ្យបានល្អ!","zh":"我想把画画得更好！"},"l2_draw_1":{"en":"I want to make everyone smile with my drawings!","ja":"絵でみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយរូបគំនូររបស់ខ្ញុំ!","zh":"我想用画画让大家露出笑容！"},"l2_draw_2":{"en":"I want to become a drawing master!","ja":"絵の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញគូររូប!","zh":"我想成为画画达人！"},"l2_gamemake_0":{"en":"I want to get better at making games!","ja":"ゲーム作りが上手になりたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមឲ្យបានល្អ!","zh":"我想把做游戏练得更好！"},"l2_gamemake_1":{"en":"I want everyone to enjoy the games I make!","ja":"作ったゲームでみんなを楽しませたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាសប្បាយជាមួយហ្គេមដែលខ្ញុំធ្វើ!","zh":"我想让大家都喜欢玩我做的游戏！"},"l2_gamemake_2":{"en":"I want to become a game-making master!","ja":"ゲーム作りの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើហ្គេម!","zh":"我想成为做游戏达人！"},"l2_learn_0":{"en":"I want to know all kinds of things!","ja":"いろんなことを知りたい！","km":"ខ្ញុំចង់ដឹងអ្វីៗជាច្រើន!","zh":"我想知道各种各样的事情！"},"l2_learn_1":{"en":"I want to teach everyone what I learn!","ja":"知ったことをみんなに教えたい！","km":"ខ្ញុំចង់បង្រៀនអ្នកគ្រប់គ្នាអំពីអ្វីដែលខ្ញុំបានដឹង!","zh":"我想把学到的东西教给大家！"},"l2_learn_2":{"en":"I want to become a wise professor!","ja":"物知り博士になりたい！","km":"ខ្ញុំចង់ក្លាយជាសាស្ត្រាចារ្យដែលដឹងច្រើន!","zh":"我想成为知识渊博的博士！"},"l2_make_0":{"en":"I want to get better at making things!","ja":"作るのが上手になりたい！","km":"ខ្ញុំចង់ធ្វើរបស់ឲ្យបានល្អ!","zh":"我想把做东西练得更好！"},"l2_make_1":{"en":"I want to surprise everyone with what I make!","ja":"作ったものでみんなをびっくりさせたい！","km":"ខ្ញុំចង់ធ្វើឲ្យអ្នកគ្រប់គ្នាភ្ញាក់ផ្អើលដោយរបស់ដែលខ្ញុំធ្វើ!","zh":"我想用我做的东西让大家大吃一惊！"},"l2_make_2":{"en":"I want to become a making master!","ja":"ものづくりの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើរបស់!","zh":"我想成为手工达人！"},"l2_move_0":{"en":"I want to run faster!","ja":"走るのが速くなりたい！","km":"ខ្ញុំចង់រត់ឲ្យលឿន!","zh":"我想跑得更快！"},"l2_move_1":{"en":"I want to play energetically with everyone!","ja":"みんなと元気に遊びたい！","km":"ខ្ញុំចង់លេងយ៉ាងស្វាហាប់ជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起精力充沛地玩！"},"l2_move_2":{"en":"I want to become a sports master!","ja":"スポーツの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញកីឡា!","zh":"我想成为运动达人！"},"l2_name":{"en":"Level 2 · Your wish","ja":"レベル2・願い","km":"កម្រិត ២ · បំណងរបស់អ្នក","zh":"第2级·愿望"},"l2_plants_0":{"en":"I want to get good at growing plants!","ja":"植物を上手に育てたい！","km":"ខ្ញុំចង់ដាំរុក្ខជាតិឲ្យបានល្អ!","zh":"我想把植物种得更好！"},"l2_plants_1":{"en":"I want to show everyone the flowers and vegetables I grow!","ja":"育てた花や野菜をみんなに見せたい！","km":"ខ្ញុំចង់បង្ហាញអ្នកគ្រប់គ្នានូវផ្កា និងបន្លែដែលខ្ញុំដាំ!","zh":"我想把我种的花和蔬菜给大家看！"},"l2_plants_2":{"en":"I want to become a plant master!","ja":"植物の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញដាំរុក្ខជាតិ!","zh":"我想成为种植物达人！"},"l2_play_0":{"en":"I want to become a master of play!","ja":"遊びの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញលេង!","zh":"我想成为玩的高手！"},"l2_play_1":{"en":"I want to play happily with everyone!","ja":"みんなと仲良く遊びたい！","km":"ខ្ញុំចង់លេងយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地玩！"},"l2_play_2":{"en":"I want to become someone who can get along with anyone!","ja":"だれとでも仲良くなれる人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកដែលអាចរាប់អានជាមួយអ្នកណាក៏បាន!","zh":"我想成为能和任何人成为好朋友的人！"},"l2_read_0":{"en":"I want to read lots of books!","ja":"本をたくさん読みたい！","km":"ខ្ញុំចង់អានសៀវភៅជាច្រើន!","zh":"我想读很多书！"},"l2_read_1":{"en":"I want to share how fun books are with everyone!","ja":"本の面白さをみんなに伝えたい！","km":"ខ្ញុំចង់ចែករំលែកភាពសប្បាយនៃសៀវភៅទៅអ្នកគ្រប់គ្នា!","zh":"我想把书的有趣分享给大家！"},"l2_read_2":{"en":"I want to become a book master!","ja":"本の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញអានសៀវភៅ!","zh":"我想成为读书达人！"},"l2_sing_0":{"en":"I want to get better at singing!","ja":"歌が上手になりたい！","km":"ខ្ញុំចង់ច្រៀងឲ្យបានល្អ!","zh":"我想把歌唱得更好！"},"l2_sing_1":{"en":"I want to sing happily with everyone!","ja":"みんなと楽しく歌いたい！","km":"ខ្ញុំចង់ច្រៀងយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地唱歌！"},"l2_sing_2":{"en":"I want to become a singing master!","ja":"歌の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញច្រៀង!","zh":"我想成为唱歌达人！"},"l2g_0":{"en":"I want to get better at it!","ja":"もっと上手になりたい！","km":"ខ្ញុំចង់ធ្វើវាឲ្យបានល្អជាងនេះ!","zh":"我想把它练得更好！"},"l2g_1":{"en":"I want to enjoy it with everyone!","ja":"みんなと楽しみたい！","km":"ខ្ញុំចង់សប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起享受它！"},"l2g_2":{"en":"I want to try new things with it!","ja":"新しいことにちょうせんしたい！","km":"ខ្ញុំចង់សាកល្បងរឿងថ្មីៗជាមួយវា!","zh":"我想用它尝试新事物！"},"l3_name":{"en":"Level 3 · A specific dream","ja":"レベル3・具体的な夢","km":"កម្រិត ៣ · ក្តីសុបិនច្បាស់លាស់","zh":"第3级·具体的梦想"},"l3a_animals_0":{"en":"I want to become friends with a dog!","ja":"犬と仲良くなりたい！","km":"ខ្ញុំចង់រាប់អានជាមួយឆ្កែ!","zh":"我想和狗狗成为好朋友！"},"l3a_animals_1":{"en":"I want to learn to take care of animals!","ja":"動物のお世話ができるようになりたい！","km":"ខ្ញុំចង់រៀនថែទាំសត្វបាន!","zh":"我想学会照顾动物！"},"l3a_animals_2":{"en":"I want to know a lot about animals!","ja":"動物のことがくわしく知りたい！","km":"ខ្ញុំចង់ដឹងច្រើនអំពីសត្វ!","zh":"我想详细了解动物！"},"l3a_cook_0":{"en":"I want to make yummy sweets!","ja":"おいしいお菓子を作りたい！","km":"ខ្ញុំចង់ធ្វើនំឆ្ងាញ់!","zh":"我想做美味的点心！"},"l3a_cook_1":{"en":"I want to cook dinner for my family!","ja":"家族のためにごはんを作りたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបសម្រាប់គ្រួសាររបស់ខ្ញុំ!","zh":"我想为家人做饭！"},"l3a_cook_2":{"en":"I want to cook a pumpkin dish!","ja":"カボチャの料理を作りたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបពីល្ពៅ!","zh":"我想做一道南瓜料理！"},"l3a_dance_0":{"en":"I want to dance really cool!","ja":"かっこよく踊れるようになりたい！","km":"ខ្ញុំចង់រាំឲ្យបានស្អាត!","zh":"我想跳得很帅！"},"l3a_dance_1":{"en":"I want to dance in front of everyone!","ja":"みんなの前で踊れるようになりたい！","km":"ខ្ញុំចង់រាំនៅមុខអ្នកគ្រប់គ្នាបាន!","zh":"我想能在大家面前跳舞！"},"l3a_dance_2":{"en":"I want to make up a new dance!","ja":"新しいダンスを考えたい！","km":"ខ្ញុំចង់បង្កើតក្បាច់រាំថ្មី!","zh":"我想编一支新舞蹈！"},"l3a_draw_0":{"en":"I want to draw animals well!","ja":"動物の絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបសត្វឲ្យបានល្អ!","zh":"我想把动物的画画好！"},"l3a_draw_1":{"en":"I want to draw Kabochamon well!","ja":"カボチャモンの絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបកាបូឆាម៉ុនឲ្យបានល្អ!","zh":"我想把南瓜萌的画画好！"},"l3a_draw_2":{"en":"I want to draw my family well!","ja":"家族の絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបគ្រួសាររបស់ខ្ញុំឲ្យបានល្អ!","zh":"我想把家人的画画好！"},"l3a_gamemake_0":{"en":"I want to make my own game!","ja":"自分のゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមរបស់ខ្ញុំផ្ទាល់!","zh":"我想做一个属于自己的游戏！"},"l3a_gamemake_1":{"en":"I want to make a game my friends can play!","ja":"友だちが遊べるゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមដែលមិត្តភក្តិរបស់ខ្ញុំអាចលេងបាន!","zh":"我想做一个朋友们能玩的游戏！"},"l3a_gamemake_2":{"en":"I want to make a Kabochamon game!","ja":"カボチャモンのゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមកាបូឆាម៉ុន!","zh":"我想做一个南瓜萌的游戏！"},"l3a_learn_0":{"en":"I want to introduce myself in English!","ja":"英語で自己紹介ができるようになりたい！","km":"ខ្ញុំចង់ណែនាំខ្លួនជាភាសាអង់គ្លេសបាន!","zh":"我想能用英语做自我介绍！"},"l3a_learn_1":{"en":"I want to know a lot about dinosaurs!","ja":"恐竜のことをくわしく知りたい！","km":"ខ្ញុំចង់ដឹងច្រើនអំពីដាយណូស័រ!","zh":"我想详细了解恐龙！"},"l3a_learn_2":{"en":"I want to know about stars and space!","ja":"星や宇宙のことを知りたい！","km":"ខ្ញុំចង់ដឹងអំពីផ្កាយ និងអវកាស!","zh":"我想了解星星和宇宙！"},"l3a_make_0":{"en":"I want to make a cool toy!","ja":"かっこいいおもちゃを作りたい！","km":"ខ្ញុំចង់ធ្វើប្រដាប់ក្មេងលេងដ៏ល្អ!","zh":"我想做一个很酷的玩具！"},"l3a_make_1":{"en":"I want to make a Kabochamon doll!","ja":"カボチャモンの人形を作りたい！","km":"ខ្ញុំចង់ធ្វើតុក្កតាកាបូឆាម៉ុន!","zh":"我想做一个南瓜萌玩偶！"},"l3a_make_2":{"en":"I want to make something that moves!","ja":"動くものを作りたい！","km":"ខ្ញុំចង់ធ្វើរបស់ដែលអាចរំកិលបាន!","zh":"我想做一个会动的东西！"},"l3a_move_0":{"en":"I want to get good at soccer!","ja":"サッカーが上手になりたい！","km":"ខ្ញុំចង់លេងបាល់ទាត់ឲ្យបានល្អ!","zh":"我想把足球踢好！"},"l3a_move_1":{"en":"I want to come first in a running race!","ja":"かけっこで1番になりたい！","km":"ខ្ញុំចង់ឈ្នះលេខ ១ ក្នុងការប្រណាំងរត់!","zh":"我想在跑步比赛中得第一！"},"l3a_move_2":{"en":"I want to learn to swim!","ja":"泳げるようになりたい！","km":"ខ្ញុំចង់រៀនហែលទឹកបាន!","zh":"我想学会游泳！"},"l3a_plants_0":{"en":"I want to grow a big pumpkin!","ja":"大きなカボチャを育てたい！","km":"ខ្ញុំចង់ដាំល្ពៅធំមួយ!","zh":"我想种一个大南瓜！"},"l3a_plants_1":{"en":"I want to grow lots of flowers!","ja":"花をたくさん咲かせたい！","km":"ខ្ញុំចង់ដាំផ្កាឲ្យរីកច្រើន!","zh":"我想让很多花开！"},"l3a_plants_2":{"en":"I want to grow vegetables and eat them!","ja":"野菜を育てて食べたい！","km":"ខ្ញុំចង់ដាំបន្លែ ហើយញ៉ាំវា!","zh":"我想种蔬菜然后吃掉它们！"},"l3a_play_0":{"en":"I want to think up a new game to play!","ja":"新しい遊びを考えたい！","km":"ខ្ញុំចង់គិតរកល្បែងថ្មី!","zh":"我想想出一个新游戏！"},"l3a_play_1":{"en":"I want to become someone who can get along with anyone!","ja":"だれとでも仲良くなれる人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកដែលអាចរាប់អានជាមួយអ្នកណាក៏បាន!","zh":"我想成为能和任何人成为好朋友的人！"},"l3a_play_2":{"en":"I want to make up the rules of a game!","ja":"遊びのルールを考えたい！","km":"ខ្ញុំចង់គិតរកច្បាប់លេង!","zh":"我想制定游戏规则！"},"l3a_read_0":{"en":"I want to finish one thick book!","ja":"分厚い本を1冊読みきりたい！","km":"ខ្ញុំចង់អានសៀវភៅក្រាស់មួយក្បាលឲ្យចប់!","zh":"我想读完一本厚厚的书！"},"l3a_read_1":{"en":"I want to read English books!","ja":"英語の本を読めるようになりたい！","km":"ខ្ញុំចង់អានសៀវភៅភាសាអង់គ្លេសបាន!","zh":"我想能读英语书！"},"l3a_read_2":{"en":"I want to read lots of library books!","ja":"図書館の本をたくさん読みたい！","km":"ខ្ញុំចង់អានសៀវភៅបណ្ណាល័យជាច្រើន!","zh":"我想读很多图书馆的书！"},"l3a_sing_0":{"en":"I want to sing in front of everyone!","ja":"みんなの前で歌えるようになりたい！","km":"ខ្ញុំចង់ច្រៀងនៅមុខអ្នកគ្រប់គ្នាបាន!","zh":"我想能在大家面前唱歌！"},"l3a_sing_1":{"en":"I want to sing an English song!","ja":"英語の歌を歌えるようになりたい！","km":"ខ្ញុំចង់ច្រៀងបទភាសាអង់គ្លេសបាន!","zh":"我想能唱一首英语歌！"},"l3a_sing_2":{"en":"I want to make my own song!","ja":"自分の歌を作りたい！","km":"ខ្ញុំចង់បង្កើតបទចម្រៀងរបស់ខ្ញុំផ្ទាល់!","zh":"我想创作属于自己的歌！"},"l3b_animals_0":{"en":"I want to play happily with animals!","ja":"動物と一緒に楽しく遊びたい！","km":"ខ្ញុំចង់លេងជាមួយសត្វយ៉ាងសប្បាយ!","zh":"我想和动物一起开心地玩！"},"l3b_animals_1":{"en":"I want to go see animals with everyone!","ja":"みんなで動物を見に行きたい！","km":"ខ្ញុំចង់ទៅមើលសត្វជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起去看动物！"},"l3b_animals_2":{"en":"I want to tell everyone how fun animals are!","ja":"動物の面白さをみんなに伝えたい！","km":"ខ្ញុំចង់ប្រាប់អ្នកគ្រប់គ្នាអំពីភាពសប្បាយនៃសត្វ!","zh":"我想把动物的有趣告诉大家！"},"l3b_cook_0":{"en":"I want to cook together with everyone!","ja":"みんなで料理して楽しみたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起做饭！"},"l3b_cook_1":{"en":"I want to eat the sweets I made together with everyone!","ja":"作ったお菓子をみんなで食べたい！","km":"ខ្ញុំចង់ញ៉ាំនំដែលខ្ញុំធ្វើជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起吃我做的点心！"},"l3b_cook_2":{"en":"I want to make everyone smile with cooking!","ja":"料理でみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយម្ហូបរបស់ខ្ញុំ!","zh":"我想用料理让大家露出笑容！"},"l3b_dance_0":{"en":"I want to dance together with everyone!","ja":"みんなで踊って楽しみたい！","km":"ខ្ញុំចង់រាំជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起跳舞！"},"l3b_dance_1":{"en":"I want to enjoy dancing with my friends!","ja":"友だちとダンスを楽しみたい！","km":"ខ្ញុំចង់រាំយ៉ាងសប្បាយជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起享受跳舞！"},"l3b_dance_2":{"en":"I want to make everyone smile by dancing!","ja":"踊ってみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយការរាំរបស់ខ្ញុំ!","zh":"我想用跳舞让大家露出笑容！"},"l3b_draw_0":{"en":"I want to enjoy drawing together with my friends!","ja":"友だちと一緒に絵を描いて楽しみたい！","km":"ខ្ញុំចង់គូររូបជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起画画！"},"l3b_draw_1":{"en":"I want to draw one big picture together with everyone!","ja":"みんなで大きな絵を描きたい！","km":"ខ្ញុំចង់គូររូបធំមួយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起画一幅大画！"},"l3b_draw_2":{"en":"I want to make everyone smile with my drawings!","ja":"絵を描いて、みんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយរូបគំនូររបស់ខ្ញុំ!","zh":"我想用画画让大家露出笑容！"},"l3b_gamemake_0":{"en":"I want to enjoy making games with my friends!","ja":"友だちとゲームを作って楽しみたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起做游戏！"},"l3b_gamemake_1":{"en":"I want to play the game I made together with everyone!","ja":"作ったゲームをみんなで遊びたい！","km":"ខ្ញុំចង់លេងហ្គេមដែលខ្ញុំធ្វើជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起玩我做的游戏！"},"l3b_gamemake_2":{"en":"I want to make everyone smile with games!","ja":"ゲームでみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយហ្គេមរបស់ខ្ញុំ!","zh":"我想用游戏让大家露出笑容！"},"l3b_learn_0":{"en":"I want to learn new things together with my friends!","ja":"友だちと一緒に新しいことを知りたい！","km":"ខ្ញុំចង់រៀនអ្វីថ្មីៗជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起学习新知识！"},"l3b_learn_1":{"en":"I want to tell everyone what I learned!","ja":"知ったことをみんなに話したい！","km":"ខ្ញុំចង់ប្រាប់អ្នកគ្រប់គ្នាអំពីអ្វីដែលខ្ញុំបានដឹង!","zh":"我想把学到的东西讲给大家听！"},"l3b_learn_2":{"en":"I want to enjoy quizzes together with everyone!","ja":"みんなでクイズを楽しみたい！","km":"ខ្ញុំចង់លេងសំណួរជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起开心地玩问答！"},"l3b_make_0":{"en":"I want to enjoy making things together with my friends!","ja":"友だちと一緒にものを作って楽しみたい！","km":"ខ្ញុំចង់ធ្វើរបស់ជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起做东西！"},"l3b_make_1":{"en":"I want everyone to use the things I made!","ja":"作ったものをみんなで使いたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាប្រើរបស់ដែលខ្ញុំធ្វើ!","zh":"我想让大家一起用我做的东西！"},"l3b_make_2":{"en":"I want to make one big thing together with everyone!","ja":"みんなで大きなものを作りたい！","km":"ខ្ញុំចង់ធ្វើរបស់ធំមួយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起做一个大东西！"},"l3b_move_0":{"en":"I want to enjoy running together with my friends!","ja":"友だちと一緒に走って楽しみたい！","km":"ខ្ញុំចង់រត់ជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起开心地跑步！"},"l3b_move_1":{"en":"I want to enjoy sports together with everyone!","ja":"みんなでスポーツを楽しみたい！","km":"ខ្ញុំចង់លេងកីឡាជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起享受运动！"},"l3b_move_2":{"en":"I want to play with everyone full of energy!","ja":"元気いっぱい、みんなと遊びたい！","km":"ខ្ញុំចង់លេងជាមួយអ្នកគ្រប់គ្នាដោយកម្លាំងពេញខ្លួន!","zh":"我想精力充沛地和大家一起玩！"},"l3b_plants_0":{"en":"I want to enjoy growing plants together with everyone!","ja":"みんなで植物を育てて楽しみたい！","km":"ខ្ញុំចង់ដាំរុក្ខជាតិជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起种植物！"},"l3b_plants_1":{"en":"I want to give the flowers I grew to everyone!","ja":"育てた花をみんなにプレゼントしたい！","km":"ខ្ញុំចង់ឲ្យផ្កាដែលខ្ញុំដាំជាអំណោយដល់អ្នកគ្រប់គ្នា!","zh":"我想把我种的花送给大家！"},"l3b_plants_2":{"en":"I want to grow pumpkins together with everyone!","ja":"みんなでカボチャを育てたい！","km":"ខ្ញុំចង់ដាំល្ពៅជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起种南瓜！"},"l3b_play_0":{"en":"I want to enjoy games together with my friends!","ja":"友だちと一緒にゲームを楽しみたい！","km":"ខ្ញុំចង់លេងហ្គេមជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起开心地玩游戏！"},"l3b_play_1":{"en":"I want to sing and dance with everyone!","ja":"みんなで歌ったり踊ったりしたい！","km":"ខ្ញុំចង់ច្រៀង និងរាំជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起唱歌跳舞！"},"l3b_play_2":{"en":"I want to help friends who are in trouble!","ja":"困っている友だちを助けたい！","km":"ខ្ញុំចង់ជួយមិត្តភក្តិដែលមានបញ្ហា!","zh":"我想帮助有困难的朋友！"},"l3b_read_0":{"en":"I want to enjoy talking about books with my friends!","ja":"友だちと本の話をして楽しみたい！","km":"ខ្ញុំចង់និយាយអំពីសៀវភៅជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们开心地聊书！"},"l3b_read_1":{"en":"I want to introduce fun books to everyone!","ja":"みんなに面白い本を紹介したい！","km":"ខ្ញុំចង់ណែនាំសៀវភៅគួរឲ្យចាប់អារម្មណ៍ទៅអ្នកគ្រប់គ្នា!","zh":"我想把有趣的书介绍给大家！"},"l3b_read_2":{"en":"I want to read aloud and make everyone happy!","ja":"読み聞かせをして、みんなを楽しませたい！","km":"ខ្ញុំចង់អានឲ្យអ្នកគ្រប់គ្នាស្តាប់ ហើយធ្វើឲ្យពួកគេឮសប្បាយ!","zh":"我想给大家读故事，让大家开心！"},"l3b_sing_0":{"en":"I want to enjoy singing together with everyone!","ja":"みんなで歌って楽しみたい！","km":"ខ្ញុំចង់ច្រៀងជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起开心地唱歌！"},"l3b_sing_1":{"en":"I want to sing together with my family!","ja":"家族と一緒に歌いたい！","km":"ខ្ញុំចង់ច្រៀងជាមួយគ្រួសាររបស់ខ្ញុំ!","zh":"我想和家人一起唱歌！"},"l3b_sing_2":{"en":"I want to cheer everyone up with songs!","ja":"歌でみんなを元気にしたい！","km":"ខ្ញុំចង់ធ្វើឲ្យអ្នកគ្រប់គ្នាសប្បាយដោយបទចម្រៀង!","zh":"我想用歌声让大家充满活力！"},"l3ga_0":{"en":"I want to get better and feel confident!","ja":"もっと上手になって、自信を持ちたい！","km":"ខ្ញុំចង់ធ្វើវាឲ្យបានល្អជាងនេះ ហើយមានទំនុកចិត្ត!","zh":"我想变得更厉害，更有自信！"},"l3ga_1":{"en":"I want to practice every day and become amazing!","ja":"毎日練習して、すごくなりたい！","km":"ខ្ញុំចង់ហាត់រាល់ថ្ងៃ ហើយក្លាយជាអ្នកអស្ចារ្យ!","zh":"我想每天练习，变得很厉害！"},"l3ga_2":{"en":"I want to find what I'm good at!","ja":"自分の得意なことを、見つけたい！","km":"ខ្ញុំចង់រកឃើញអ្វីដែលខ្ញុំពូកែ!","zh":"我想找到自己擅长的事！"},"l3gb_0":{"en":"I want to enjoy it together with my friends!","ja":"友だちと一緒に、楽しみたい！","km":"ខ្ញុំចង់សប្បាយជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起享受它！"},"l3gb_1":{"en":"I want to do something that makes everyone smile!","ja":"みんなで笑顔になれることをしたい！","km":"ខ្ញុំចង់ធ្វើអ្វីដែលធ្វើឲ្យអ្នកគ្រប់គ្នាញញឹម!","zh":"我想做能让大家露出笑容的事！"},"l3gb_2":{"en":"I want to find new fun things to play!","ja":"新しい遊びや楽しみを、見つけたい！","km":"ខ្ញុំចង់រកឃើញល្បែង និងភាពសប្បាយថ្មីៗ!","zh":"我想找到新的游戏和乐趣！"},"l4_0":{"en":"I want to make everyone smile with {topic}!","ja":"{topic}で、みんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយ{topic}!","zh":"我想用{topic}让大家露出笑容！"},"l4_1":{"en":"{topic} makes me really happy!","ja":"{topic}は、自分がとってもうれしくなるから！","km":"{topic}ធ្វើឲ្យខ្ញុំសប្បាយចិត្តខ្លាំងណាស់!","zh":"{topic}让我感到特别开心！"},"l4_2":{"en":"{topic} is my greatest treasure!","ja":"{topic}が、わたしのいちばんの宝物だから！","km":"{topic}គឺជាកំណប់ដ៏ធំបំផុតរបស់ខ្ញុំ!","zh":"{topic}是我最珍贵的宝贝！"},"l4_name":{"en":"Level 4 · Why this dream","ja":"レベル4・夢の理由","km":"កម្រិត ៤ · ហេតុផលនៃក្តីសុបិន","zh":"第4级·梦想的理由"},"l5_0":{"en":"I will try {topic} for 5 minutes every day!","ja":"毎日5分、{topic}にちょうせんする！","km":"ខ្ញុំនឹងសាកល្បង{topic} ៥ នាទីរាល់ថ្ងៃ!","zh":"我每天花5分钟挑战{topic}！"},"l5_1":{"en":"Once a week, I will try something new with {topic}!","ja":"週に1回、{topic}で新しいことにちょうせんする！","km":"ម្តងក្នុងមួយសប្តាហ៍ ខ្ញុំនឹងសាកល្បងអ្វីថ្មីជាមួយ{topic}!","zh":"我每周用{topic}尝试一件新事物！"},"l5_2":{"en":"Starting today, I will enjoy {topic} every day!","ja":"今日から、{topic}を毎日楽しむ！","km":"ចាប់ពីថ្ងៃនេះទៅ ខ្ញុំនឹងរីករាយជាមួយ{topic}រាល់ថ្ងៃ!","zh":"从今天开始，我每天都要享受{topic}！"},"l5_name":{"en":"Level 5 · Your action promise","ja":"レベル5・行動宣言","km":"កម្រិត ៥ · ការប្តេជ្ញាធ្វើសកម្មភាព","zh":"第5级·行动宣言"},"level_of":{"en":"LEVEL {n} / 5 · {name}","ja":"レベル {n} / 5 ・ {name}","km":"កម្រិត {n} / 5 · {name}","zh":"第 {n} 级 / 共5级 · {name}"},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"q1":{"en":"What do you enjoy doing most?","ja":"どんなことをしているときが、いちばん楽しい？","km":"តើអ្នកសប្បាយចិត្តបំផុតនៅពេលធ្វើអ្វី?","zh":"做什么时候的事，你最开心？"},"q2":{"en":"How do you want to become?","ja":"どんなふうになりたい？","km":"តើអ្នកចង់ក្លាយជាយ៉ាងណា?","zh":"你想变成什么样？"},"q3":{"en":"More specifically, what is your dream?","ja":"もっとくわしく言うと、どんな夢？","km":"និយាយឲ្យច្បាស់ជាងនេះ តើក្តីសុបិនរបស់អ្នកគឺជាអ្វី?","zh":"再具体一点，你的梦想是什么？"},"q4":{"en":"Why do you want to do that?","ja":"どうして、それをしたいの？","km":"ហេតុអ្វីបានជាអ្នកចង់ធ្វើដូច្នេះ?","zh":"为什么你想做这件事？"},"q5":{"en":"What is the first step you can take starting today?","ja":"今日からできる、最初の一歩は？","km":"តើជំហានដំបូងដែលអ្នកអាចធ្វើបានចាប់ពីថ្ងៃនេះគឺជាអ្វី?","zh":"从今天开始，你能迈出的第一步是什么？"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_decl":{"en":"Dream declaration","ja":"夢の宣言","km":"ការប្រកាសក្តីសុបិន","zh":"梦想宣言"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"stage1":{"en":"Seed","ja":"タネ","km":"គ្រាប់ពូជ","zh":"种子"},"stage2":{"en":"Sprout","ja":"芽","km":"ពន្លក","zh":"嫩芽"},"stage3":{"en":"Leaves","ja":"葉っぱ","km":"ស្លឹក","zh":"叶子"},"stage4":{"en":"Flower","ja":"花","km":"ផ្កា","zh":"花"},"stage5":{"en":"Pumpkin!","ja":"カボチャ！","km":"ល្ពៅ!","zh":"南瓜！"},"start":{"en":"Let's start!","ja":"はじめる！","km":"តោះចាប់ផ្ដើម!","zh":"开始吧！"},"story1":{"en":"Let's grow words together with Kabochamon! A feeling of “I love it” becomes a seed, grows little by little, and finally becomes your dream declaration.","ja":"カボチャモンと一緒に、ことばを育てよう！好きな気持ちがタネになって、少しずつ大きくなって、さいごに夢の宣言になるよ。","km":"តោះដាំពាក្យជាមួយកាបូឆាម៉ុន! អារម្មណ៍ «ខ្ញុំចូលចិត្តវា» ក្លាយជាគ្រាប់ពូជ រីកធំបន្តិចម្ដងៗ ហើយនៅទីបញ្ចប់ក្លាយជាការប្រកាសក្តីសុបិនរបស់អ្នក។","zh":"和南瓜萌一起培育词语吧！“喜欢”的心情变成一颗种子，一点一点长大，最后变成你的梦想宣言。"},"story2":{"en":"Jr. and Stappy are cheering for you too. There are no wrong answers — just tap and choose!","ja":"Jr.とスタッピーも応援しているよ。まちがいはないよ。選ぶだけで大丈夫！","km":"ជូនៀរ និង ផ្កាយតូច ក៏កំពុងគាំទ្រអ្នកដែរ។ មិនមានចម្លើយខុសទេ — គ្រាន់តែចុចជ្រើសរើស!","zh":"Jr.和星犬也在为你加油哦。没有错误的答案——只要点一点、选一选就好！"},"sub":{"en":"Grow your favourite feeling into a dream declaration!","ja":"好きな気持ちをタネにして、夢の宣言を育てよう！","km":"តោះដាំអារម្មណ៍ដែលអ្នកចូលចិត្ត ឲ្យក្លាយជាការប្រកាសក្តីសុបិន!","zh":"把喜欢的心情当作种子，培育出梦想宣言吧！"},"t_animals":{"en":"🐶 Playing with animals","ja":"🐶 動物と遊ぶ","km":"🐶 លេងជាមួយសត្វ","zh":"🐶 和动物玩"},"t_cook":{"en":"🍳 Cooking","ja":"🍳 料理する","km":"🍳 ធ្វើម្ហូប","zh":"🍳 做饭"},"t_dance":{"en":"💃 Dancing","ja":"💃 踊る","km":"💃 រាំ","zh":"💃 跳舞"},"t_draw":{"en":"🎨 Drawing","ja":"🎨 絵を描く","km":"🎨 គូររូប","zh":"🎨 画画"},"t_gamemake":{"en":"🎮 Making games","ja":"🎮 ゲームを作る","km":"🎮 ធ្វើហ្គេម","zh":"🎮 做游戏"},"t_learn":{"en":"🔍 Learning new things","ja":"🔍 新しいことを知る","km":"🔍 រៀនអ្វីថ្មីៗ","zh":"🔍 学习新知识"},"t_make":{"en":"🧱 Making things","ja":"🧱 何かを作る","km":"🧱 ធ្វើរបស់","zh":"🧱 做东西"},"t_move":{"en":"⚽ Moving my body","ja":"⚽ 体を動かす","km":"⚽ លេងកីឡា","zh":"⚽ 运动"},"t_plants":{"en":"🌱 Growing plants","ja":"🌱 植物を育てる","km":"🌱 ដាំរុក្ខជាតិ","zh":"🌱 种植物"},"t_play":{"en":"🤝 Playing with people","ja":"🤝 人と遊ぶ","km":"🤝 លេងជាមួយមិត្តភក្តិ","zh":"🤝 和大家一起玩"},"t_read":{"en":"📖 Reading books","ja":"📖 本を読む","km":"📖 អានសៀវភៅ","zh":"📖 读书"},"t_sing":{"en":"🎵 Singing & music","ja":"🎵 歌う・音楽","km":"🎵 ច្រៀង និងតន្ត្រី","zh":"🎵 唱歌·音乐"},"title":{"en":"Magic Word Maker | Kabochamon","ja":"魔法の言葉メーカー | カボチャモン","km":"អ្នកបង្កើតពាក្យវេទមន្ត | កាបូឆាម៉ុន","zh":"魔法词语制造机 | 南瓜萌"},"tn_animals":{"en":"playing with animals","ja":"動物と遊ぶこと","km":"ការលេងជាមួយសត្វ","zh":"和动物玩"},"tn_cook":{"en":"cooking","ja":"料理すること","km":"ការធ្វើម្ហូប","zh":"做饭"},"tn_dance":{"en":"dancing","ja":"踊ること","km":"ការរាំ","zh":"跳舞"},"tn_draw":{"en":"drawing","ja":"絵を描くこと","km":"ការគូររូប","zh":"画画"},"tn_gamemake":{"en":"making games","ja":"ゲームを作ること","km":"ការធ្វើហ្គេម","zh":"做游戏"},"tn_learn":{"en":"learning new things","ja":"新しいことを知ること","km":"ការរៀនអ្វីថ្មីៗ","zh":"学习新知识"},"tn_make":{"en":"making things","ja":"ものを作ること","km":"ការធ្វើរបស់","zh":"做东西"},"tn_move":{"en":"moving my body","ja":"体を動かすこと","km":"ការលេងកីឡា","zh":"运动"},"tn_plants":{"en":"growing plants","ja":"植物を育てること","km":"ការដាំរុក្ខជាតិ","zh":"种植物"},"tn_play":{"en":"playing with people","ja":"人と遊ぶこと","km":"ការលេងជាមួយមិត្តភក្តិ","zh":"和大家一起玩"},"tn_read":{"en":"reading books","ja":"本を読むこと","km":"ការអានសៀវភៅ","zh":"读书"},"tn_sing":{"en":"singing and music","ja":"歌うことや音楽","km":"ការច្រៀង និងតន្ត្រី","zh":"唱歌和音乐"},"try_btn":{"en":"Make my try-it declaration!","ja":"ためしてみる宣言を作る","km":"តោះធ្វើការប្រកាសសាកល្បងរបស់ខ្ញុំ!","zh":"做出我的试试看宣言！"},"try_count":{"en":"{n} / 3 picked","ja":"{n}/3 えらんだよ","km":"បានជ្រើសរើស {n} / 3 ហើយ","zh":"已选 {n}/3"},"try_hint":{"en":"Pick 3 and your declaration is ready.","ja":"3つ選んだら、宣言ができるよ。","km":"ជ្រើសរើស ៣ ហើយការប្រកាសរបស់អ្នកនឹងរួចរាល់។","zh":"选好3个，宣言就完成啦。"},"try_q":{"en":"That's OK! Let's try 3 things this week and see what you like.","ja":"大丈夫！今週は3つためしてみて、好きなものを見つけよう。","km":"មិនអីទេ! សប្តាហ៍នេះ តោះសាកល្បងរឿង ៣ យ៉ាង ហើយរកមើលអ្វីដែលអ្នកចូលចិត្ត។","zh":"没关系！这周先试试3件事，找到自己喜欢的吧。"},"try_tpl":{"en":"This week, I'll try 3 new things: {a}, {b}, and {c}!","ja":"今週は、{a}・{b}・{c}、の3つをためしてみる！","km":"សប្តាហ៍នេះ ខ្ញុំនឹងសាកល្បងរឿងថ្មី ៣ យ៉ាង៖ {a}, {b} និង {c}!","zh":"这周，我要试试3件新事：{a}、{b}和{c}！"},"ts_animals":{"en":"playing with animals","ja":"動物と遊ぶ","km":"លេងជាមួយសត្វ","zh":"和动物玩"},"ts_cook":{"en":"cooking","ja":"料理する","km":"ធ្វើម្ហូប","zh":"做饭"},"ts_dance":{"en":"dancing","ja":"踊る","km":"រាំ","zh":"跳舞"},"ts_draw":{"en":"drawing","ja":"絵を描く","km":"គូររូប","zh":"画画"},"ts_gamemake":{"en":"making games","ja":"ゲームを作る","km":"ធ្វើហ្គេម","zh":"做游戏"},"ts_learn":{"en":"learning new things","ja":"新しいことを知る","km":"រៀនអ្វីថ្មីៗ","zh":"学习新知识"},"ts_make":{"en":"making things","ja":"ものを作る","km":"ធ្វើរបស់","zh":"做东西"},"ts_move":{"en":"moving my body","ja":"体を動かす","km":"លេងកីឡា","zh":"运动"},"ts_plants":{"en":"growing plants","ja":"植物を育てる","km":"ដាំរុក្ខជាតិ","zh":"种植物"},"ts_play":{"en":"playing with people","ja":"人と遊ぶ","km":"លេងជាមួយមិត្តភក្តិ","zh":"和大家一起玩"},"ts_read":{"en":"reading books","ja":"本を読む","km":"អានសៀវភៅ","zh":"读书"},"ts_sing":{"en":"singing","ja":"歌う","km":"ច្រៀង","zh":"唱歌"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}};
+var STR={"profile_create":{"en":"Create","ja":"つくる","km":"បង្កើត","zh":"创建"},"profile_exit":{"en":"Finish","ja":"おわる","km":"បញ្ចប់","zh":"完成"},"profile_h":{"en":"Whose adventure is it today?","ja":"だれの冒険かな？","km":"ថ្ងៃនេះ ជាដំណើរផ្សងព្រេងរបស់អ្នកណា?","zh":"今天是谁的冒险呢？"},"profile_hint":{"en":"Use a nickname only. Don't write your real name.","ja":"ニックネームだけを使ってね。本当の名前は書かないでね。","km":"សូមប្រើឈ្មោះហៅក្រៅតែប៉ុណ្ណោះ។ កុំសរសេរឈ្មោះពិតរបស់អ្នក។","zh":"只用昵称哦。不要写真实姓名。"},"profile_name_ph":{"en":"Type a nickname","ja":"ニックネームを入れてね","km":"សូមបញ្ចូលឈ្មោះហៅក្រៅ","zh":"请输入昵称"},"profile_switch":{"en":"Switch","ja":"きりかえる","km":"ប្តូរ","zh":"切换"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_join":{"en":"To do that, {a}","ja":"そのために、{a}","km":"ដើម្បីធ្វើដូច្នេះ, {a}","zh":"为了做到这一点，{a}"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_title":{"en":"🌟 My Dream Declaration","ja":"🌟 わたしの夢の宣言","km":"🌟 ការប្រកាសក្តីសុបិនរបស់ខ្ញុំ","zh":"🌟 我的梦想宣言"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"end_h":{"en":"🌱🎃 Your Dream Declaration is ready!","ja":"🌱🎃 夢の宣言ができた！","km":"🌱🎃 ការប្រកាសក្តីសុបិនរបស់អ្នកបានរួចរាល់ហើយ!","zh":"🌱🎃 梦想宣言完成啦！"},"end_p":{"en":"A small “I love it” grew into a big dream. A little every day, one step at a time. Kabochamon is always cheering for you!","ja":"小さな「好き」が、大きな夢になったよ。毎日少しずつ、一歩ずつ進もう。カボチャモンはいつも応援しているよ！","km":"«ចូលចិត្ត» តូចមួយបានរីកធំទៅជាក្តីសុបិនដ៏ធំ។ រាល់ថ្ងៃបន្តិចម្ដងៗ មួយជំហានម្ដងៗ។ កាបូឆាម៉ុនតែងតែគាំទ្រអ្នកជានិច្ច!","zh":"小小的“喜欢”长成了大大的梦想。每天一点点，一步一步前进吧。南瓜萌会一直为你加油！"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"game_short":{"en":"Magic Word Maker","ja":"魔法の言葉メーカー","km":"អ្នកបង្កើតពាក្យវេទមន្ត","zh":"魔法词语制造机"},"grow_label":{"en":"Your word is growing!","ja":"ことばが育っているよ！","km":"ពាក្យរបស់អ្នកកំពុងរីកធំ!","zh":"你的词语正在成长！"},"grown_h":{"en":"Your word so far:","ja":"ここまでのことば：","km":"ពាក្យរបស់អ្នករហូតមកដល់ពេលនេះ៖","zh":"到目前为止的话语："},"guide1":{"en":"That excited feeling is the seed of your dream!","ja":"わくわくする気持ちが、夢のタネだよ！","km":"អារម្មណ៍រំភើបនោះគឺជាគ្រាប់ពូជនៃក្តីសុបិនរបស់អ្នក!","zh":"那份兴奋的心情，就是梦想的种子！"},"guide2":{"en":"The person you want to become — wonderful!","ja":"なりたい自分、すてきだね！","km":"ខ្លួនអ្នកដែលអ្នកចង់ក្លាយជា — អស្ចារ្យណាស់!","zh":"想成为的自己，真棒！"},"guide3":{"en":"It's getting more and more specific!","ja":"もっとくわしくなってきたね！","km":"វាកាន់តែច្បាស់ឡើងៗហើយ!","zh":"越来越具体啦！"},"guide4":{"en":"That reason is so kind!","ja":"その理由、とってもやさしいね！","km":"ហេតុផលនោះមានចិត្តល្អណាស់!","zh":"这个理由，真温柔！"},"guide5":{"en":"Let's decide your very first step!","ja":"さいごの一歩を決めよう！","km":"តោះសម្រេចចិត្តជំហានដំបូងរបស់អ្នក!","zh":"来决定你的第一步吧！"},"h1":{"en":"🌱 Kabochamon Magic Word Maker","ja":"🌱 カボチャモン 魔法の言葉メーカー","km":"🌱 កាបូឆាម៉ុន៖ អ្នកបង្កើតពាក្យវេទមន្ត","zh":"🌱 南瓜萌魔法词语制造机"},"how1":{"en":"There are 5 levels — go one by one.","ja":"5つのレベルを、1つずつ進んでいくよ。","km":"មាន ៥ កម្រិត — តោះធ្វើម្តងមួយៗ។","zh":"一共有5级，一级一级前进吧。"},"how2":{"en":"Each time your word grows, the plant grows too. At the end, a pumpkin appears!","ja":"ことばが育つたびに、植物も大きくなるよ。さいごにカボチャがなるよ！","km":"រាល់ពេលពាក្យរបស់អ្នករីកធំ រុក្ខជាតិក៏រីកធំដែរ។ នៅទីបញ្ចប់ ល្ពៅនឹងលេចឡើង!","zh":"词语每长大一次，植物也会长大一点。最后会长出南瓜哦！"},"how3":{"en":"Your finished declaration is saved in your dream notebook — on this device only. It is never sent to anyone.","ja":"できた宣言は、ゆめノートに保存されるよ。だれにも送らないよ。","km":"ការប្រកាសដែលបានធ្វើរួចនឹងត្រូវរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក — នៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"完成的宣言会保存在你的梦想笔记本里——只存在这台设备上，不会发给任何人。"},"l1_name":{"en":"Level 1 · What you love","ja":"レベル1・好きなこと","km":"កម្រិត ១ · អ្វីដែលអ្នកចូលចិត្ត","zh":"第1级·喜欢的事"},"l1_tpl":{"en":"I love {topic}!","ja":"{topic}が好き！","km":"ខ្ញុំចូលចិត្ត{topic}!","zh":"我喜欢{topic}！"},"l2_animals_0":{"en":"I want to become friends with animals!","ja":"動物と仲良くなりたい！","km":"ខ្ញុំចង់រាប់អានជាមួយសត្វ!","zh":"我想和动物成为好朋友！"},"l2_animals_1":{"en":"I want to play happily with animals!","ja":"動物と楽しく遊びたい！","km":"ខ្ញុំចង់លេងជាមួយសត្វយ៉ាងសប្បាយ!","zh":"我想和动物开心地玩！"},"l2_animals_2":{"en":"I want to become an animal master!","ja":"動物の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញខាងសត្វ!","zh":"我想成为动物达人！"},"l2_cook_0":{"en":"I want to get better at cooking!","ja":"料理が上手になりたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបឲ្យបានល្អ!","zh":"我想把饭做得更好！"},"l2_cook_1":{"en":"I want everyone to taste my yummy cooking!","ja":"おいしい料理をみんなに食べさせたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាបានភ្លក់ម្ហូបឆ្ងាញ់របស់ខ្ញុំ!","zh":"我想让大家尝尝我做的美味料理！"},"l2_cook_2":{"en":"I want to become a cooking master!","ja":"料理の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើម្ហូប!","zh":"我想成为料理达人！"},"l2_dance_0":{"en":"I want to get better at dancing!","ja":"ダンスが上手になりたい！","km":"ខ្ញុំចង់រាំឲ្យបានល្អ!","zh":"我想把舞跳得更好！"},"l2_dance_1":{"en":"I want to dance happily with everyone!","ja":"みんなと楽しく踊りたい！","km":"ខ្ញុំចង់រាំយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地跳舞！"},"l2_dance_2":{"en":"I want to become a dance master!","ja":"ダンスの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញរាំ!","zh":"我想成为跳舞达人！"},"l2_draw_0":{"en":"I want to get better at drawing!","ja":"絵が上手になりたい！","km":"ខ្ញុំចង់គូររូបឲ្យបានល្អ!","zh":"我想把画画得更好！"},"l2_draw_1":{"en":"I want to make everyone smile with my drawings!","ja":"絵でみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយរូបគំនូររបស់ខ្ញុំ!","zh":"我想用画画让大家露出笑容！"},"l2_draw_2":{"en":"I want to become a drawing master!","ja":"絵の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញគូររូប!","zh":"我想成为画画达人！"},"l2_gamemake_0":{"en":"I want to get better at making games!","ja":"ゲーム作りが上手になりたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមឲ្យបានល្អ!","zh":"我想把做游戏练得更好！"},"l2_gamemake_1":{"en":"I want everyone to enjoy the games I make!","ja":"作ったゲームでみんなを楽しませたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាសប្បាយជាមួយហ្គេមដែលខ្ញុំធ្វើ!","zh":"我想让大家都喜欢玩我做的游戏！"},"l2_gamemake_2":{"en":"I want to become a game-making master!","ja":"ゲーム作りの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើហ្គេម!","zh":"我想成为做游戏达人！"},"l2_learn_0":{"en":"I want to know all kinds of things!","ja":"いろんなことを知りたい！","km":"ខ្ញុំចង់ដឹងអ្វីៗជាច្រើន!","zh":"我想知道各种各样的事情！"},"l2_learn_1":{"en":"I want to teach everyone what I learn!","ja":"知ったことをみんなに教えたい！","km":"ខ្ញុំចង់បង្រៀនអ្នកគ្រប់គ្នាអំពីអ្វីដែលខ្ញុំបានដឹង!","zh":"我想把学到的东西教给大家！"},"l2_learn_2":{"en":"I want to become a wise professor!","ja":"物知り博士になりたい！","km":"ខ្ញុំចង់ក្លាយជាសាស្ត្រាចារ្យដែលដឹងច្រើន!","zh":"我想成为知识渊博的博士！"},"l2_make_0":{"en":"I want to get better at making things!","ja":"作るのが上手になりたい！","km":"ខ្ញុំចង់ធ្វើរបស់ឲ្យបានល្អ!","zh":"我想把做东西练得更好！"},"l2_make_1":{"en":"I want to surprise everyone with what I make!","ja":"作ったものでみんなをびっくりさせたい！","km":"ខ្ញុំចង់ធ្វើឲ្យអ្នកគ្រប់គ្នាភ្ញាក់ផ្អើលដោយរបស់ដែលខ្ញុំធ្វើ!","zh":"我想用我做的东西让大家大吃一惊！"},"l2_make_2":{"en":"I want to become a making master!","ja":"ものづくりの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញធ្វើរបស់!","zh":"我想成为手工达人！"},"l2_move_0":{"en":"I want to run faster!","ja":"走るのが速くなりたい！","km":"ខ្ញុំចង់រត់ឲ្យលឿន!","zh":"我想跑得更快！"},"l2_move_1":{"en":"I want to play energetically with everyone!","ja":"みんなと元気に遊びたい！","km":"ខ្ញុំចង់លេងយ៉ាងស្វាហាប់ជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起精力充沛地玩！"},"l2_move_2":{"en":"I want to become a sports master!","ja":"スポーツの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញកីឡា!","zh":"我想成为运动达人！"},"l2_name":{"en":"Level 2 · Your wish","ja":"レベル2・願い","km":"កម្រិត ២ · បំណងរបស់អ្នក","zh":"第2级·愿望"},"l2_plants_0":{"en":"I want to get good at growing plants!","ja":"植物を上手に育てたい！","km":"ខ្ញុំចង់ដាំរុក្ខជាតិឲ្យបានល្អ!","zh":"我想把植物种得更好！"},"l2_plants_1":{"en":"I want to show everyone the flowers and vegetables I grow!","ja":"育てた花や野菜をみんなに見せたい！","km":"ខ្ញុំចង់បង្ហាញអ្នកគ្រប់គ្នានូវផ្កា និងបន្លែដែលខ្ញុំដាំ!","zh":"我想把我种的花和蔬菜给大家看！"},"l2_plants_2":{"en":"I want to become a plant master!","ja":"植物の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញដាំរុក្ខជាតិ!","zh":"我想成为种植物达人！"},"l2_play_0":{"en":"I want to become a master of play!","ja":"遊びの達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញលេង!","zh":"我想成为玩的高手！"},"l2_play_1":{"en":"I want to play happily with everyone!","ja":"みんなと仲良く遊びたい！","km":"ខ្ញុំចង់លេងយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地玩！"},"l2_play_2":{"en":"I want to become someone who can get along with anyone!","ja":"だれとでも仲良くなれる人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកដែលអាចរាប់អានជាមួយអ្នកណាក៏បាន!","zh":"我想成为能和任何人成为好朋友的人！"},"l2_read_0":{"en":"I want to read lots of books!","ja":"本をたくさん読みたい！","km":"ខ្ញុំចង់អានសៀវភៅជាច្រើន!","zh":"我想读很多书！"},"l2_read_1":{"en":"I want to share how fun books are with everyone!","ja":"本の面白さをみんなに伝えたい！","km":"ខ្ញុំចង់ចែករំលែកភាពសប្បាយនៃសៀវភៅទៅអ្នកគ្រប់គ្នា!","zh":"我想把书的有趣分享给大家！"},"l2_read_2":{"en":"I want to become a book master!","ja":"本の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញអានសៀវភៅ!","zh":"我想成为读书达人！"},"l2_sing_0":{"en":"I want to get better at singing!","ja":"歌が上手になりたい！","km":"ខ្ញុំចង់ច្រៀងឲ្យបានល្អ!","zh":"我想把歌唱得更好！"},"l2_sing_1":{"en":"I want to sing happily with everyone!","ja":"みんなと楽しく歌いたい！","km":"ខ្ញុំចង់ច្រៀងយ៉ាងសប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起开心地唱歌！"},"l2_sing_2":{"en":"I want to become a singing master!","ja":"歌の達人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកជំនាញច្រៀង!","zh":"我想成为唱歌达人！"},"l2g_0":{"en":"I want to get better at it!","ja":"もっと上手になりたい！","km":"ខ្ញុំចង់ធ្វើវាឲ្យបានល្អជាងនេះ!","zh":"我想把它练得更好！"},"l2g_1":{"en":"I want to enjoy it with everyone!","ja":"みんなと楽しみたい！","km":"ខ្ញុំចង់សប្បាយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起享受它！"},"l2g_2":{"en":"I want to try new things with it!","ja":"新しいことにちょうせんしたい！","km":"ខ្ញុំចង់សាកល្បងរឿងថ្មីៗជាមួយវា!","zh":"我想用它尝试新事物！"},"l3_name":{"en":"Level 3 · A specific dream","ja":"レベル3・具体的な夢","km":"កម្រិត ៣ · ក្តីសុបិនច្បាស់លាស់","zh":"第3级·具体的梦想"},"l3a_animals_0":{"en":"I want to become friends with a dog!","ja":"犬と仲良くなりたい！","km":"ខ្ញុំចង់រាប់អានជាមួយឆ្កែ!","zh":"我想和狗狗成为好朋友！"},"l3a_animals_1":{"en":"I want to learn to take care of animals!","ja":"動物のお世話ができるようになりたい！","km":"ខ្ញុំចង់រៀនថែទាំសត្វបាន!","zh":"我想学会照顾动物！"},"l3a_animals_2":{"en":"I want to know a lot about animals!","ja":"動物のことがくわしく知りたい！","km":"ខ្ញុំចង់ដឹងច្រើនអំពីសត្វ!","zh":"我想详细了解动物！"},"l3a_cook_0":{"en":"I want to make yummy sweets!","ja":"おいしいお菓子を作りたい！","km":"ខ្ញុំចង់ធ្វើនំឆ្ងាញ់!","zh":"我想做美味的点心！"},"l3a_cook_1":{"en":"I want to cook dinner for my family!","ja":"家族のためにごはんを作りたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបសម្រាប់គ្រួសាររបស់ខ្ញុំ!","zh":"我想为家人做饭！"},"l3a_cook_2":{"en":"I want to cook a pumpkin dish!","ja":"カボチャの料理を作りたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបពីល្ពៅ!","zh":"我想做一道南瓜料理！"},"l3a_dance_0":{"en":"I want to dance really cool!","ja":"かっこよく踊れるようになりたい！","km":"ខ្ញុំចង់រាំឲ្យបានស្អាត!","zh":"我想跳得很帅！"},"l3a_dance_1":{"en":"I want to dance in front of everyone!","ja":"みんなの前で踊れるようになりたい！","km":"ខ្ញុំចង់រាំនៅមុខអ្នកគ្រប់គ្នាបាន!","zh":"我想能在大家面前跳舞！"},"l3a_dance_2":{"en":"I want to make up a new dance!","ja":"新しいダンスを考えたい！","km":"ខ្ញុំចង់បង្កើតក្បាច់រាំថ្មី!","zh":"我想编一支新舞蹈！"},"l3a_draw_0":{"en":"I want to draw animals well!","ja":"動物の絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបសត្វឲ្យបានល្អ!","zh":"我想把动物的画画好！"},"l3a_draw_1":{"en":"I want to draw Kabochamon well!","ja":"カボチャモンの絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបកាបូឆាម៉ុនឲ្យបានល្អ!","zh":"我想把南瓜萌的画画好！"},"l3a_draw_2":{"en":"I want to draw my family well!","ja":"家族の絵を上手に描きたい！","km":"ខ្ញុំចង់គូររូបគ្រួសាររបស់ខ្ញុំឲ្យបានល្អ!","zh":"我想把家人的画画好！"},"l3a_gamemake_0":{"en":"I want to make my own game!","ja":"自分のゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមរបស់ខ្ញុំផ្ទាល់!","zh":"我想做一个属于自己的游戏！"},"l3a_gamemake_1":{"en":"I want to make a game my friends can play!","ja":"友だちが遊べるゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមដែលមិត្តភក្តិរបស់ខ្ញុំអាចលេងបាន!","zh":"我想做一个朋友们能玩的游戏！"},"l3a_gamemake_2":{"en":"I want to make a Kabochamon game!","ja":"カボチャモンのゲームを作りたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមកាបូឆាម៉ុន!","zh":"我想做一个南瓜萌的游戏！"},"l3a_learn_0":{"en":"I want to introduce myself in English!","ja":"英語で自己紹介ができるようになりたい！","km":"ខ្ញុំចង់ណែនាំខ្លួនជាភាសាអង់គ្លេសបាន!","zh":"我想能用英语做自我介绍！"},"l3a_learn_1":{"en":"I want to know a lot about dinosaurs!","ja":"恐竜のことをくわしく知りたい！","km":"ខ្ញុំចង់ដឹងច្រើនអំពីដាយណូស័រ!","zh":"我想详细了解恐龙！"},"l3a_learn_2":{"en":"I want to know about stars and space!","ja":"星や宇宙のことを知りたい！","km":"ខ្ញុំចង់ដឹងអំពីផ្កាយ និងអវកាស!","zh":"我想了解星星和宇宙！"},"l3a_make_0":{"en":"I want to make a cool toy!","ja":"かっこいいおもちゃを作りたい！","km":"ខ្ញុំចង់ធ្វើប្រដាប់ក្មេងលេងដ៏ល្អ!","zh":"我想做一个很酷的玩具！"},"l3a_make_1":{"en":"I want to make a Kabochamon doll!","ja":"カボチャモンの人形を作りたい！","km":"ខ្ញុំចង់ធ្វើតុក្កតាកាបូឆាម៉ុន!","zh":"我想做一个南瓜萌玩偶！"},"l3a_make_2":{"en":"I want to make something that moves!","ja":"動くものを作りたい！","km":"ខ្ញុំចង់ធ្វើរបស់ដែលអាចរំកិលបាន!","zh":"我想做一个会动的东西！"},"l3a_move_0":{"en":"I want to get good at soccer!","ja":"サッカーが上手になりたい！","km":"ខ្ញុំចង់លេងបាល់ទាត់ឲ្យបានល្អ!","zh":"我想把足球踢好！"},"l3a_move_1":{"en":"I want to come first in a running race!","ja":"かけっこで1番になりたい！","km":"ខ្ញុំចង់ឈ្នះលេខ ១ ក្នុងការប្រណាំងរត់!","zh":"我想在跑步比赛中得第一！"},"l3a_move_2":{"en":"I want to learn to swim!","ja":"泳げるようになりたい！","km":"ខ្ញុំចង់រៀនហែលទឹកបាន!","zh":"我想学会游泳！"},"l3a_plants_0":{"en":"I want to grow a big pumpkin!","ja":"大きなカボチャを育てたい！","km":"ខ្ញុំចង់ដាំល្ពៅធំមួយ!","zh":"我想种一个大南瓜！"},"l3a_plants_1":{"en":"I want to grow lots of flowers!","ja":"花をたくさん咲かせたい！","km":"ខ្ញុំចង់ដាំផ្កាឲ្យរីកច្រើន!","zh":"我想让很多花开！"},"l3a_plants_2":{"en":"I want to grow vegetables and eat them!","ja":"野菜を育てて食べたい！","km":"ខ្ញុំចង់ដាំបន្លែ ហើយញ៉ាំវា!","zh":"我想种蔬菜然后吃掉它们！"},"l3a_play_0":{"en":"I want to think up a new game to play!","ja":"新しい遊びを考えたい！","km":"ខ្ញុំចង់គិតរកល្បែងថ្មី!","zh":"我想想出一个新游戏！"},"l3a_play_1":{"en":"I want to become someone who can get along with anyone!","ja":"だれとでも仲良くなれる人になりたい！","km":"ខ្ញុំចង់ក្លាយជាអ្នកដែលអាចរាប់អានជាមួយអ្នកណាក៏បាន!","zh":"我想成为能和任何人成为好朋友的人！"},"l3a_play_2":{"en":"I want to make up the rules of a game!","ja":"遊びのルールを考えたい！","km":"ខ្ញុំចង់គិតរកច្បាប់លេង!","zh":"我想制定游戏规则！"},"l3a_read_0":{"en":"I want to finish one thick book!","ja":"分厚い本を1冊読みきりたい！","km":"ខ្ញុំចង់អានសៀវភៅក្រាស់មួយក្បាលឲ្យចប់!","zh":"我想读完一本厚厚的书！"},"l3a_read_1":{"en":"I want to read English books!","ja":"英語の本を読めるようになりたい！","km":"ខ្ញុំចង់អានសៀវភៅភាសាអង់គ្លេសបាន!","zh":"我想能读英语书！"},"l3a_read_2":{"en":"I want to read lots of library books!","ja":"図書館の本をたくさん読みたい！","km":"ខ្ញុំចង់អានសៀវភៅបណ្ណាល័យជាច្រើន!","zh":"我想读很多图书馆的书！"},"l3a_sing_0":{"en":"I want to sing in front of everyone!","ja":"みんなの前で歌えるようになりたい！","km":"ខ្ញុំចង់ច្រៀងនៅមុខអ្នកគ្រប់គ្នាបាន!","zh":"我想能在大家面前唱歌！"},"l3a_sing_1":{"en":"I want to sing an English song!","ja":"英語の歌を歌えるようになりたい！","km":"ខ្ញុំចង់ច្រៀងបទភាសាអង់គ្លេសបាន!","zh":"我想能唱一首英语歌！"},"l3a_sing_2":{"en":"I want to make my own song!","ja":"自分の歌を作りたい！","km":"ខ្ញុំចង់បង្កើតបទចម្រៀងរបស់ខ្ញុំផ្ទាល់!","zh":"我想创作属于自己的歌！"},"l3b_animals_0":{"en":"I want to play happily with animals!","ja":"動物と一緒に楽しく遊びたい！","km":"ខ្ញុំចង់លេងជាមួយសត្វយ៉ាងសប្បាយ!","zh":"我想和动物一起开心地玩！"},"l3b_animals_1":{"en":"I want to go see animals with everyone!","ja":"みんなで動物を見に行きたい！","km":"ខ្ញុំចង់ទៅមើលសត្វជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起去看动物！"},"l3b_animals_2":{"en":"I want to tell everyone how fun animals are!","ja":"動物の面白さをみんなに伝えたい！","km":"ខ្ញុំចង់ប្រាប់អ្នកគ្រប់គ្នាអំពីភាពសប្បាយនៃសត្វ!","zh":"我想把动物的有趣告诉大家！"},"l3b_cook_0":{"en":"I want to cook together with everyone!","ja":"みんなで料理して楽しみたい！","km":"ខ្ញុំចង់ធ្វើម្ហូបជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起做饭！"},"l3b_cook_1":{"en":"I want to eat the sweets I made together with everyone!","ja":"作ったお菓子をみんなで食べたい！","km":"ខ្ញុំចង់ញ៉ាំនំដែលខ្ញុំធ្វើជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起吃我做的点心！"},"l3b_cook_2":{"en":"I want to make everyone smile with cooking!","ja":"料理でみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយម្ហូបរបស់ខ្ញុំ!","zh":"我想用料理让大家露出笑容！"},"l3b_dance_0":{"en":"I want to dance together with everyone!","ja":"みんなで踊って楽しみたい！","km":"ខ្ញុំចង់រាំជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起跳舞！"},"l3b_dance_1":{"en":"I want to enjoy dancing with my friends!","ja":"友だちとダンスを楽しみたい！","km":"ខ្ញុំចង់រាំយ៉ាងសប្បាយជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起享受跳舞！"},"l3b_dance_2":{"en":"I want to make everyone smile by dancing!","ja":"踊ってみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយការរាំរបស់ខ្ញុំ!","zh":"我想用跳舞让大家露出笑容！"},"l3b_draw_0":{"en":"I want to enjoy drawing together with my friends!","ja":"友だちと一緒に絵を描いて楽しみたい！","km":"ខ្ញុំចង់គូររូបជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起画画！"},"l3b_draw_1":{"en":"I want to draw one big picture together with everyone!","ja":"みんなで大きな絵を描きたい！","km":"ខ្ញុំចង់គូររូបធំមួយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起画一幅大画！"},"l3b_draw_2":{"en":"I want to make everyone smile with my drawings!","ja":"絵を描いて、みんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយរូបគំនូររបស់ខ្ញុំ!","zh":"我想用画画让大家露出笑容！"},"l3b_gamemake_0":{"en":"I want to enjoy making games with my friends!","ja":"友だちとゲームを作って楽しみたい！","km":"ខ្ញុំចង់ធ្វើហ្គេមជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起做游戏！"},"l3b_gamemake_1":{"en":"I want to play the game I made together with everyone!","ja":"作ったゲームをみんなで遊びたい！","km":"ខ្ញុំចង់លេងហ្គេមដែលខ្ញុំធ្វើជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起玩我做的游戏！"},"l3b_gamemake_2":{"en":"I want to make everyone smile with games!","ja":"ゲームでみんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយហ្គេមរបស់ខ្ញុំ!","zh":"我想用游戏让大家露出笑容！"},"l3b_learn_0":{"en":"I want to learn new things together with my friends!","ja":"友だちと一緒に新しいことを知りたい！","km":"ខ្ញុំចង់រៀនអ្វីថ្មីៗជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起学习新知识！"},"l3b_learn_1":{"en":"I want to tell everyone what I learned!","ja":"知ったことをみんなに話したい！","km":"ខ្ញុំចង់ប្រាប់អ្នកគ្រប់គ្នាអំពីអ្វីដែលខ្ញុំបានដឹង!","zh":"我想把学到的东西讲给大家听！"},"l3b_learn_2":{"en":"I want to enjoy quizzes together with everyone!","ja":"みんなでクイズを楽しみたい！","km":"ខ្ញុំចង់លេងសំណួរជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起开心地玩问答！"},"l3b_make_0":{"en":"I want to enjoy making things together with my friends!","ja":"友だちと一緒にものを作って楽しみたい！","km":"ខ្ញុំចង់ធ្វើរបស់ជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起做东西！"},"l3b_make_1":{"en":"I want everyone to use the things I made!","ja":"作ったものをみんなで使いたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាប្រើរបស់ដែលខ្ញុំធ្វើ!","zh":"我想让大家一起用我做的东西！"},"l3b_make_2":{"en":"I want to make one big thing together with everyone!","ja":"みんなで大きなものを作りたい！","km":"ខ្ញុំចង់ធ្វើរបស់ធំមួយជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起做一个大东西！"},"l3b_move_0":{"en":"I want to enjoy running together with my friends!","ja":"友だちと一緒に走って楽しみたい！","km":"ខ្ញុំចង់រត់ជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起开心地跑步！"},"l3b_move_1":{"en":"I want to enjoy sports together with everyone!","ja":"みんなでスポーツを楽しみたい！","km":"ខ្ញុំចង់លេងកីឡាជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起享受运动！"},"l3b_move_2":{"en":"I want to play with everyone full of energy!","ja":"元気いっぱい、みんなと遊びたい！","km":"ខ្ញុំចង់លេងជាមួយអ្នកគ្រប់គ្នាដោយកម្លាំងពេញខ្លួន!","zh":"我想精力充沛地和大家一起玩！"},"l3b_plants_0":{"en":"I want to enjoy growing plants together with everyone!","ja":"みんなで植物を育てて楽しみたい！","km":"ខ្ញុំចង់ដាំរុក្ខជាតិជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起种植物！"},"l3b_plants_1":{"en":"I want to give the flowers I grew to everyone!","ja":"育てた花をみんなにプレゼントしたい！","km":"ខ្ញុំចង់ឲ្យផ្កាដែលខ្ញុំដាំជាអំណោយដល់អ្នកគ្រប់គ្នា!","zh":"我想把我种的花送给大家！"},"l3b_plants_2":{"en":"I want to grow pumpkins together with everyone!","ja":"みんなでカボチャを育てたい！","km":"ខ្ញុំចង់ដាំល្ពៅជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起种南瓜！"},"l3b_play_0":{"en":"I want to enjoy games together with my friends!","ja":"友だちと一緒にゲームを楽しみたい！","km":"ខ្ញុំចង់លេងហ្គេមជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们一起开心地玩游戏！"},"l3b_play_1":{"en":"I want to sing and dance with everyone!","ja":"みんなで歌ったり踊ったりしたい！","km":"ខ្ញុំចង់ច្រៀង និងរាំជាមួយអ្នកគ្រប់គ្នា!","zh":"我想和大家一起唱歌跳舞！"},"l3b_play_2":{"en":"I want to help friends who are in trouble!","ja":"困っている友だちを助けたい！","km":"ខ្ញុំចង់ជួយមិត្តភក្តិដែលមានបញ្ហា!","zh":"我想帮助有困难的朋友！"},"l3b_read_0":{"en":"I want to enjoy talking about books with my friends!","ja":"友だちと本の話をして楽しみたい！","km":"ខ្ញុំចង់និយាយអំពីសៀវភៅជាមួយមិត្តភក្តិយ៉ាងសប្បាយ!","zh":"我想和朋友们开心地聊书！"},"l3b_read_1":{"en":"I want to introduce fun books to everyone!","ja":"みんなに面白い本を紹介したい！","km":"ខ្ញុំចង់ណែនាំសៀវភៅគួរឲ្យចាប់អារម្មណ៍ទៅអ្នកគ្រប់គ្នា!","zh":"我想把有趣的书介绍给大家！"},"l3b_read_2":{"en":"I want to read aloud and make everyone happy!","ja":"読み聞かせをして、みんなを楽しませたい！","km":"ខ្ញុំចង់អានឲ្យអ្នកគ្រប់គ្នាស្តាប់ ហើយធ្វើឲ្យពួកគេឮសប្បាយ!","zh":"我想给大家读故事，让大家开心！"},"l3b_sing_0":{"en":"I want to enjoy singing together with everyone!","ja":"みんなで歌って楽しみたい！","km":"ខ្ញុំចង់ច្រៀងជាមួយអ្នកគ្រប់គ្នាយ៉ាងសប្បាយ!","zh":"我想和大家一起开心地唱歌！"},"l3b_sing_1":{"en":"I want to sing together with my family!","ja":"家族と一緒に歌いたい！","km":"ខ្ញុំចង់ច្រៀងជាមួយគ្រួសាររបស់ខ្ញុំ!","zh":"我想和家人一起唱歌！"},"l3b_sing_2":{"en":"I want to cheer everyone up with songs!","ja":"歌でみんなを元気にしたい！","km":"ខ្ញុំចង់ធ្វើឲ្យអ្នកគ្រប់គ្នាសប្បាយដោយបទចម្រៀង!","zh":"我想用歌声让大家充满活力！"},"l3ga_0":{"en":"I want to get better and feel confident!","ja":"もっと上手になって、自信を持ちたい！","km":"ខ្ញុំចង់ធ្វើវាឲ្យបានល្អជាងនេះ ហើយមានទំនុកចិត្ត!","zh":"我想变得更厉害，更有自信！"},"l3ga_1":{"en":"I want to practice every day and become amazing!","ja":"毎日練習して、すごくなりたい！","km":"ខ្ញុំចង់ហាត់រាល់ថ្ងៃ ហើយក្លាយជាអ្នកអស្ចារ្យ!","zh":"我想每天练习，变得很厉害！"},"l3ga_2":{"en":"I want to find what I'm good at!","ja":"自分の得意なことを、見つけたい！","km":"ខ្ញុំចង់រកឃើញអ្វីដែលខ្ញុំពូកែ!","zh":"我想找到自己擅长的事！"},"l3gb_0":{"en":"I want to enjoy it together with my friends!","ja":"友だちと一緒に、楽しみたい！","km":"ខ្ញុំចង់សប្បាយជាមួយមិត្តភក្តិ!","zh":"我想和朋友们一起享受它！"},"l3gb_1":{"en":"I want to do something that makes everyone smile!","ja":"みんなで笑顔になれることをしたい！","km":"ខ្ញុំចង់ធ្វើអ្វីដែលធ្វើឲ្យអ្នកគ្រប់គ្នាញញឹម!","zh":"我想做能让大家露出笑容的事！"},"l3gb_2":{"en":"I want to find new fun things to play!","ja":"新しい遊びや楽しみを、見つけたい！","km":"ខ្ញុំចង់រកឃើញល្បែង និងភាពសប្បាយថ្មីៗ!","zh":"我想找到新的游戏和乐趣！"},"l4_0":{"en":"I want to make everyone smile with {topic}!","ja":"{topic}で、みんなを笑顔にしたい！","km":"ខ្ញុំចង់ឲ្យអ្នកគ្រប់គ្នាញញឹមដោយ{topic}!","zh":"我想用{topic}让大家露出笑容！"},"l4_1":{"en":"{topic} makes me really happy!","ja":"{topic}は、自分がとってもうれしくなるから！","km":"{topic}ធ្វើឲ្យខ្ញុំសប្បាយចិត្តខ្លាំងណាស់!","zh":"{topic}让我感到特别开心！"},"l4_2":{"en":"{topic} is my greatest treasure!","ja":"{topic}が、わたしのいちばんの宝物だから！","km":"{topic}គឺជាកំណប់ដ៏ធំបំផុតរបស់ខ្ញុំ!","zh":"{topic}是我最珍贵的宝贝！"},"l4_name":{"en":"Level 4 · Why this dream","ja":"レベル4・夢の理由","km":"កម្រិត ៤ · ហេតុផលនៃក្តីសុបិន","zh":"第4级·梦想的理由"},"l5_0":{"en":"I will try {topic} for 5 minutes every day!","ja":"毎日5分、{topic}にちょうせんする！","km":"ខ្ញុំនឹងសាកល្បង{topic} ៥ នាទីរាល់ថ្ងៃ!","zh":"我每天花5分钟挑战{topic}！"},"l5_1":{"en":"Once a week, I will try something new with {topic}!","ja":"週に1回、{topic}で新しいことにちょうせんする！","km":"ម្តងក្នុងមួយសប្តាហ៍ ខ្ញុំនឹងសាកល្បងអ្វីថ្មីជាមួយ{topic}!","zh":"我每周用{topic}尝试一件新事物！"},"l5_2":{"en":"Starting today, I will enjoy {topic} every day!","ja":"今日から、{topic}を毎日楽しむ！","km":"ចាប់ពីថ្ងៃនេះទៅ ខ្ញុំនឹងរីករាយជាមួយ{topic}រាល់ថ្ងៃ!","zh":"从今天开始，我每天都要享受{topic}！"},"l5_name":{"en":"Level 5 · Your action promise","ja":"レベル5・行動宣言","km":"កម្រិត ៥ · ការប្តេជ្ញាធ្វើសកម្មភាព","zh":"第5级·行动宣言"},"level_of":{"en":"LEVEL {n} / 5 · {name}","ja":"レベル {n} / 5 ・ {name}","km":"កម្រិត {n} / 5 · {name}","zh":"第 {n} 级 / 共5级 · {name}"},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"q1":{"en":"What do you enjoy doing most?","ja":"どんなことをしているときが、いちばん楽しい？","km":"តើអ្នកសប្បាយចិត្តបំផុតនៅពេលធ្វើអ្វី?","zh":"做什么时候的事，你最开心？"},"q2":{"en":"How do you want to become?","ja":"どんなふうになりたい？","km":"តើអ្នកចង់ក្លាយជាយ៉ាងណា?","zh":"你想变成什么样？"},"q3":{"en":"More specifically, what is your dream?","ja":"もっとくわしく言うと、どんな夢？","km":"និយាយឲ្យច្បាស់ជាងនេះ តើក្តីសុបិនរបស់អ្នកគឺជាអ្វី?","zh":"再具体一点，你的梦想是什么？"},"q4":{"en":"Why do you want to do that?","ja":"どうして、それをしたいの？","km":"ហេតុអ្វីបានជាអ្នកចង់ធ្វើដូច្នេះ?","zh":"为什么你想做这件事？"},"q5":{"en":"What is the first step you can take starting today?","ja":"今日からできる、最初の一歩は？","km":"តើជំហានដំបូងដែលអ្នកអាចធ្វើបានចាប់ពីថ្ងៃនេះគឺជាអ្វី?","zh":"从今天开始，你能迈出的第一步是什么？"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_decl":{"en":"Dream declaration","ja":"夢の宣言","km":"ការប្រកាសក្តីសុបិន","zh":"梦想宣言"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"stage1":{"en":"Seed","ja":"タネ","km":"គ្រាប់ពូជ","zh":"种子"},"stage2":{"en":"Sprout","ja":"芽","km":"ពន្លក","zh":"嫩芽"},"stage3":{"en":"Leaves","ja":"葉っぱ","km":"ស្លឹក","zh":"叶子"},"stage4":{"en":"Flower","ja":"花","km":"ផ្កា","zh":"花"},"stage5":{"en":"Pumpkin!","ja":"カボチャ！","km":"ល្ពៅ!","zh":"南瓜！"},"start":{"en":"Let's start!","ja":"はじめる！","km":"តោះចាប់ផ្ដើម!","zh":"开始吧！"},"story1":{"en":"Let's grow words together with Kabochamon! A feeling of “I love it” becomes a seed, grows little by little, and finally becomes your dream declaration.","ja":"カボチャモンと一緒に、ことばを育てよう！好きな気持ちがタネになって、少しずつ大きくなって、さいごに夢の宣言になるよ。","km":"តោះដាំពាក្យជាមួយកាបូឆាម៉ុន! អារម្មណ៍ «ខ្ញុំចូលចិត្តវា» ក្លាយជាគ្រាប់ពូជ រីកធំបន្តិចម្ដងៗ ហើយនៅទីបញ្ចប់ក្លាយជាការប្រកាសក្តីសុបិនរបស់អ្នក។","zh":"和南瓜萌一起培育词语吧！“喜欢”的心情变成一颗种子，一点一点长大，最后变成你的梦想宣言。"},"story2":{"en":"Jr. and Stappy are cheering for you too. There are no wrong answers — just tap and choose!","ja":"Jr.とスタッピーも応援しているよ。まちがいはないよ。選ぶだけで大丈夫！","km":"ជូនៀរ និង ផ្កាយតូច ក៏កំពុងគាំទ្រអ្នកដែរ។ មិនមានចម្លើយខុសទេ — គ្រាន់តែចុចជ្រើសរើស!","zh":"Jr.和星犬也在为你加油哦。没有错误的答案——只要点一点、选一选就好！"},"sub":{"en":"Grow your favourite feeling into a dream declaration!","ja":"好きな気持ちをタネにして、夢の宣言を育てよう！","km":"តោះដាំអារម្មណ៍ដែលអ្នកចូលចិត្ត ឲ្យក្លាយជាការប្រកាសក្តីសុបិន!","zh":"把喜欢的心情当作种子，培育出梦想宣言吧！"},"t_animals":{"en":"🐶 Playing with animals","ja":"🐶 動物と遊ぶ","km":"🐶 លេងជាមួយសត្វ","zh":"🐶 和动物玩"},"t_cook":{"en":"🍳 Cooking","ja":"🍳 料理する","km":"🍳 ធ្វើម្ហូប","zh":"🍳 做饭"},"t_dance":{"en":"💃 Dancing","ja":"💃 踊る","km":"💃 រាំ","zh":"💃 跳舞"},"t_draw":{"en":"🎨 Drawing","ja":"🎨 絵を描く","km":"🎨 គូររូប","zh":"🎨 画画"},"t_gamemake":{"en":"🎮 Making games","ja":"🎮 ゲームを作る","km":"🎮 ធ្វើហ្គេម","zh":"🎮 做游戏"},"t_learn":{"en":"🔍 Learning new things","ja":"🔍 新しいことを知る","km":"🔍 រៀនអ្វីថ្មីៗ","zh":"🔍 学习新知识"},"t_make":{"en":"🧱 Making things","ja":"🧱 何かを作る","km":"🧱 ធ្វើរបស់","zh":"🧱 做东西"},"t_move":{"en":"⚽ Moving my body","ja":"⚽ 体を動かす","km":"⚽ លេងកីឡា","zh":"⚽ 运动"},"t_plants":{"en":"🌱 Growing plants","ja":"🌱 植物を育てる","km":"🌱 ដាំរុក្ខជាតិ","zh":"🌱 种植物"},"t_play":{"en":"🤝 Playing with people","ja":"🤝 人と遊ぶ","km":"🤝 លេងជាមួយមិត្តភក្តិ","zh":"🤝 和大家一起玩"},"t_read":{"en":"📖 Reading books","ja":"📖 本を読む","km":"📖 អានសៀវភៅ","zh":"📖 读书"},"t_sing":{"en":"🎵 Singing & music","ja":"🎵 歌う・音楽","km":"🎵 ច្រៀង និងតន្ត្រី","zh":"🎵 唱歌·音乐"},"title":{"en":"Magic Word Maker | Kabochamon","ja":"魔法の言葉メーカー | カボチャモン","km":"អ្នកបង្កើតពាក្យវេទមន្ត | កាបូឆាម៉ុន","zh":"魔法词语制造机 | 南瓜萌"},"tn_animals":{"en":"playing with animals","ja":"動物と遊ぶこと","km":"ការលេងជាមួយសត្វ","zh":"和动物玩"},"tn_cook":{"en":"cooking","ja":"料理すること","km":"ការធ្វើម្ហូប","zh":"做饭"},"tn_dance":{"en":"dancing","ja":"踊ること","km":"ការរាំ","zh":"跳舞"},"tn_draw":{"en":"drawing","ja":"絵を描くこと","km":"ការគូររូប","zh":"画画"},"tn_gamemake":{"en":"making games","ja":"ゲームを作ること","km":"ការធ្វើហ្គេម","zh":"做游戏"},"tn_learn":{"en":"learning new things","ja":"新しいことを知ること","km":"ការរៀនអ្វីថ្មីៗ","zh":"学习新知识"},"tn_make":{"en":"making things","ja":"ものを作ること","km":"ការធ្វើរបស់","zh":"做东西"},"tn_move":{"en":"moving my body","ja":"体を動かすこと","km":"ការលេងកីឡា","zh":"运动"},"tn_plants":{"en":"growing plants","ja":"植物を育てること","km":"ការដាំរុក្ខជាតិ","zh":"种植物"},"tn_play":{"en":"playing with people","ja":"人と遊ぶこと","km":"ការលេងជាមួយមិត្តភក្តិ","zh":"和大家一起玩"},"tn_read":{"en":"reading books","ja":"本を読むこと","km":"ការអានសៀវភៅ","zh":"读书"},"tn_sing":{"en":"singing and music","ja":"歌うことや音楽","km":"ការច្រៀង និងតន្ត្រី","zh":"唱歌和音乐"},"try_btn":{"en":"Make my try-it declaration!","ja":"ためしてみる宣言を作る","km":"តោះធ្វើការប្រកាសសាកល្បងរបស់ខ្ញុំ!","zh":"做出我的试试看宣言！"},"try_count":{"en":"{n} / 3 picked","ja":"{n}/3 えらんだよ","km":"បានជ្រើសរើស {n} / 3 ហើយ","zh":"已选 {n}/3"},"try_hint":{"en":"Pick 3 and your declaration is ready.","ja":"3つ選んだら、宣言ができるよ。","km":"ជ្រើសរើស ៣ ហើយការប្រកាសរបស់អ្នកនឹងរួចរាល់។","zh":"选好3个，宣言就完成啦。"},"try_q":{"en":"That's OK! Let's try 3 things this week and see what you like.","ja":"大丈夫！今週は3つためしてみて、好きなものを見つけよう。","km":"មិនអីទេ! សប្តាហ៍នេះ តោះសាកល្បងរឿង ៣ យ៉ាង ហើយរកមើលអ្វីដែលអ្នកចូលចិត្ត។","zh":"没关系！这周先试试3件事，找到自己喜欢的吧。"},"try_tpl":{"en":"This week, I'll try 3 new things: {a}, {b}, and {c}!","ja":"今週は、{a}・{b}・{c}、の3つをためしてみる！","km":"សប្តាហ៍នេះ ខ្ញុំនឹងសាកល្បងរឿងថ្មី ៣ យ៉ាង៖ {a}, {b} និង {c}!","zh":"这周，我要试试3件新事：{a}、{b}和{c}！"},"ts_animals":{"en":"playing with animals","ja":"動物と遊ぶ","km":"លេងជាមួយសត្វ","zh":"和动物玩"},"ts_cook":{"en":"cooking","ja":"料理する","km":"ធ្វើម្ហូប","zh":"做饭"},"ts_dance":{"en":"dancing","ja":"踊る","km":"រាំ","zh":"跳舞"},"ts_draw":{"en":"drawing","ja":"絵を描く","km":"គូររូប","zh":"画画"},"ts_gamemake":{"en":"making games","ja":"ゲームを作る","km":"ធ្វើហ្គេម","zh":"做游戏"},"ts_learn":{"en":"learning new things","ja":"新しいことを知る","km":"រៀនអ្វីថ្មីៗ","zh":"学习新知识"},"ts_make":{"en":"making things","ja":"ものを作る","km":"ធ្វើរបស់","zh":"做东西"},"ts_move":{"en":"moving my body","ja":"体を動かす","km":"លេងកីឡា","zh":"运动"},"ts_plants":{"en":"growing plants","ja":"植物を育てる","km":"ដាំរុក្ខជាតិ","zh":"种植物"},"ts_play":{"en":"playing with people","ja":"人と遊ぶ","km":"លេងជាមួយមិត្តភក្តិ","zh":"和大家一起玩"},"ts_read":{"en":"reading books","ja":"本を読む","km":"អានសៀវភៅ","zh":"读书"},"ts_sing":{"en":"singing","ja":"歌う","km":"ច្រៀង","zh":"唱歌"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}};
 var LANG="ja";
+DA2.migrateV1();
+function pid(){var p=DA2.activeProfile();return p?p.id:"u001";}
+var DEEP=new URLSearchParams(location.search);
+var DEEP_TOPIC=DEEP.get("topic");
+var DEEP_SEED=DEEP.get("seed");
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
 function applyLang(){
@@ -156,9 +532,9 @@ if(window.onLangChange)onLangChange();
 function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
 document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
 /* ---- shared helpers ---- */
-function addXP(n){try{var v=parseInt(localStorage.getItem("kabo_xp")||"0",10)||0;localStorage.setItem("kabo_xp",String(v+n));}catch(e){}}
-function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
-function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function addXP(n){DA2.addXP(pid(),n);}
+function getReportName(){var p=DA2.activeProfile();if(p&&p.name)return p.name;try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){var p=DA2.activeProfile();if(p)DA2.renameProfile(p.id,v);try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
 function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
 function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
 function nowISO(){return new Date().toISOString();}
@@ -172,58 +548,28 @@ function ensureEnd(s){
   return x+(LANG==="en"?".":(LANG==="km"?"។":"。"));
 }
 /* ---- dream notebook (on-device only, shared with WHY QUEST) ----
-   Schema v1 — entry: {id, v:1, game, lang, text, topic, sourceId, created, updated}
-   Meta: kabo_dream_meta {version:1, xpGranted:[ids]}.
-   Phase 2 (ゆめの木, 心の質問365) reuses the same keys. */
-var NB_KEY="kabo_dream_notebook";
-var META_KEY="kabo_dream_meta";
-function migrateEntry(it){
-  if(!it||typeof it!=="object")return null;
-  if(it.v===1&&it.id&&typeof it.text==="string")return it;
-  if(typeof it.t==="string"){
-    return {id:it.id||("mig-"+(it.d||"")+"-"+Math.random().toString(36).slice(2,8)),v:1,game:it.g||"word-maker",lang:LANG,text:it.t,topic:it.topic||null,sourceId:null,created:it.d||reportDateStr(),updated:it.d||reportDateStr()};
-  }
-  return null;
-}
-function loadNotebook(){try{var v=JSON.parse(localStorage.getItem(NB_KEY)||"[]");if(!Array.isArray(v))return [];return v.map(migrateEntry).filter(function(x){return !!x;});}catch(e){return [];}}
-function saveNotebook(nb){try{localStorage.setItem(NB_KEY,JSON.stringify(nb));}catch(e){}}
-function loadMeta(){try{var m=JSON.parse(localStorage.getItem(META_KEY)||"null");if(m&&typeof m==="object"&&Array.isArray(m.xpGranted))return m;}catch(e){}return {version:1,xpGranted:[]};}
-function saveMeta(m){try{localStorage.setItem(META_KEY,JSON.stringify(m));}catch(e){}}
-function upsertEntry(entry){
-  var nb=loadNotebook();var found=false;
-  for(var i=0;i<nb.length;i++){if(nb[i].id===entry.id){nb[i]=entry;found=true;break;}}
-  if(!found)nb.push(entry);
-  saveNotebook(nb);
-}
-function deleteEntry(id){saveNotebook(loadNotebook().filter(function(it){return it.id!==id;}));}
+   Schema v2 — per-profile keys via DA2 (phase2-data-infra-v2.md §10).
+   Entry: {id, v:2, game, lang, text, topic, sourceId, created, updated}
+   Meta: kabo_dream_meta_<pid> {version:2, xpGranted:[ids]}.
+   Legacy v1 keys are kept (other live games use them); DA2.migrateV1()
+   copies them into profile u001 on first load. */
+function migrateEntry(it){return DA2.migrateEntry(it,LANG);}
+function loadNotebook(){return DA2.loadNotebook(pid(),LANG);}
+function saveNotebook(nb){DA2.saveNotebook(pid(),nb);}
+function loadMeta(){return DA2.loadMeta(pid());}
+function saveMeta(m){DA2.saveMeta(pid(),m);}
+function upsertEntry(entry){DA2.upsertEntry(pid(),entry,LANG);}
+function deleteEntry(id){DA2.deleteEntry(pid(),id,LANG);}
 /* XP rule: +30 ONLY for a NEW declaration (text not already in the notebook).
    No XP for replays, edits, or re-saving the same text. */
-function grantXPForEntry(nb,entry){
-  var dup=false;
-  for(var i=0;i<nb.length;i++){if(normText(nb[i].text)===normText(entry.text)){dup=true;break;}}
-  if(dup)return 0;
-  var m=loadMeta();
-  if(m.xpGranted.indexOf(entry.id)>=0)return 0;
-  addXP(30);m.xpGranted.push(entry.id);saveMeta(m);
-  return 30;
-}
+function grantXPForEntry(nb,entry){return DA2.grantXPForDeclaration(pid(),nb,entry);}
 function exportNotebook(){
-  var data={version:1,app:"kabochamon-dream-academy",exported:nowISO(),entries:loadNotebook()};
+  var data=DA2.exportAll(pid());
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kabo-dream-notebook.json";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
-function mergeNotebookData(data){
-  if(!data||!Array.isArray(data.entries))return -1;
-  var nb=loadNotebook();var ids={};nb.forEach(function(it){ids[it.id]=1;});
-  var added=0;
-  data.entries.forEach(function(it){
-    var e=migrateEntry(it);if(!e)return;
-    if(ids[e.id])return;ids[e.id]=1;nb.push(e);added++;
-  });
-  if(added)saveNotebook(nb);
-  return added;
-}
+function mergeNotebookData(data){return DA2.importAll(pid(),data);}
 function renderNotebook(){
   var nb=loadNotebook();
   var box=document.getElementById("nbStart");
@@ -296,10 +642,9 @@ var TOPICS=["draw","move","sing","dance","make","cook","read","animals","play","
 var L2SET=[0,1,0];
 var PLANTS=["🌱","🌿","🍃","🌼","🎃"];
 var level=1,topic=null,picks={},tryMode=false,tryPicks=[],finished=false,declEdited=false,currentEntryId=null,currentXP=0;
-var DRAFT_KEY="kabo_wordmaker_draft";
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,level:level,topic:topic,picks:picks,tryMode:tryMode,tryPicks:tryPicks,lang:LANG,savedAt:nowISO()}));}catch(e){}}
-function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d&&d.v===1&&d.picks)return d;}catch(e){}return null;}
-function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function saveDraft(){try{localStorage.setItem(DA2.draftKey(pid(),"wordmaker"),JSON.stringify({v:1,level:level,topic:topic,picks:picks,tryMode:tryMode,tryPicks:tryPicks,lang:LANG,savedAt:nowISO()}));}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DA2.draftKey(pid(),"wordmaker"))||"null");if(d&&d.v===1&&d.picks)return d;}catch(e){}return null;}
+function clearDraft(){try{localStorage.removeItem(DA2.draftKey(pid(),"wordmaker"));}catch(e){}}
 function isSkip(v){return v&&v.skip===true;}
 function isFree(v){return v&&typeof v.free==="string";}
 function topicNoun(){
@@ -331,6 +676,7 @@ function clearDownstream(fromLevel){
 function startGame(){
   level=1;topic=null;picks={};tryMode=false;tryPicks=[];finished=false;declEdited=false;currentEntryId=null;currentXP=0;
   clearDraft();
+  if(DEEP_TOPIC&&TOPICS.indexOf(DEEP_TOPIC)>=0){topic=DEEP_TOPIC;picks[1]="l1_"+DEEP_TOPIC;level=2;}
   document.getElementById("start").classList.add("hidden");
   document.getElementById("end").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
@@ -486,10 +832,11 @@ function composeDeclaration(){
 function finish(){
   finished=true;
   var decl=composeDeclaration();
-  var entry={id:newId("wm"),v:1,game:"word-maker",lang:LANG,text:decl,topic:(tryMode?"try":topic),sourceId:null,created:nowISO(),updated:nowISO()};
+  var entry={id:newId("wm"),v:2,game:"word-maker",lang:LANG,text:decl,topic:(tryMode?"try":topic),sourceId:DEEP_SEED||null,created:nowISO(),updated:nowISO()};
   var nb=loadNotebook();
   currentXP=grantXPForEntry(nb,entry);
   upsertEntry(entry);
+  if(DEEP_SEED)DA2.linkSeedsToDream(pid(),entry.id,[DEEP_SEED]);
   currentEntryId=entry.id;
   clearDraft();
   document.getElementById("game").classList.add("hidden");
@@ -636,7 +983,8 @@ document.getElementById("repCopy").addEventListener("click",function(){
 });
 document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
 window.onLangChange=function(){
-  renderNotebook();renderDraftBox();
+  if(DA2.activeProfile()){ renderNotebook();renderDraftBox(); }
+  DA2.renderProfileBar(document.getElementById("profileBar"),STR,LANG);
   if(!finished){
     if(!document.getElementById("game").classList.contains("hidden")){
       if(tryMode)showTry();else renderLevel();
@@ -649,6 +997,16 @@ window.onLangChange=function(){
   var q=new URLSearchParams(location.search).get("lang");
   if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
   applyLang();
+  DA2.renderProfileBar(document.getElementById("profileBar"),STR,LANG);
+  if(!DA2.activeProfile()){
+    /* No profile chosen yet (e.g. after おわる): show only the
+       profile chooser in the bar — never another child's notebook/draft.
+       Picking a profile reloads the page (renderProfileBar default). */
+    document.getElementById("startBtn").classList.add("hidden");
+    document.getElementById("nbStart").classList.add("hidden");
+    document.getElementById("draftBox").classList.add("hidden");
+    return;
+  }
   renderNotebook();
   renderDraftBox();
 })();

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゆめノート | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px;font-size:17px;font-weight:800}
+.privacy{font-size:15px;line-height:1.7;color:#8a6a4a;margin:10px 0 0}
+.qcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:20px 14px;margin:12px 0}
+.backbtn{margin-top:10px;font-size:16px;font-weight:700;padding:9px 20px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer;display:inline-block;text-decoration:none}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.hidden{display:none}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+.filters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}.filters button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.filters button.on{background:#E8871E;color:#fff}
+.nbbox{text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.nbitem{border-bottom:1px dashed #FFD9A8;padding:10px 0}
+.nbitem:last-child{border-bottom:none}
+.nbdate{color:#8a6a4a;font-size:13px;font-weight:700}
+.nbtext{overflow-wrap:anywhere}
+.nbq{color:#8a6a4a;font-size:14px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+.nbq .qlbl{font-weight:800;color:#B25F0E}
+.badge{display:inline-block;background:#FFE1B8;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;color:#B25F0E;margin-right:6px}
+.nbEdit{font:inherit;font-size:15px;line-height:1.6;padding:8px 10px;border:2px solid #FFD9A8;border-radius:10px;width:94%;min-height:72px;background:#fff;color:#5A3E2B;margin:6px 0}
+.smallbtn{margin-top:8px;font-size:14px;font-weight:700;padding:7px 16px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.declmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.profname{font:inherit;font-size:16px;padding:9px 12px;border:2px solid #FFD9A8;border-radius:12px;width:62%}
+</style></head>
+<body><div class="wrap">
+<div id="profileBar"></div>
+<h1 data-i18n="nb_all_h">📖 ゆめノート — ぜんぶの記録</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<div id="main">
+  <p class="sub" id="nbCount"></p>
+  <div class="filters">
+    <button type="button" data-filter="all" class="on" data-i18n="nb_filter_all">全部</button>
+    <button type="button" data-filter="decl" data-i18n="nb_filter_decl">宣言</button>
+    <button type="button" data-filter="seed" data-i18n="nb_filter_seed">タネ</button>
+    <button type="button" data-filter="answer" data-i18n="nb_filter_answer">答え</button>
+    <button type="button" data-filter="letter" data-i18n="nb_filter_letter">手紙</button>
+  </div>
+  <div class="nbbox" id="nbList"></div>
+  <div>
+    <button type="button" class="smallbtn" id="nbClearBtn" data-i18n="notebook_clear">🗑️ 全部消す</button>
+    <button type="button" class="smallbtn" id="nbDlBtn" data-i18n="nb_backup_dl">⬇ バックアップ（ダウンロード）</button>
+    <button type="button" class="smallbtn" id="nbImportBtn" data-i18n="nb_backup_import">⬆ バックアップから戻す</button>
+    <input type="file" id="nbImportFile" accept=".json,application/json" class="hidden">
+  </div>
+  <div class="declmsg" id="nbMsg"></div>
+  <p class="privacy" data-i18n="privacy">夢はこの端末だけに保存されます。誰にも送られません。</p>
+</div>
+<a class="backbtn" id="backForestBtn" href="dream-forest.html" data-i18n="nb_back_forest">🌲 夢の森へもどる</a><br>
+<a class="back" href="../index.html" data-back="../index.html" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* Dream Academy data infrastructure v2 — shared by all Phase 1+2 games.
+   Embedded at build time into every game file (single-file pattern, no fetch).
+   Pure JS core + small DOM helpers. Works in Node too (harness supplies a
+   localStorage mock). Spec: phase2-data-infra-v2.md */
+(function(global){
+"use strict";
+var DA2 = {};
+/* ---------- safe storage ---------- */
+function ls(){ return (typeof localStorage!=="undefined") ? localStorage : null; }
+DA2._get = function(k){ try{ var s=ls(); if(!s) return null; return s.getItem(k); }catch(e){ return null; } };
+DA2._set = function(k,v){ try{ var s=ls(); if(s) s.setItem(k,v); }catch(e){} };
+DA2._del = function(k){ try{ var s=ls(); if(s) s.removeItem(k); }catch(e){} };
+DA2._parse = function(txt,fb){ try{ var v=JSON.parse(txt); return (v===null||v===undefined)?fb:v; }catch(e){ return fb; } };
+/* ---------- utils ---------- */
+DA2.escapeHtml = function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); };
+DA2.normText = function(s){ return String(s||"").replace(/\s+/g," ").trim(); };
+DA2.nowISO = function(){ return new Date().toISOString(); };
+DA2.newId = function(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); };
+DA2.dateStr = function(d){ d=d||new Date(); var m=d.getMonth()+1,dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; };
+DA2.dateFromStr = function(s){ var p=String(s||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; };
+DA2.addDays = function(dateStr,n){ var d=DA2.dateFromStr(dateStr); if(!d) return null; d.setDate(d.getDate()+n); return DA2.dateStr(d); };
+DA2.daysBetween = function(a,b){ var da=DA2.dateFromStr(a),db=DA2.dateFromStr(b); if(!da||!db) return 0; return Math.round((db-da)/86400000); };
+DA2.daysSinceEpoch = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return 0; return Math.floor(d.getTime()/86400000); };
+/* ---------- language helpers (same pattern as Phase 1) ---------- */
+DA2.t = function(STR,LANG,k,v){ var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||""; if(v){ for(var p in v){ s=s.split("{"+p+"}").join(v[p]); } } return s; };
+DA2.withLang = function(u,LANG){ if(LANG==="ja") return u; var h=String(u).split("#"); return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:""); };
+DA2.langFromURL = function(){ try{ var q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="km"||q==="zh") return q; }catch(e){} return "ja"; };
+DA2.applyLang = function(STR,LANG){ try{
+  document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(STR[k]) el.innerHTML=DA2.t(STR,LANG,k); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k=el.getAttribute("data-i18n-ph"); if(STR[k]) el.setAttribute("placeholder",DA2.t(STR,LANG,k)); });
+  document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===LANG); });
+  document.querySelectorAll("a[data-back]").forEach(function(a){ a.href=a.getAttribute("data-back")+(LANG==="ja"?"":((a.getAttribute("data-back").indexOf("?")>=0?"&":"?")+"lang="+LANG)); });
+}catch(e){} };
+/* ---------- profiles ---------- */
+DA2.SCHEMA_KEY="kabo_da_schema";
+DA2.PROFILES_KEY="kabo_profiles";
+DA2.ACTIVE_KEY="kabo_active_profile";
+DA2.listProfiles = function(){ var v=DA2._parse(DA2._get(DA2.PROFILES_KEY),null); if(Array.isArray(v)) return v.filter(function(p){return p&&p.id;}); return []; };
+DA2.saveProfiles = function(list){ DA2._set(DA2.PROFILES_KEY,JSON.stringify(list)); };
+DA2.activeProfileId = function(){ return DA2._get(DA2.ACTIVE_KEY)||null; };
+DA2.activeProfile = function(){ var id=DA2.activeProfileId(); if(!id) return null; var l=DA2.listProfiles(); for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i]; } return null; };
+DA2.setActiveProfile = function(id){ if(id===null){ DA2._del(DA2.ACTIVE_KEY); return; } DA2._set(DA2.ACTIVE_KEY,String(id)); };
+DA2.nextProfileId = function(){ var l=DA2.listProfiles(),n=1; l.forEach(function(p){ var m=/^u(\d+)$/.exec(p.id||""); if(m) n=Math.max(n,parseInt(m[1],10)+1); }); return "u"+("00"+n).slice(-3); };
+DA2.createProfile = function(name,avatar){ var l=DA2.listProfiles(); var p={id:DA2.nextProfileId(),name:DA2.normText(name)||"わたし",avatar:avatar||"🌻",created:DA2.nowISO()}; l.push(p); DA2.saveProfiles(l); return p; };
+DA2.renameProfile = function(id,name){ var l=DA2.listProfiles(),ok=false; l.forEach(function(p){ if(p.id===id){ p.name=DA2.normText(name)||p.name; ok=true; } }); if(ok) DA2.saveProfiles(l); return ok; };
+DA2.deleteProfile = function(id){
+  var l=DA2.listProfiles().filter(function(p){ return p.id!==id; }); DA2.saveProfiles(l);
+  if(DA2.activeProfileId()===id) DA2.setActiveProfile(l.length?l[0].id:null);
+  ["kabo_dream_notebook_","kabo_dream_meta_","kabo_xp_","kabo_dream_tree_","kabo_daily_answers_","kabo_passport_"].forEach(function(pre){ DA2._del(pre+id); });
+  ["wordmaker","whyquest","dreamseed","heart"].forEach(function(g){ DA2._del("kabo_"+g+"_draft_"+id); });
+};
+/* ---------- per-profile keys ---------- */
+DA2.nbKey = function(pid){ return "kabo_dream_notebook_"+pid; };
+DA2.metaKey = function(pid){ return "kabo_dream_meta_"+pid; };
+DA2.xpKey = function(pid){ return "kabo_xp_"+pid; };
+DA2.treeKey = function(pid){ return "kabo_dream_tree_"+pid; };
+DA2.answersKey = function(pid){ return "kabo_daily_answers_"+pid; };
+DA2.passportKey = function(pid){ return "kabo_passport_"+pid; };
+DA2.draftKey = function(pid,game){ return "kabo_"+game+"_draft_"+pid; };
+/* ---------- notebook entry migration (Phase 1 semantics, kept) ---------- */
+DA2.migrateEntry = function(it,lang){
+  if(!it||typeof it!=="object") return null;
+  if(it.v===2&&it.id&&typeof it.text==="string") return it;
+  if(it.v===1&&it.id&&typeof it.text==="string"){ it.v=2; return it; }
+  if(typeof it.t==="string"){
+    /* deterministic id from content: re-importing the same v1 backup must not duplicate */
+    var hs=0,raw=(it.d||"")+"|"+(it.g||"")+"|"+it.t; for(var i=0;i<raw.length;i++){ hs=((hs<<5)-hs+raw.charCodeAt(i))|0; }
+    return {id:it.id||("mig-"+(hs>>>0).toString(36)),v:2,game:it.g||"word-maker",lang:lang||"ja",text:it.t,topic:it.topic||null,sourceId:null,created:it.d||DA2.dateStr(),updated:it.d||DA2.dateStr()};
+  }
+  return null;
+};
+DA2.loadNotebook = function(pid,lang){ var v=DA2._parse(DA2._get(DA2.nbKey(pid)),[]); if(!Array.isArray(v)) return []; var out=[]; v.forEach(function(it){ var e=DA2.migrateEntry(it,lang); if(e) out.push(e); }); return out; };
+DA2.saveNotebook = function(pid,nb){ DA2._set(DA2.nbKey(pid),JSON.stringify(nb)); };
+DA2.upsertEntry = function(pid,entry,lang){ var nb=DA2.loadNotebook(pid,lang),found=false; for(var i=0;i<nb.length;i++){ if(nb[i].id===entry.id){ nb[i]=entry; found=true; break; } } if(!found) nb.push(entry); DA2.saveNotebook(pid,nb);
+  /* answer entries are mirrored in the answers store — keep it in sync (deleteEntry already mirrors deletes) */
+  if(entry.game==="heart-questions"){ var a=DA2.loadAnswers(pid),changed=false; a.items.forEach(function(it){ if(it.id===entry.id){ it.text=entry.text; if(entry.updated) it.date=String(entry.updated).slice(0,10); changed=true; } }); if(changed) DA2.saveAnswers(pid,a); }
+  return nb; };
+DA2.deleteEntry = function(pid,id,lang){
+  DA2.saveNotebook(pid,DA2.loadNotebook(pid,lang).filter(function(it){ return it.id!==id; }));
+  /* answer entries are mirrored in the answers store — remove there too */
+  var a=DA2.loadAnswers(pid); var n=a.items.filter(function(it){ return it.id!==id; });
+  if(n.length!==a.items.length){ a.items=n; DA2.saveAnswers(pid,a); }
+  var tr=DA2.loadTree(pid); var c=tr.checkins.filter(function(it){ return it.id!==id; });
+  if(c.length!==tr.checkins.length){ tr.checkins=c; DA2.saveTree(pid,tr); }
+};
+DA2.loadMeta = function(pid){ var m=DA2._parse(DA2._get(DA2.metaKey(pid)),null); if(m&&typeof m==="object"&&Array.isArray(m.xpGranted)) return m; return {version:2,xpGranted:[]}; };
+DA2.saveMeta = function(pid,m){ DA2._set(DA2.metaKey(pid),JSON.stringify(m)); };
+/* ---------- XP ---------- */
+DA2.addXP = function(pid,n){ try{
+  var v=parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; DA2._set(DA2.xpKey(pid),String(v+n));
+  var g=parseInt(DA2._get("kabo_xp")||"0",10)||0; DA2._set("kabo_xp",String(g+n)); /* legacy global total */
+}catch(e){} };
+DA2.getXP = function(pid){ return parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; };
+DA2.getLegacyXP = function(){ return parseInt(DA2._get("kabo_xp")||"0",10)||0; };
+/* +30 ONLY for a NEW declaration (text not already in the notebook, id not granted). */
+DA2.grantXPForDeclaration = function(pid,nb,entry){
+  var dup=false; for(var i=0;i<nb.length;i++){ if(DA2.normText(nb[i].text)===DA2.normText(entry.text)){ dup=true; break; } }
+  if(dup) return 0;
+  var m=DA2.loadMeta(pid); if(m.xpGranted.indexOf(entry.id)>=0) return 0;
+  DA2.addXP(pid,30); m.xpGranted.push(entry.id); DA2.saveMeta(pid,m); return 30;
+};
+
+/* ---------- migration v1 -> v2 (idempotent) ---------- */
+DA2.migrateV1 = function(){
+  if(DA2._get(DA2.SCHEMA_KEY)==="2") return {migrated:false,profileId:DA2.activeProfileId()};
+  var legacyNb=DA2._parse(DA2._get("kabo_dream_notebook"),null);
+  var legacyXp=parseInt(DA2._get("kabo_xp")||"0",10)||0;
+  var legacyPass=DA2._parse(DA2._get("kabo-passport"),null);
+  var legacyDraftW=DA2._get("kabo_wordmaker_draft"), legacyDraftQ=DA2._get("kabo_whyquest_draft");
+  var hasLegacy=(Array.isArray(legacyNb)&&legacyNb.length>0)||legacyXp>0||(legacyPass&&typeof legacyPass==="object"&&Object.keys(legacyPass).length>0)||!!legacyDraftW||!!legacyDraftQ;
+  var profiles=DA2.listProfiles();
+  if(profiles.length===0){
+    var name="わたし"; try{ var rn=DA2._get("kabo_report_name"); if(rn&&DA2.normText(rn)) name=DA2.normText(rn); }catch(e){}
+    var p=DA2.createProfile(name,"🌻");
+    if(hasLegacy){
+      var nb=[]; if(Array.isArray(legacyNb)){ legacyNb.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(e) nb.push(e); }); }
+      if(nb.length) DA2.saveNotebook(p.id,nb);
+      if(legacyXp>0) DA2._set(DA2.xpKey(p.id),String(legacyXp));
+      if(legacyPass&&typeof legacyPass==="object"){ var ps={v:2,stamps:{}}; ["happy","secret","mathmaster","dreamfruit","restart","firstflower","firststep","bigtree"].forEach(function(k){ ps.stamps[k]=legacyPass[k]||null; }); DA2._set(DA2.passportKey(p.id),JSON.stringify(ps)); }
+      if(legacyDraftW) DA2._set(DA2.draftKey(p.id,"wordmaker"),legacyDraftW);
+      if(legacyDraftQ) DA2._set(DA2.draftKey(p.id,"whyquest"),legacyDraftQ);
+    }
+    DA2.setActiveProfile(p.id);
+  } else if(!DA2.activeProfileId()){
+    DA2.setActiveProfile(profiles[0].id);
+  }
+  DA2._set(DA2.SCHEMA_KEY,"2");
+  return {migrated:true,profileId:DA2.activeProfileId()};
+};
+/* ---------- tree store ---------- */
+DA2.emptyTree = function(){ return {v:2,checkins:[],fruitGranted:{},dreamStatus:{},dreamSeeds:{},stamps:{},letters:[],album:[]}; };
+DA2.loadTree = function(pid){ var t=DA2._parse(DA2._get(DA2.treeKey(pid)),null); if(t&&typeof t==="object"&&Array.isArray(t.checkins)) return t; return DA2.emptyTree(); };
+DA2.saveTree = function(pid,t){ DA2._set(DA2.treeKey(pid),JSON.stringify(t)); };
+DA2.LEVEL_DAYS=[0,1,3,7,14,30,90];
+DA2.LEVEL_NAMES=["seed","sprout","young","flower","fruit","bigtree","future"];
+DA2.levelForDays = function(d){ var lv=1; for(var i=0;i<DA2.LEVEL_DAYS.length;i++){ if(d>=DA2.LEVEL_DAYS[i]) lv=i+1; } return lv; };
+DA2.stageForLevel = function(lv){ return lv<=1?1:(lv<=3?2:(lv<=5?3:4)); };
+DA2.checkinsFor = function(t,dreamId){ return t.checkins.filter(function(c){ return c.dreamId===dreamId; }); };
+DA2.leavesFor = function(t,dreamId){ return DA2.checkinsFor(t,dreamId).length; };
+DA2.flowersFor = function(n){ return Math.floor(n/3); };
+DA2.fruitFor = function(n){ return Math.floor(n/7); };
+DA2.distinctDays = function(t){ var s={}; t.checkins.forEach(function(c){ s[c.date]=1; }); return Object.keys(s).length; };
+DA2.totalLeaves = function(t){ return t.checkins.length; };
+DA2.totalFlowers = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.flowersFor(by[k]); } return n; };
+DA2.totalFruit = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.fruitFor(by[k]); } return n; };
+DA2.lastCheckinDate = function(t){ var last=null; t.checkins.forEach(function(c){ if(!last||c.date>last) last=c.date; }); return last; };
+DA2.dreamStatus = function(t,dreamId){ return (t.dreamStatus&&t.dreamStatus[dreamId])||"active"; };
+DA2.setDreamStatus = function(pid,dreamId,status){ var t=DA2.loadTree(pid); t.dreamStatus=t.dreamStatus||{}; t.dreamStatus[dreamId]=status; DA2.saveTree(pid,t); return t; };
+DA2.deleteDream = function(pid,dreamId){ var t=DA2.loadTree(pid); t.checkins=t.checkins.filter(function(c){ return c.dreamId!==dreamId; }); if(t.dreamStatus) delete t.dreamStatus[dreamId]; if(t.dreamSeeds) delete t.dreamSeeds[dreamId]; if(t.fruitGranted) delete t.fruitGranted[dreamId]; DA2.saveTree(pid,t); return t; };
+DA2.linkSeedsToDream = function(pid,dreamId,seedIds){ var t=DA2.loadTree(pid); t.dreamSeeds=t.dreamSeeds||{}; var cur=t.dreamSeeds[dreamId]||[]; seedIds.forEach(function(s){ if(cur.indexOf(s)<0) cur.push(s); }); t.dreamSeeds[dreamId]=cur; DA2.saveTree(pid,t); return t; };
+/* check-in: max 1 leaf per dream per calendar day. Returns a result object.
+   tFn: optional (key, vars) -> string for milestone letter bodies.
+   lang: UI language for the letter entries. */
+DA2.checkIn = function(pid,dreamId,kind,note,dateStr,tFn,lang){
+  var t=DA2.loadTree(pid);
+  dateStr=dateStr||DA2.dateStr();
+  var already=false; t.checkins.forEach(function(c){ if(c.dreamId===dreamId&&c.date===dateStr) already=true; });
+  if(already) return {ok:false,already:true,leaves:DA2.leavesFor(t,dreamId),flowers:DA2.flowersFor(DA2.leavesFor(t,dreamId)),fruit:DA2.fruitFor(DA2.leavesFor(t,dreamId)),xpGranted:0,newFlower:false,newFruit:false,stampsNew:[],lettersNew:[]};
+  var prevLast=DA2.lastCheckinDate(t);
+  var prevLeaves=DA2.leavesFor(t,dreamId);
+  var prevFlowers=DA2.flowersFor(prevLeaves), prevFruit=DA2.fruitFor(prevLeaves);
+  t.checkins.push({id:DA2.newId("chk"),dreamId:dreamId,date:dateStr,kind:kind||"think",note:DA2.normText(note||"")});
+  var leaves=DA2.leavesFor(t,dreamId), flowers=DA2.flowersFor(leaves), fruit=DA2.fruitFor(leaves);
+  var newFlower=flowers>prevFlowers, newFruit=fruit>prevFruit, xpGranted=0;
+  if(newFruit){
+    var granted=t.fruitGranted[dreamId]||0;
+    var add=fruit-granted;
+    if(add>0){ xpGranted=add*10; DA2.addXP(pid,xpGranted); t.fruitGranted[dreamId]=fruit; }
+  }
+  var stampsNew=[];
+  if(t.checkins.length===1 && DA2.grantStamp(pid,"firststep",t)) stampsNew.push("firststep");
+  if(newFlower && DA2.totalFlowers(t)===1 && DA2.grantStamp(pid,"firstflower",t)) stampsNew.push("firstflower");
+  if(newFruit && DA2.totalFruit(t)===1 && DA2.grantStamp(pid,"dreamfruit",t)) stampsNew.push("dreamfruit");
+  if(DA2.levelForDays(DA2.distinctDays(t))>=6 && DA2.grantStamp(pid,"bigtree",t)) stampsNew.push("bigtree");
+  if(prevLast && DA2.daysBetween(prevLast,dateStr)>=14 && DA2.grantStamp(pid,"restart",t)) stampsNew.push("restart");
+  var lettersNew=DA2.checkMilestones(pid,tFn,t,lang||"ja");
+  DA2.saveTree(pid,t);
+  return {ok:true,already:false,leaves:leaves,flowers:flowers,fruit:fruit,xpGranted:xpGranted,newFlower:newFlower,newFruit:newFruit,stampsNew:stampsNew,lettersNew:lettersNew};
+};
+/* ---------- milestones & letters ---------- */
+DA2.MILESTONES=[7,30,90];
+/* tFn: optional (key, vars) -> string for letter bodies. tObj: optional in-memory
+   tree (mutated in place, NOT saved here — caller saves). lang: letter language. */
+DA2.checkMilestones = function(pid,tFn,tObj,lang){
+  var t=tObj||DA2.loadTree(pid);
+  var days=DA2.distinctDays(t);
+  var made=[];
+  DA2.MILESTONES.forEach(function(m){
+    if(days<m) return;
+    var has=false; t.letters.forEach(function(l){ if(l.milestone===m) has=true; });
+    if(has) return;
+    var leaves=DA2.totalLeaves(t);
+    var nb=DA2.loadNotebook(pid,"ja");
+    var dreams=[]; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&dreams.indexOf(e.text)<0) dreams.push(e.text); });
+    var body="";
+    if(typeof tFn==="function"){ body=tFn("letter_"+m+"_body",{days:String(days),leaves:String(leaves),dreams:dreams.slice(0,3).join(" / ")}); }
+    var letter={id:DA2.newId("let"),v:2,game:"dream-tree",lang:lang||"ja",text:body,milestone:m,created:DA2.dateStr(),updated:DA2.dateStr()};
+    t.letters.push(letter);
+    DA2.upsertEntry(pid,letter,lang||"ja");
+    made.push(letter);
+  });
+  if(made.length&&!tObj) DA2.saveTree(pid,t);
+  return made;
+};
+/* ---------- stamps ---------- */
+DA2.loadPassport = function(pid){ var p=DA2._parse(DA2._get(DA2.passportKey(pid)),null); if(p&&typeof p==="object"&&p.stamps) return p; return {v:2,stamps:{}}; };
+DA2.savePassport = function(pid,p){ DA2._set(DA2.passportKey(pid),JSON.stringify(p)); };
+/* tObj: optional in-memory tree (mutated in place, NOT saved here — caller saves).
+   Passport + legacy kabo-passport mirrors are always written. */
+DA2.grantStamp = function(pid,name,tObj){
+  var t=tObj||DA2.loadTree(pid); t.stamps=t.stamps||{};
+  if(t.stamps[name]) return false;
+  var d=DA2.dateStr(); t.stamps[name]=d;
+  if(!tObj) DA2.saveTree(pid,t);
+  var p=DA2.loadPassport(pid); p.stamps[name]=d; DA2.savePassport(pid,p);
+  /* mirror into the legacy kabo-passport object so games/passport.html can read it */
+  var leg=DA2._parse(DA2._get("kabo-passport"),{}); if(!leg||typeof leg!=="object") leg={}; leg[name]=d; DA2._set("kabo-passport",JSON.stringify(leg));
+  return true;
+};
+DA2.hasStamp = function(pid,name){ var t=DA2.loadTree(pid); return !!(t.stamps&&t.stamps[name]); };
+/* ---------- daily answers ---------- */
+DA2.loadAnswers = function(pid){ var a=DA2._parse(DA2._get(DA2.answersKey(pid)),null); if(a&&typeof a==="object"&&Array.isArray(a.items)) return a; return {v:2,items:[]}; };
+DA2.saveAnswers = function(pid,a){ DA2._set(DA2.answersKey(pid),JSON.stringify(a)); };
+DA2.saveAnswer = function(pid,qid,date,text,mode,lang,qtext){
+  var a=DA2.loadAnswers(pid);
+  var entry={id:DA2.newId("ans"),v:2,game:"heart-questions",lang:lang||"ja",text:text,qid:qid,qdate:date,mode:mode||"write",qtext:qtext||"",created:date,updated:date};
+  a.items.push({id:entry.id,qid:qid,date:date,text:text,mode:mode||"write",qtext:qtext||""});
+  DA2.saveAnswers(pid,a);
+  DA2.upsertEntry(pid,entry,lang||"ja");
+  return entry;
+};
+DA2.pastAnswer = function(pid,qid,beforeDate){
+  var a=DA2.loadAnswers(pid),best=null;
+  a.items.forEach(function(it){ if(it.qid!==qid) return; if(beforeDate&&it.date>=beforeDate) return; if(!best||it.date>best.date) best=it; });
+  return best;
+};
+DA2.answeredToday = function(pid,qid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.qid===qid&&it.date===date) hit=true; }); return hit; };
+DA2.todayWater = function(pid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.date===date) hit=true; }); return hit; };
+DA2.todaySun = function(pid,date){ var nb=DA2.loadNotebook(pid,"ja"),hit=false; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&(e.created||"").slice(0,10)===date) hit=true; }); return hit; };
+/* ---------- seeds ---------- */
+DA2.SEEDS=[
+  {id:"kindness",emoji:"❤️",color:"#F48FB1"},
+  {id:"courage",emoji:"🔥",color:"#E57373"},
+  {id:"curiosity",emoji:"🔍",color:"#FFD54F"},
+  {id:"creativity",emoji:"🎨",color:"#BA68C8"},
+  {id:"wisdom",emoji:"📚",color:"#64B5F6"},
+  {id:"friendship",emoji:"🤝",color:"#FFB74D"},
+  {id:"nature",emoji:"🌿",color:"#81C784"},
+  {id:"peace",emoji:"🌏",color:"#4DD0E1"},
+  {id:"challenge",emoji:"⭐",color:"#FFD54F"},
+  {id:"effort",emoji:"💪",color:"#A1887F"},
+  {id:"hope",emoji:"🌈",color:"#B39DDB"},
+  {id:"invention",emoji:"💡",color:"#4DB6AC"}
+];
+DA2.TOPICS=["draw","move","sing","dance","make","cook","read","animals","play","learn","plants","gamemake"];
+DA2.TOPIC_SEEDS={draw:["creativity","hope"],move:["challenge","courage"],sing:["creativity","friendship"],dance:["courage","friendship"],make:["creativity","invention"],cook:["creativity","kindness"],read:["wisdom","curiosity"],animals:["kindness","nature"],play:["friendship","peace"],learn:["wisdom","curiosity"],plants:["nature","effort"],gamemake:["invention","creativity"]};
+DA2.FEELING_SEEDS={excited:["curiosity","challenge","creativity"],happy:["kindness","friendship","hope"],nervous:["courage","challenge"],calm:["peace","nature","kindness"],try:["curiosity","challenge","invention"],dontknow:["hope","curiosity"]};
+DA2.WISH_SEEDS={help:["kindness","peace","friendship"],make:["creativity","invention","curiosity"],better:["effort","challenge","wisdom"],together:["friendship","hope","peace"]};
+DA2.inferSeeds = function(topic,feeling,wish){
+  var score={};
+  [[DA2.TOPIC_SEEDS[topic]],[DA2.FEELING_SEEDS[feeling]],[DA2.WISH_SEEDS[wish]]].forEach(function(list){
+    (list[0]||[]).forEach(function(s){ score[s]=(score[s]||0)+1; });
+  });
+  var order={}; DA2.SEEDS.forEach(function(s,i){ order[s.id]=i; });
+  var ids=Object.keys(score).sort(function(a,b){ if(score[b]!==score[a]) return score[b]-score[a]; return order[a]-order[b]; });
+  return ids.slice(0,3);
+};
+DA2.SEED_TOPICS={kindness:["animals","play"],courage:["move","dance"],curiosity:["learn","read","plants"],creativity:["draw","sing","make","gamemake"],wisdom:["read","learn"],friendship:["play","dance"],nature:["animals","plants"],peace:["play"],challenge:["move","gamemake"],effort:DA2.TOPICS.slice(),hope:DA2.TOPICS.slice(),invention:["make","gamemake","cook"]};
+DA2.SEED_AREAS={kindness:["doctor"],courage:["sport"],curiosity:["undecided"],creativity:["art"],wisdom:["teacher"],friendship:["teacher"],nature:["undecided"],peace:["undecided"],challenge:["sport"],effort:["doctor","teacher","maker","sport","art","undecided"],hope:["doctor","teacher","maker","sport","art","undecided"],invention:["maker"]};
+/* ---------- daily questions ---------- */
+DA2.THEMES=["mon","tue","wed","thu","fri","sat","sun"];
+DA2.weekdayTheme = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return "mon"; var w=(d.getDay()+6)%7; return DA2.THEMES[w]; };
+DA2.questionForDate = function(dateStr,perTheme){
+  perTheme=perTheme||4;
+  var theme=DA2.weekdayTheme(dateStr);
+  var weekIdx=Math.floor(DA2.daysSinceEpoch(dateStr)/7)%perTheme;
+  return {qid:"q_"+theme+"_"+("0"+(weekIdx+1)).slice(-2),theme:theme,index:weekIdx};
+};
+DA2.nextQuestion = function(qid,perTheme){
+  perTheme=perTheme||4;
+  var m=/^q_(mon|tue|wed|thu|fri|sat|sun)_(\d+)$/.exec(qid||"");
+  if(!m) return null;
+  var idx=(parseInt(m[2],10))%perTheme;
+  return {qid:"q_"+m[1]+"_"+("0"+(idx+1)).slice(-2),theme:m[1],index:idx};
+};
+
+/* ---------- backup / restore (whole profile) ---------- */
+DA2.exportAll = function(pid){
+  return {version:2,app:"kabochamon-dream-academy",exported:DA2.nowISO(),
+    profile:DA2.activeProfile(),
+    notebook:DA2.loadNotebook(pid,"ja"),
+    tree:DA2.loadTree(pid),
+    answers:DA2.loadAnswers(pid),
+    xp:DA2.getXP(pid),
+    passport:DA2.loadPassport(pid),
+    meta:DA2.loadMeta(pid)};
+};
+DA2.importAll = function(pid,data){
+  if(!data||typeof data!=="object") return -1;
+  var added=0,skipped=0;
+  /* v1 backup compatibility: Phase 1 exports used {version:1, entries:[...]} */
+  if(!Array.isArray(data.notebook)&&Array.isArray(data.entries)) data.notebook=data.entries;
+  if(Array.isArray(data.notebook)){
+    var nb=DA2.loadNotebook(pid,"ja"),ids={}; nb.forEach(function(it){ ids[it.id]=1; });
+    data.notebook.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(!e) return; if(ids[e.id]){ skipped++; return; } ids[e.id]=1; nb.push(e); added++; });
+    if(added) DA2.saveNotebook(pid,nb);
+  }
+  if(data.tree&&typeof data.tree==="object"&&Array.isArray(data.tree.checkins)){
+    var t=DA2.loadTree(pid),cids={}; t.checkins.forEach(function(c){ cids[c.id]=1; });
+    data.tree.checkins.forEach(function(c){ if(!c||!c.id||cids[c.id]) return; cids[c.id]=1; t.checkins.push(c); });
+    if(data.tree.fruitGranted) t.fruitGranted=data.tree.fruitGranted;
+    if(data.tree.dreamStatus) t.dreamStatus=data.tree.dreamStatus;
+    if(data.tree.dreamSeeds) t.dreamSeeds=data.tree.dreamSeeds;
+    DA2.saveTree(pid,t);
+  }
+  if(data.answers&&typeof data.answers==="object"&&Array.isArray(data.answers.items)){
+    var a=DA2.loadAnswers(pid),aids={}; a.items.forEach(function(it){ aids[it.id]=1; });
+    data.answers.items.forEach(function(it){ if(!it||!it.id||aids[it.id]) return; aids[it.id]=1; a.items.push(it); });
+    DA2.saveAnswers(pid,a);
+  }
+  if(data.passport&&typeof data.passport==="object"&&data.passport.stamps){
+    var p=DA2.loadPassport(pid);
+    for(var k in data.passport.stamps){ if(data.passport.stamps[k]&&!p.stamps[k]) p.stamps[k]=data.passport.stamps[k]; }
+    DA2.savePassport(pid,p);
+  }
+  return added;
+};
+/* ---------- profile bar (DOM helper) ----------
+   Three states: (1) one profile, active -> name chip + switch button;
+   (2) several profiles, active -> chip + switch + exit-to-selection;
+   (3) no active profile -> full chooser (list + create) rendered inline. */
+DA2.renderProfileBar = function(box,STR,LANG,onChange){
+  if(!box||typeof document==="undefined") return;
+  var profiles=DA2.listProfiles();
+  var active=DA2.activeProfile();
+  function esc(s){ return DA2.escapeHtml(s); }
+  function chooserHTML(){
+    var h='<div style="text-align:left"><div style="font-weight:900;color:#B25F0E;margin-bottom:8px">'+esc(DA2.t(STR,LANG,"profile_h"))+'</div>';
+    profiles.forEach(function(p){
+      h+='<button data-pid="'+esc(p.id)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:800;padding:12px;border:3px solid #FFD9A8;border-radius:14px;background:'+(active&&p.id===active.id?"#FFE1B8":"#fff")+';color:#5A3E2B;cursor:pointer;margin-bottom:8px">'+esc(p.avatar||"🌻")+" "+esc(p.name)+'</button>';
+    });
+    h+='<div style="margin-top:6px"><input id="da2NewName" placeholder="'+esc(DA2.t(STR,LANG,"profile_name_ph"))+'" style="font:inherit;font-size:16px;padding:9px 12px;border:2px solid #FFD9A8;border-radius:12px;width:62%"> <button id="da2NewBtn" style="font:inherit;font-size:16px;font-weight:800;padding:9px 16px;border-radius:999px;border:none;background:#FF8A1E;color:#fff;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_create"))+'</button></div>';
+    h+='<div style="font-size:14px;color:#8a6a4a;margin-top:8px">'+esc(DA2.t(STR,LANG,"profile_hint"))+'</div></div>';
+    return h;
+  }
+  function wireChooser(){
+    box.querySelectorAll("button[data-pid]").forEach(function(b){ b.addEventListener("click",function(){ DA2.setActiveProfile(b.getAttribute("data-pid")); if(typeof onChange==="function") onChange(); else location.reload(); }); });
+    var nb=document.getElementById("da2NewBtn");
+    if(nb) nb.addEventListener("click",function(){ var inp=document.getElementById("da2NewName"); var nm=inp?inp.value:""; var p=DA2.createProfile(nm,"🌻"); DA2.setActiveProfile(p.id); if(typeof onChange==="function") onChange(); else location.reload(); });
+  }
+  if(!active){
+    box.innerHTML=chooserHTML();
+    wireChooser();
+    return;
+  }
+  var h='<div style="font-size:15px;color:#8a6a4a">🌻 '+esc(active.name)+' <button id="da2ProfSwitch" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_switch"))+'</button>';
+  if(profiles.length>1) h+=' <button id="da2ProfExit" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px dashed #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_exit"))+'</button>';
+  h+='</div>';
+  box.innerHTML=h;
+  var ex=document.getElementById("da2ProfExit");
+  if(ex) ex.addEventListener("click",function(){ DA2.setActiveProfile(null); location.reload(); });
+  var sw=document.getElementById("da2ProfSwitch");
+  if(sw) sw.addEventListener("click",function(){ box.innerHTML=chooserHTML(); wireChooser(); });
+};
+if(typeof module!=="undefined"&&module.exports){ module.exports=DA2; }
+if(typeof window!=="undefined"){ window.DA2=DA2; }
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+/* ---- i18n (ja/en/km/zh) ----
+   NOTE: Khmer (km) and Chinese (zh) text are Muse drafts and need teacher
+   check before they are treated as final. Japanese wording is in the
+   user's own style.
+   STR is built at build time from kabochamon-games-i18n/dream-academy-common.json
+   (shared UI strings, single source of truth) + dream-notebook-strings.json.
+   Answer rows show the question from the entry itself (entry.qtext) —
+   no q_* keys are needed here. */
+var STR = {"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"check_kind_kind":{"en":"I was kind to someone","ja":"誰かに親切にした","km":"ខ្ញុំបានធ្វើល្អចំពោះអ្នកណាម្នាក់","zh":"我对别人很友善"},"check_kind_persevere":{"en":"I didn't give up, even when I failed","ja":"失敗してもあきらめなかった","km":"ទោះបីបរាជ័យ ខ្ញុំក៏មិនបោះបង់ដែរ","zh":"失败了我也没有放弃"},"check_kind_rest":{"en":"I rested and took care of myself","ja":"自分を大切にして休んだ","km":"ខ្ញុំបានសម្រាក និងថែរក្សាខ្លួនឯង","zh":"我休息了，好好照顾了自己"},"check_kind_study":{"en":"I worked hard at studying","ja":"勉強をがんばった","km":"ខ្ញុំបានខំរៀន","zh":"我努力学习了"},"check_kind_think":{"en":"I thought about my dream","ja":"夢について考えた","km":"ខ្ញុំបានគិតអំពីក្តីសុបិនរបស់ខ្ញុំ","zh":"我想了想我的梦想"},"check_kind_try":{"en":"I tried something new","ja":"新しいことに挑戦した","km":"ខ្ញុំបានសាកល្បងអ្វីថ្មី","zh":"我尝试了新事物"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"forest_my_tree":{"en":"My tree","ja":"わたしの木","km":"ដើមឈើរបស់ខ្ញុំ","zh":"我的树"},"forest_today_q":{"en":"Today's question","ja":"今日の質問","km":"សំណួរថ្ងៃនេះ","zh":"今天的问题"},"forest_xp":{"en":"XP {n}","ja":"経験値 {n}","km":"XP {n}","zh":"经验值 {n}"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"hq_choice_a_bit":{"en":"A little bit","ja":"ちょっとそう思う","km":"គិតថាបន្តិច","zh":"有点这样想"},"hq_choice_notyet":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"hq_choice_only":{"en":"Answer with choices only","ja":"選択肢だけで答える","km":"ឆ្លើយដោយជ្រើសរើសតែប៉ុណ្ណោះ","zh":"只用选项回答"},"hq_choice_yes":{"en":"Yes, I think so","ja":"うん、そう思う","km":"ខ្ញុំគិតថាអ៊ីចឹង","zh":"嗯，我是这样想的"},"hq_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"hq_other":{"en":"Another question","ja":"別の質問にする","km":"សំណួរផ្សេង","zh":"换一个问题"},"hq_past_h":{"en":"Me, before","ja":"前のわたし","km":"ខ្ញុំពីមុន","zh":"以前的我"},"hq_past_msg":{"en":"Both are your precious words. Changing your mind and keeping it are both wonderful.","ja":"どちらも大切な君の言葉だよ。考え方が変わることも、変わらないことも、どちらも大切なんだ。","km":"ទាំងពីរគឺជាពាក្យដ៏មានតម្លៃរបស់អ្នក។ ការផ្លាស់ប្តូរគំនិត និងការរក្សាវា ទាំងពីរសុទ្ធតែល្អ។","zh":"两句话都是你宝贵的话。想法变了也好，没变也好，都是很棒的。"},"hq_saved":{"en":"Your answer is saved! You gave water today 💧","ja":"答えを保存したよ！今日は水をあげたよ 💧","km":"បានរក្សាទុកចម្លើយរបស់អ្នកហើយ! ថ្ងៃនេះ អ្នកបានឱ្យទឹក 💧","zh":"你的回答保存好啦！今天已经浇过水了 💧"},"hq_skip":{"en":"Not today","ja":"今日は答えない","km":"ថ្ងៃនេះមិនឆ្លើយទេ","zh":"今天不回答"},"hq_skipped":{"en":"A rest day today. Your tree never withers.","ja":"今日はお休みだね。木は枯れないよ。","km":"ថ្ងៃនេះជាថ្ងៃសម្រាក។ ដើមឈើរបស់អ្នកមិនក្រៀមស្វិតទេ។","zh":"今天休息一天。你的树不会枯萎。"},"letter_30_body":{"en":"For {days} days, you kept walking toward your dream.\nYour tree now has {leaves} leaves.\n\nYour dreams: {dreams}\n\nSmall steps, one after another, grew this big tree.\nSome days may have been hard. But you never gave up.\nThat is your greatest strength.\n\nKeep going, slowly is fine.\n\nOvercome!\nFrom Kabochamon","ja":"{days}日、君は自分の夢に向かって歩き続けてきたね。\n葉は{leaves}枚になったよ。\n\n君の夢：{dreams}\n\n小さな一歩の積み重ねが、こんなに大きな木を育てたんだ。\nつらい日もあったかもしれない。でも、君はあきらめなかった。\nそれが、君のいちばんの力だよ。\n\nこれからも、ゆっくりでいいから、進んでいこう。\n\n負けんばい！\nカボチャモンより","km":"{days} ថ្ងៃហើយ ដែលអ្នកបានដើរឆ្ពោះទៅកាន់ក្តីសុបិនរបស់អ្នក។\nដើមឈើរបស់អ្នកឥឡូវនេះមានស្លឹក {leaves} ស្លឹក។\n\nក្តីសុបិនរបស់អ្នក៖ {dreams}\n\nជំហានតូចៗមួយៗ បានធ្វើឱ្យដើមឈើនេះធំឡើង។\nប្រហែលជាមានថ្ងៃដែលពិបាក។ ប៉ុន្តែអ្នកមិនបានបោះបង់ទេ។\nនោះគឺជាកម្លាំងដ៏ធំបំផុតរបស់អ្នក។\n\nបន្តទៅមុខទៀត យឺតៗក៏បាន។\n\nតស៊ូ តស៊ូ!\nពីកាបូឆាម៉ុន","zh":"你朝着自己的梦想走了 {days} 天。\n你的树现在有 {leaves} 片叶子了。\n\n你的梦想：{dreams}\n\n小小的一步一步积累起来，种出了这么大的树。\n也许有过辛苦的日子。但你没有放弃。\n那就是你最大的力量。\n\n继续走下去吧，慢慢来也没关系。\n\n绝不认输！\n南瓜萌"},"letter_30_t":{"en":"To you, who keeps growing","ja":"育ち続ける君へ","km":"ជូនដល់អ្នក ដែលកំពុងរីកចម្រើនជានិច្ច","zh":"给不断成长的你"},"letter_7_body":{"en":"The little dream seed you planted.\nAt first, nothing could be seen. But you walked for {days} days, and now so many leaves have grown ({leaves} of them).\n\nYou don't have to try hard every day.\nResting days and worrying days are also precious days of your life.\n\nYour future still holds so many possibilities.\nKeep walking, just as you are!\n\nOvercome!\nFrom Kabochamon","ja":"君が植えた小さな夢のタネ。\n最初は何も見えなかったけれど、君が{days}日歩んできたことで、こんなにたくさんの葉が生まれたね（{leaves}枚）。\n\n毎日がんばれなくてもいいんだよ。\n休んだ日も、悩んだ日も、君の大切な人生の一日だからね。\n\n君の未来には、まだまだたくさんの可能性がある。\nこれからも、君らしく歩いていこう！\n\n負けんばい！\nカボチャモンより","km":"ក្តីសុបិនតូចដែលអ្នកបានដាំ។\nដំបូងឡើយ គ្មានអ្វីមើលឃើញទេ។ ប៉ុន្តែអ្នកបានដើរ {days} ថ្ងៃ ហើយឥឡូវនេះ ស្លឹកជាច្រើនបានដុះឡើង ({leaves} ស្លឹក)។\n\nអ្នកមិនចាំបាច់ខំប្រឹងរាល់ថ្ងៃទេ។\nថ្ងៃដែលសម្រាក និងថ្ងៃដែលព្រួយបារម្ភ ក៏ជាថ្ងៃដ៏មានតម្លៃក្នុងជីវិតរបស់អ្នកដែរ។\n\nអនាគតរបស់អ្នកនៅតែមានលទ្ធភាពជាច្រើនទៀត។\nបន្តដើរទៅមុខទៀត ដូចជាអ្នកដដែល!\n\nតស៊ូ តស៊ូ!\nពីកាបូឆាម៉ុន","zh":"你种下的小小的梦想种子。\n一开始什么也看不见。但你走了 {days} 天，现在长出了这么多叶子（{leaves} 片）。\n\n不用每天都努力。\n休息的日子、烦恼的日子，也是你人生中宝贵的日子。\n\n你的未来还有很多很多可能。\n继续像你自己一样走下去吧！\n\n绝不认输！\n南瓜萌"},"letter_7_t":{"en":"To you, who started walking toward the future","ja":"未来へ歩き始めた君へ","km":"ជូនដល់អ្នក ដែលបានចាប់ផ្តើមដើរទៅកាន់អនាគត","zh":"给开始走向未来的你"},"letter_90_body":{"en":"{days} days. Your tree has become a great tree of hope.\nIt has {leaves} leaves.\n\nYour dreams: {dreams}\n\nThe seed you planted 90 days ago grew this big because you kept moving forward, just a little each day.\n\nDreams are things you find. And things you grow.\nYou already have a great tree of hope in your heart.\n\nKeep growing your own future.\n\nOvercome!\nFrom Kabochamon","ja":"{days}日。君の木は、希望の大樹になったよ。\n葉は{leaves}枚。\n\n君の夢：{dreams}\n\n90日前に植えたタネが、こんなに大きく育ったのは、君が毎日、ほんの少しずつでも進んできたからだよ。\n\n夢は、見つけるもの。そして、育てるもの。\n君の心には、もう希望の大樹がある。\n\nこれからも、君だけの未来を育てていこう。\n\n負けんばい！\nカボチャモンより","km":"{days} ថ្ងៃ។ ដើមឈើរបស់អ្នកបានក្លាយជាដើមឈើធំនៃក្តីសង្ឃឹមហើយ។\nវាមានស្លឹក {leaves} ស្លឹក។\n\nក្តីសុបិនរបស់អ្នក៖ {dreams}\n\nគ្រាប់ពូជដែលអ្នកបានដាំកាលពី 90 ថ្ងៃមុន បានធំឡើងយ៉ាងនេះ ព្រោះអ្នកបានបន្តដើរទៅមុខ ទោះបីត្រឹមតែបន្តិចបន្តួចរាល់ថ្ងៃក៏ដោយ។\n\nក្តីសុបិន គឺជាអ្វីដែលអ្នករកឃើញ។ ហើយជាអ្វីដែលអ្នកដាំដុះ។\nនៅក្នុងចិត្តរបស់អ្នក ឥឡូវនេះមានដើមឈើធំនៃក្តីសង្ឃឹមហើយ។\n\nបន្តដាំដុះអនាគតរបស់អ្នកទៅទៀត។\n\nតស៊ូ តស៊ូ!\nពីកាបូឆាម៉ុន","zh":"{days} 天。你的树已经成为希望的大树了。\n它有 {leaves} 片叶子。\n\n你的梦想：{dreams}\n\n90 天前种下的种子能长得这么大，是因为你每天都坚持向前走，哪怕只是一点点。\n\n梦想，是找到的东西。也是培育的东西。\n你的心里，已经有一棵希望的大树了。\n\n继续培育只属于你的未来吧。\n\n绝不认输！\n南瓜萌"},"letter_90_t":{"en":"To you, who became a great tree of hope","ja":"希望の大樹になった君へ","km":"ជូនដល់អ្នក ដែលបានក្លាយជាដើមឈើធំនៃក្តីសង្ឃឹម","zh":"给成为希望大树的你"},"letter_h":{"en":"A letter from Kabochamon","ja":"カボチャモンからの手紙","km":"សំបុត្រពីកាបូឆាម៉ុន","zh":"来自南瓜萌的信"},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_filter_all":{"en":"All","ja":"全部","km":"ទាំងអស់","zh":"全部"},"nb_filter_answer":{"en":"Answers","ja":"答え","km":"ចម្លើយ","zh":"回答"},"nb_filter_decl":{"en":"Declarations","ja":"宣言","km":"ការប្រកាស","zh":"宣言"},"nb_filter_letter":{"en":"Letters","ja":"手紙","km":"សំបុត្រ","zh":"信"},"nb_filter_seed":{"en":"Seeds","ja":"タネ","km":"គ្រាប់ពូជ","zh":"种子"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_type_answer":{"en":"💧 Answer","ja":"💧 答え","km":"💧 ចម្លើយ","zh":"💧 回答"},"nb_type_decl":{"en":"✨ Declaration","ja":"✨ 宣言","km":"✨ ការប្រកាស","zh":"✨ 宣言"},"nb_type_letter":{"en":"✉️ Letter","ja":"✉️ 手紙","km":"✉️ សំបុត្រ","zh":"✉️ 信"},"nb_type_seed":{"en":"🌱 Seed","ja":"🌱 タネ","km":"🌱 គ្រាប់ពូជ","zh":"🌱 种子"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"profile_confirm_delete":{"en":"This will delete all of this adventurer's records. Are you sure?","ja":"この冒険者の記録を全部消すよ。本当にいい？","km":"នេះនឹងលុបកំណត់ត្រាទាំងអស់របស់អ្នកផ្សងព្រេងនេះ។ តើអ្នកពិតជាចង់លុបមែនទេ?","zh":"这会删除这位冒险者的全部记录。真的要删除吗？"},"profile_create":{"en":"Create","ja":"つくる","km":"បង្កើត","zh":"创建"},"profile_delete":{"en":"Delete these records","ja":"この記録を消す","km":"លុបកំណត់ត្រានេះ","zh":"删除这些记录"},"profile_exit":{"en":"Finish","ja":"おわる","km":"បញ្ចប់","zh":"完成"},"profile_h":{"en":"Whose adventure is it today?","ja":"だれの冒険かな？","km":"ថ្ងៃនេះ ជាដំណើរផ្សងព្រេងរបស់អ្នកណា?","zh":"今天是谁的冒险呢？"},"profile_hint":{"en":"Use a nickname only. Don't write your real name.","ja":"ニックネームだけを使ってね。本当の名前は書かないでね。","km":"សូមប្រើឈ្មោះហៅក្រៅតែប៉ុណ្ណោះ។ កុំសរសេរឈ្មោះពិតរបស់អ្នក។","zh":"只用昵称哦。不要写真实姓名。"},"profile_mine":{"en":"Me","ja":"わたし","km":"ខ្ញុំ","zh":"我"},"profile_name_ph":{"en":"Type a nickname","ja":"ニックネームを入れてね","km":"សូមបញ្ចូលឈ្មោះហៅក្រៅ","zh":"请输入昵称"},"profile_new":{"en":"Add a new adventurer","ja":"新しい冒険者を登録する","km":"ចុះឈ្មោះអ្នកផ្សងព្រេងថ្មី","zh":"添加一位新冒险者"},"profile_switch":{"en":"Switch","ja":"きりかえる","km":"ប្តូរ","zh":"切换"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"stamp_bigtree":{"en":"Tree of Hope","ja":"希望の大樹","km":"ដើមឈើនៃក្តីសង្ឃឹម","zh":"希望之树"},"stamp_dreamfruit":{"en":"First Fruit","ja":"はじめての実","km":"ផ្លែដំបូង","zh":"第一个果实"},"stamp_firstflower":{"en":"First Flower","ja":"はじめての花","km":"ផ្កាដំបូង","zh":"第一朵花"},"stamp_firststep":{"en":"First Step","ja":"はじめの一歩","km":"ជំហានដំបូង","zh":"第一步"},"stamp_locked":{"en":"Not yet","ja":"まだだよ","km":"មិនទាន់ទេ","zh":"还没呢"},"stamp_restart":{"en":"Courage to Start Again","ja":"再出発の勇気","km":"ភាពក្លាហានក្នុងការចាប់ផ្តើមជាថ្មី","zh":"重新出发的勇气"},"tree_album_h":{"en":"Growth album","ja":"成長アルバム","km":"អាល់ប៊ុមនៃការរីកចម្រើន","zh":"成长相册"},"tree_album_save":{"en":"📷 Save a photo of this tree","ja":"📷 この木の写真を保存","km":"📷 រក្សាទុករូបភាពនៃដើមឈើនេះ","zh":"📷 保存这棵树的照片"},"tree_album_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"tree_check_btn":{"en":"🍃 Put a leaf on my dream tree","ja":"🍃 夢の木に葉をつける","km":"🍃 ដាក់ស្លឹកលើដើមឈើក្តីសុបិនរបស់ខ្ញុំ","zh":"🍃 在我的梦想之树上贴一片叶子"},"tree_check_h":{"en":"Today's small step","ja":"今日の小さな一歩","km":"ជំហានតូចថ្ងៃនេះ","zh":"今天的小小一步"},"tree_checked":{"en":"You already put a leaf on today!","ja":"今日はもう葉をつけたよ！","km":"ថ្ងៃនេះ អ្នកបានដាក់ស្លឹករួចហើយ!","zh":"今天已经贴过叶子啦！"},"tree_days":{"en":"{n} days","ja":"{n}日","km":"{n} ថ្ងៃ","zh":"{n}天"},"tree_delete_dream":{"en":"Remove this branch","ja":"この枝を消す","km":"លុបមែកនេះ","zh":"删除这根树枝"},"tree_first_fruit":{"en":"🎃 Your first fruit grew!","ja":"🎃 はじめての実がなったよ！","km":"🎃 ផ្លែដំបូងរបស់អ្នកបានចេញហើយ!","zh":"🎃 你的第一个果实长出来啦！"},"tree_flowers":{"en":"🌼 Flowers {n}","ja":"🌼 花 {n}","km":"🌼 ផ្កា {n}","zh":"🌼 花 {n}"},"tree_fruit":{"en":"🎃 Fruit {n}","ja":"🎃 実 {n}","km":"🎃 ផ្លែ {n}","zh":"🎃 果实 {n}"},"tree_leaves":{"en":"🍃 Leaves {n}","ja":"🍃 葉 {n}","km":"🍃 ស្លឹក {n}","zh":"🍃 叶子 {n}"},"tree_level":{"en":"Level {lv}","ja":"レベル {lv}","km":"កម្រិត {lv}","zh":"等级 {lv}"},"tree_memory_h":{"en":"Memory branches","ja":"思い出の枝","km":"មែកនៃអនុស្សាវរីយ៍","zh":"回忆的树枝"},"tree_memory_msg":{"en":"Even if your dream changes, your old dream stays here.","ja":"夢が変わっても、前の夢はここに残るよ。","km":"ទោះបីក្តីសុបិនរបស់អ្នកផ្លាស់ប្តូរ ក្តីសុបិនចាស់របស់អ្នកនៅតែនៅទីនេះ។","zh":"就算梦想变了，以前的梦想也会留在这里。"},"tree_never_wither":{"en":"Even if you rest, your tree never withers.","ja":"休んでも、木は枯れないよ。","km":"ទោះបីអ្នកសម្រាក ដើមឈើរបស់អ្នកក៏មិនក្រៀមស្វិតដែរ។","zh":"就算休息，你的树也不会枯萎。"},"tree_next_level":{"en":"{n} more days until \"{next}\"","ja":"あと {n} 日で「{next}」になるよ","km":"នៅសល់ {n} ថ្ងៃទៀត ដើម្បីក្លាយជា \"{next}\"","zh":"再过 {n} 天就能成为「{next}」"},"tree_no_dreams":{"en":"No dream declaration yet. Make one in the Magic Word Maker!","ja":"まだ夢の宣言がないよ。魔法の言葉メーカーで宣言を作ろう！","km":"មិនទាន់មានការប្រកាសក្តីសុបិនទេ។ តោះធ្វើការប្រកាសមួយនៅអ្នកបង្កើតពាក្យវេទមន្ត!","zh":"还没有梦想宣言呢。去魔法词语制造机做一个吧！"},"tree_note_ph":{"en":"One-line note (you don't have to write)","ja":"ひとことメモ（書かなくてもいいよ）","km":"កំណត់ត្រាមួយជួរ (មិនចាំបាច់សរសេរក៏បាន)","zh":"一句话记录（不写也可以）"},"tree_restart_msg":{"en":"You rested for a while, and now you took a step again. Amazing!","ja":"しばらく休んでいたけど、また一歩進んだね。すごいよ！","km":"អ្នកបានសម្រាកមួយរយៈ ហើយឥឡូវនេះ អ្នកបានដើរមួយជំហានទៀតហើយ។ អស្ចារ្យណាស់!","zh":"休息了一阵子，现在你又迈出了一步。真了不起！"},"tree_restore":{"en":"Bring back","ja":"もどす","km":"យកមកវិញ","zh":"恢复"},"tree_sun_notyet":{"en":"Today's sun ☀️ not yet","ja":"今日の太陽 ☀️ まだ","km":"ព្រះអាទិត្យថ្ងៃនេះ ☀️ មិនទាន់","zh":"今天的太阳 ☀️ 还没有"},"tree_sun_today":{"en":"Today's sun ☀️ given","ja":"今日の太陽 ☀️ あてたよ","km":"បានឱ្យព្រះអាទិត្យថ្ងៃនេះ ☀️ ហើយ","zh":"今天的太阳 ☀️ 已经照到了"},"tree_water_notyet":{"en":"Today's water 💧 not yet","ja":"今日の水 💧 まだ","km":"ទឹកថ្ងៃនេះ 💧 មិនទាន់","zh":"今天的水 💧 还没有"},"tree_water_today":{"en":"Today's water 💧 given","ja":"今日の水 💧 あげたよ","km":"បានឱ្យទឹកថ្ងៃនេះ 💧 ហើយ","zh":"今天的水 💧 已经浇过了"},"tree_xp_fruit":{"en":"⭐ +10 XP! A fruit grew!","ja":"⭐ +10 XP！実がなったよ！","km":"⭐ +10 XP! ផ្លែបានចេញហើយ!","zh":"⭐ +10 经验值！果实长出来啦！"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"},"nb_all_h":{"en":"📖 Dream Notebook — all records","ja":"📖 ゆめノート — ぜんぶの記録","km":"📖 សៀវភៅក្តីសុបិន — កំណត់ត្រាទាំងអស់","zh":"📖 梦想笔记本——全部记录"},"nb_answer_q":{"en":"Question","ja":"質問","km":"សំណួរ","zh":"问题"},"nb_back_forest":{"en":"🌲 Back to the Dream Forest","ja":"🌲 夢の森へもどる","km":"🌲 ត្រឡប់ទៅព្រៃក្តីសុបិន","zh":"🌲 回到梦想森林"},"nb_confirm_clear":{"en":"This will delete all records in your dream notebook. Are you sure?","ja":"ゆめノートの記録を全部消すよ。本当にいい？","km":"នេះនឹងលុបកំណត់ត្រាទាំងអស់នៅក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក។ តើអ្នកពិតជាចង់លុបមែនទេ?","zh":"这会删除梦想笔记本里的全部记录。真的可以吗？"},"nb_confirm_del":{"en":"Delete this record? Are you sure?","ja":"この記録を消すよ。本当にいい？","km":"លុបកំណត់ត្រានេះឬ? តើអ្នកពិតជាចង់លុបមែនទេ?","zh":"要删除这条记录吗？真的可以吗？"},"nb_count":{"en":"{n} records","ja":"{n}件の記録","km":"កំណត់ត្រា {n}","zh":"{n} 条记录"},"nb_edit_name":{"en":"Change the name","ja":"名前を変える","km":"ប្តូរឈ្មោះ","zh":"改名字"},"nb_empty":{"en":"No records yet.","ja":"まだ記録がないよ。","km":"មិនទាន់មានកំណត់ត្រាទេ។","zh":"还没有记录。"},"nb_letter_m":{"en":"✉️ Day {n} letter","ja":"✉️ {n}日目の手紙","km":"✉️ សំបុត្រថ្ងៃទី {n}","zh":"✉️ 第 {n} 天的信"},"nb_seed_of":{"en":"Seed","ja":"タネ","km":"គ្រាប់ពូជ","zh":"种子"}};
+var LANG = DA2.langFromURL();
+function t(k,v){ return DA2.t(STR,LANG,k,v); }
+function esc(s){ return DA2.escapeHtml(s); }
+var PID = null;
+var FILTER = "all";
+function setLang(l){ LANG=(l==="en"||l==="km"||l==="zh")?l:"ja"; render(); }
+document.querySelectorAll(".langs button").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang")); }); });
+document.querySelectorAll(".filters button").forEach(function(b){ b.addEventListener("click",function(){ FILTER=b.getAttribute("data-filter"); render(); }); });
+function entryType(e){
+  if(e.game==="dream-seed") return "seed";
+  if(e.game==="heart-questions") return "answer";
+  if(e.game==="dream-tree") return "letter";
+  return "decl";
+}
+function msg(s){ var m=document.getElementById("nbMsg"); if(m) m.textContent=s; }
+function renderList(){
+  var box=document.getElementById("nbList");
+  var nb=DA2.loadNotebook(PID,LANG);
+  nb=nb.slice().sort(function(a,b){ var ca=a.created||"",cb=b.created||""; if(cb<ca) return -1; if(cb>ca) return 1; return 0; });
+  var show=(FILTER==="all")?nb:nb.filter(function(e){ return entryType(e)===FILTER; });
+  document.getElementById("nbCount").textContent=t("nb_count",{n:show.length});
+  document.querySelectorAll(".filters button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-filter")===FILTER); });
+  if(show.length===0){ box.innerHTML='<div>'+esc(t("nb_empty"))+'</div>'; return; }
+  var h="";
+  show.forEach(function(it){
+    var ty=entryType(it);
+    h+='<div class="nbitem"><span class="badge">'+esc(t("nb_type_"+ty))+'</span><span class="nbdate">'+esc((it.created||"").slice(0,10))+'</span>';
+    if(ty==="letter"&&it.milestone){ h+='<br><span class="nbdate">'+esc(t("nb_letter_m",{n:it.milestone}))+'</span>'; }
+    h+='<br><span class="nbtext">'+esc(it.text)+'</span>';
+    if(ty==="answer"&&it.qtext){ h+='<div class="nbq"><span class="qlbl">'+esc(t("nb_answer_q"))+'：</span>'+esc(it.qtext)+'</div>'; }
+    h+='<br>';
+    if(ty!=="letter"){ h+='<button type="button" class="smallbtn nbEditBtn" data-id="'+esc(it.id)+'">'+esc(t("nb_edit"))+'</button> '; }
+    h+='<button type="button" class="smallbtn nbDelBtn" data-id="'+esc(it.id)+'">'+esc(t("nb_delete"))+'</button></div>';
+  });
+  box.innerHTML=h;
+  box.querySelectorAll(".nbDelBtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(!confirm(t("nb_confirm_del"))) return;
+      DA2.deleteEntry(PID,b.getAttribute("data-id"),LANG);
+      render();
+    });
+  });
+  box.querySelectorAll(".nbEditBtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-id");
+      var nb2=DA2.loadNotebook(PID,LANG), entry=null;
+      for(var i=0;i<nb2.length;i++){ if(nb2[i].id===id){ entry=nb2[i]; break; } }
+      if(!entry) return;
+      var item=b.parentNode;
+      item.innerHTML='<textarea class="nbEdit"></textarea><br>'
+      +'<button type="button" class="smallbtn nbSaveEdit">'+esc(t("nb_edit_save"))+'</button> '
+      +'<button type="button" class="smallbtn nbCancelEdit">'+esc(t("nb_edit_cancel"))+'</button>';
+      var ta=item.querySelector("textarea"); ta.value=entry.text;
+      item.querySelector(".nbSaveEdit").addEventListener("click",function(){
+        var v=ta.value.trim(); if(!v) return;
+        entry.text=v; entry.updated=DA2.nowISO();
+        DA2.upsertEntry(PID,entry,LANG);
+        /* answer entries are mirrored in the answers store — keep it in sync */
+        if(entry.game==="heart-questions"){
+          var a=DA2.loadAnswers(PID), changed=false;
+          a.items.forEach(function(it){ if(it.id===entry.id){ it.text=entry.text; changed=true; } });
+          if(changed) DA2.saveAnswers(PID,a);
+        }
+        render(); msg(t("nb_updated"));
+      });
+      item.querySelector(".nbCancelEdit").addEventListener("click",function(){ render(); });
+    });
+  });
+}
+function exportBackup(){
+  var data=DA2.exportAll(PID);
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="kabo-dream-academy-backup.json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function render(){
+  DA2.migrateV1();
+  PID=DA2.activeProfileId();
+  DA2.renderProfileBar(document.getElementById("profileBar"),STR,LANG,render);
+  var main=document.getElementById("main");
+  if(!PID){ main.classList.add("hidden"); }
+  else { main.classList.remove("hidden"); renderList(); }
+  document.getElementById("backForestBtn").href=DA2.withLang("dream-forest.html",LANG);
+  DA2.applyLang(STR,LANG);
+}
+document.getElementById("nbClearBtn").addEventListener("click",function(){
+  if(!confirm(t("nb_confirm_clear"))) return;
+  DA2.saveNotebook(PID,[]);
+  render(); msg(t("notebook_cleared"));
+});
+document.getElementById("nbDlBtn").addEventListener("click",exportBackup);
+document.getElementById("nbImportBtn").addEventListener("click",function(){ document.getElementById("nbImportFile").click(); });
+document.getElementById("nbImportFile").addEventListener("change",function(){
+  var fi=document.getElementById("nbImportFile");
+  var f=fi.files&&fi.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var added=-1;
+    try{ added=DA2.importAll(PID,JSON.parse(rd.result)); }catch(e){ added=-1; }
+    render();
+    msg(added<0?t("nb_import_bad"):(added===0?t("nb_import_none"):t("nb_imported",{n:added})));
+  };
+  rd.readAsText(f);
+  fi.value="";
+});
+render();
+</script>
+</body></html>

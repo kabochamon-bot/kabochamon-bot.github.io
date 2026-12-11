@@ -65,6 +65,7 @@ h1{font-size:24px;margin:8px 0 2px}
   <p class="how" data-i18n="how2">4つの質問に、選んで答えていくよ。どの質問でも、自分の言葉で書くこともできるよ。</p>
   <p class="how" data-i18n="how3">できた未来宣言は、ゆめノートに保存されるよ。だれにも送らないよ。</p>
   <p class="privacy" data-i18n="privacy">夢はこの端末だけに保存されます。誰にも送られません。</p>
+  <div id="profileBar"></div>
   <div id="inheritBox" class="hidden"></div>
   <div id="draftBox" class="draftbox hidden"></div>
   <div id="nbStart"></div>
@@ -114,14 +115,389 @@ h1{font-size:24px;margin:8px 0 2px}
 <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
 <script>
+/* Dream Academy data infrastructure v2 — shared by all Phase 1+2 games.
+   Embedded at build time into every game file (single-file pattern, no fetch).
+   Pure JS core + small DOM helpers. Works in Node too (harness supplies a
+   localStorage mock). Spec: phase2-data-infra-v2.md */
+(function(global){
+"use strict";
+var DA2 = {};
+/* ---------- safe storage ---------- */
+function ls(){ return (typeof localStorage!=="undefined") ? localStorage : null; }
+DA2._get = function(k){ try{ var s=ls(); if(!s) return null; return s.getItem(k); }catch(e){ return null; } };
+DA2._set = function(k,v){ try{ var s=ls(); if(s) s.setItem(k,v); }catch(e){} };
+DA2._del = function(k){ try{ var s=ls(); if(s) s.removeItem(k); }catch(e){} };
+DA2._parse = function(txt,fb){ try{ var v=JSON.parse(txt); return (v===null||v===undefined)?fb:v; }catch(e){ return fb; } };
+/* ---------- utils ---------- */
+DA2.escapeHtml = function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); };
+DA2.normText = function(s){ return String(s||"").replace(/\s+/g," ").trim(); };
+DA2.nowISO = function(){ return new Date().toISOString(); };
+DA2.newId = function(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); };
+DA2.dateStr = function(d){ d=d||new Date(); var m=d.getMonth()+1,dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; };
+DA2.dateFromStr = function(s){ var p=String(s||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; };
+DA2.addDays = function(dateStr,n){ var d=DA2.dateFromStr(dateStr); if(!d) return null; d.setDate(d.getDate()+n); return DA2.dateStr(d); };
+DA2.daysBetween = function(a,b){ var da=DA2.dateFromStr(a),db=DA2.dateFromStr(b); if(!da||!db) return 0; return Math.round((db-da)/86400000); };
+DA2.daysSinceEpoch = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return 0; return Math.floor(d.getTime()/86400000); };
+/* ---------- language helpers (same pattern as Phase 1) ---------- */
+DA2.t = function(STR,LANG,k,v){ var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||""; if(v){ for(var p in v){ s=s.split("{"+p+"}").join(v[p]); } } return s; };
+DA2.withLang = function(u,LANG){ if(LANG==="ja") return u; var h=String(u).split("#"); return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:""); };
+DA2.langFromURL = function(){ try{ var q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="km"||q==="zh") return q; }catch(e){} return "ja"; };
+DA2.applyLang = function(STR,LANG){ try{
+  document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(STR[k]) el.innerHTML=DA2.t(STR,LANG,k); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k=el.getAttribute("data-i18n-ph"); if(STR[k]) el.setAttribute("placeholder",DA2.t(STR,LANG,k)); });
+  document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===LANG); });
+  document.querySelectorAll("a[data-back]").forEach(function(a){ a.href=a.getAttribute("data-back")+(LANG==="ja"?"":((a.getAttribute("data-back").indexOf("?")>=0?"&":"?")+"lang="+LANG)); });
+}catch(e){} };
+/* ---------- profiles ---------- */
+DA2.SCHEMA_KEY="kabo_da_schema";
+DA2.PROFILES_KEY="kabo_profiles";
+DA2.ACTIVE_KEY="kabo_active_profile";
+DA2.listProfiles = function(){ var v=DA2._parse(DA2._get(DA2.PROFILES_KEY),null); if(Array.isArray(v)) return v.filter(function(p){return p&&p.id;}); return []; };
+DA2.saveProfiles = function(list){ DA2._set(DA2.PROFILES_KEY,JSON.stringify(list)); };
+DA2.activeProfileId = function(){ return DA2._get(DA2.ACTIVE_KEY)||null; };
+DA2.activeProfile = function(){ var id=DA2.activeProfileId(); if(!id) return null; var l=DA2.listProfiles(); for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i]; } return null; };
+DA2.setActiveProfile = function(id){ if(id===null){ DA2._del(DA2.ACTIVE_KEY); return; } DA2._set(DA2.ACTIVE_KEY,String(id)); };
+DA2.nextProfileId = function(){ var l=DA2.listProfiles(),n=1; l.forEach(function(p){ var m=/^u(\d+)$/.exec(p.id||""); if(m) n=Math.max(n,parseInt(m[1],10)+1); }); return "u"+("00"+n).slice(-3); };
+DA2.createProfile = function(name,avatar){ var l=DA2.listProfiles(); var p={id:DA2.nextProfileId(),name:DA2.normText(name)||"わたし",avatar:avatar||"🌻",created:DA2.nowISO()}; l.push(p); DA2.saveProfiles(l); return p; };
+DA2.renameProfile = function(id,name){ var l=DA2.listProfiles(),ok=false; l.forEach(function(p){ if(p.id===id){ p.name=DA2.normText(name)||p.name; ok=true; } }); if(ok) DA2.saveProfiles(l); return ok; };
+DA2.deleteProfile = function(id){
+  var l=DA2.listProfiles().filter(function(p){ return p.id!==id; }); DA2.saveProfiles(l);
+  if(DA2.activeProfileId()===id) DA2.setActiveProfile(l.length?l[0].id:null);
+  ["kabo_dream_notebook_","kabo_dream_meta_","kabo_xp_","kabo_dream_tree_","kabo_daily_answers_","kabo_passport_"].forEach(function(pre){ DA2._del(pre+id); });
+  ["wordmaker","whyquest","dreamseed","heart"].forEach(function(g){ DA2._del("kabo_"+g+"_draft_"+id); });
+};
+/* ---------- per-profile keys ---------- */
+DA2.nbKey = function(pid){ return "kabo_dream_notebook_"+pid; };
+DA2.metaKey = function(pid){ return "kabo_dream_meta_"+pid; };
+DA2.xpKey = function(pid){ return "kabo_xp_"+pid; };
+DA2.treeKey = function(pid){ return "kabo_dream_tree_"+pid; };
+DA2.answersKey = function(pid){ return "kabo_daily_answers_"+pid; };
+DA2.passportKey = function(pid){ return "kabo_passport_"+pid; };
+DA2.draftKey = function(pid,game){ return "kabo_"+game+"_draft_"+pid; };
+/* ---------- notebook entry migration (Phase 1 semantics, kept) ---------- */
+DA2.migrateEntry = function(it,lang){
+  if(!it||typeof it!=="object") return null;
+  if(it.v===2&&it.id&&typeof it.text==="string") return it;
+  if(it.v===1&&it.id&&typeof it.text==="string"){ it.v=2; return it; }
+  if(typeof it.t==="string"){
+    /* deterministic id from content: re-importing the same v1 backup must not duplicate */
+    var hs=0,raw=(it.d||"")+"|"+(it.g||"")+"|"+it.t; for(var i=0;i<raw.length;i++){ hs=((hs<<5)-hs+raw.charCodeAt(i))|0; }
+    return {id:it.id||("mig-"+(hs>>>0).toString(36)),v:2,game:it.g||"word-maker",lang:lang||"ja",text:it.t,topic:it.topic||null,sourceId:null,created:it.d||DA2.dateStr(),updated:it.d||DA2.dateStr()};
+  }
+  return null;
+};
+DA2.loadNotebook = function(pid,lang){ var v=DA2._parse(DA2._get(DA2.nbKey(pid)),[]); if(!Array.isArray(v)) return []; var out=[]; v.forEach(function(it){ var e=DA2.migrateEntry(it,lang); if(e) out.push(e); }); return out; };
+DA2.saveNotebook = function(pid,nb){ DA2._set(DA2.nbKey(pid),JSON.stringify(nb)); };
+DA2.upsertEntry = function(pid,entry,lang){ var nb=DA2.loadNotebook(pid,lang),found=false; for(var i=0;i<nb.length;i++){ if(nb[i].id===entry.id){ nb[i]=entry; found=true; break; } } if(!found) nb.push(entry); DA2.saveNotebook(pid,nb);
+  /* answer entries are mirrored in the answers store — keep it in sync (deleteEntry already mirrors deletes) */
+  if(entry.game==="heart-questions"){ var a=DA2.loadAnswers(pid),changed=false; a.items.forEach(function(it){ if(it.id===entry.id){ it.text=entry.text; if(entry.updated) it.date=String(entry.updated).slice(0,10); changed=true; } }); if(changed) DA2.saveAnswers(pid,a); }
+  return nb; };
+DA2.deleteEntry = function(pid,id,lang){
+  DA2.saveNotebook(pid,DA2.loadNotebook(pid,lang).filter(function(it){ return it.id!==id; }));
+  /* answer entries are mirrored in the answers store — remove there too */
+  var a=DA2.loadAnswers(pid); var n=a.items.filter(function(it){ return it.id!==id; });
+  if(n.length!==a.items.length){ a.items=n; DA2.saveAnswers(pid,a); }
+  var tr=DA2.loadTree(pid); var c=tr.checkins.filter(function(it){ return it.id!==id; });
+  if(c.length!==tr.checkins.length){ tr.checkins=c; DA2.saveTree(pid,tr); }
+};
+DA2.loadMeta = function(pid){ var m=DA2._parse(DA2._get(DA2.metaKey(pid)),null); if(m&&typeof m==="object"&&Array.isArray(m.xpGranted)) return m; return {version:2,xpGranted:[]}; };
+DA2.saveMeta = function(pid,m){ DA2._set(DA2.metaKey(pid),JSON.stringify(m)); };
+/* ---------- XP ---------- */
+DA2.addXP = function(pid,n){ try{
+  var v=parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; DA2._set(DA2.xpKey(pid),String(v+n));
+  var g=parseInt(DA2._get("kabo_xp")||"0",10)||0; DA2._set("kabo_xp",String(g+n)); /* legacy global total */
+}catch(e){} };
+DA2.getXP = function(pid){ return parseInt(DA2._get(DA2.xpKey(pid))||"0",10)||0; };
+DA2.getLegacyXP = function(){ return parseInt(DA2._get("kabo_xp")||"0",10)||0; };
+/* +30 ONLY for a NEW declaration (text not already in the notebook, id not granted). */
+DA2.grantXPForDeclaration = function(pid,nb,entry){
+  var dup=false; for(var i=0;i<nb.length;i++){ if(DA2.normText(nb[i].text)===DA2.normText(entry.text)){ dup=true; break; } }
+  if(dup) return 0;
+  var m=DA2.loadMeta(pid); if(m.xpGranted.indexOf(entry.id)>=0) return 0;
+  DA2.addXP(pid,30); m.xpGranted.push(entry.id); DA2.saveMeta(pid,m); return 30;
+};
+
+/* ---------- migration v1 -> v2 (idempotent) ---------- */
+DA2.migrateV1 = function(){
+  if(DA2._get(DA2.SCHEMA_KEY)==="2") return {migrated:false,profileId:DA2.activeProfileId()};
+  var legacyNb=DA2._parse(DA2._get("kabo_dream_notebook"),null);
+  var legacyXp=parseInt(DA2._get("kabo_xp")||"0",10)||0;
+  var legacyPass=DA2._parse(DA2._get("kabo-passport"),null);
+  var legacyDraftW=DA2._get("kabo_wordmaker_draft"), legacyDraftQ=DA2._get("kabo_whyquest_draft");
+  var hasLegacy=(Array.isArray(legacyNb)&&legacyNb.length>0)||legacyXp>0||(legacyPass&&typeof legacyPass==="object"&&Object.keys(legacyPass).length>0)||!!legacyDraftW||!!legacyDraftQ;
+  var profiles=DA2.listProfiles();
+  if(profiles.length===0){
+    var name="わたし"; try{ var rn=DA2._get("kabo_report_name"); if(rn&&DA2.normText(rn)) name=DA2.normText(rn); }catch(e){}
+    var p=DA2.createProfile(name,"🌻");
+    if(hasLegacy){
+      var nb=[]; if(Array.isArray(legacyNb)){ legacyNb.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(e) nb.push(e); }); }
+      if(nb.length) DA2.saveNotebook(p.id,nb);
+      if(legacyXp>0) DA2._set(DA2.xpKey(p.id),String(legacyXp));
+      if(legacyPass&&typeof legacyPass==="object"){ var ps={v:2,stamps:{}}; ["happy","secret","mathmaster","dreamfruit","restart","firstflower","firststep","bigtree"].forEach(function(k){ ps.stamps[k]=legacyPass[k]||null; }); DA2._set(DA2.passportKey(p.id),JSON.stringify(ps)); }
+      if(legacyDraftW) DA2._set(DA2.draftKey(p.id,"wordmaker"),legacyDraftW);
+      if(legacyDraftQ) DA2._set(DA2.draftKey(p.id,"whyquest"),legacyDraftQ);
+    }
+    DA2.setActiveProfile(p.id);
+  } else if(!DA2.activeProfileId()){
+    DA2.setActiveProfile(profiles[0].id);
+  }
+  DA2._set(DA2.SCHEMA_KEY,"2");
+  return {migrated:true,profileId:DA2.activeProfileId()};
+};
+/* ---------- tree store ---------- */
+DA2.emptyTree = function(){ return {v:2,checkins:[],fruitGranted:{},dreamStatus:{},dreamSeeds:{},stamps:{},letters:[],album:[]}; };
+DA2.loadTree = function(pid){ var t=DA2._parse(DA2._get(DA2.treeKey(pid)),null); if(t&&typeof t==="object"&&Array.isArray(t.checkins)) return t; return DA2.emptyTree(); };
+DA2.saveTree = function(pid,t){ DA2._set(DA2.treeKey(pid),JSON.stringify(t)); };
+DA2.LEVEL_DAYS=[0,1,3,7,14,30,90];
+DA2.LEVEL_NAMES=["seed","sprout","young","flower","fruit","bigtree","future"];
+DA2.levelForDays = function(d){ var lv=1; for(var i=0;i<DA2.LEVEL_DAYS.length;i++){ if(d>=DA2.LEVEL_DAYS[i]) lv=i+1; } return lv; };
+DA2.stageForLevel = function(lv){ return lv<=1?1:(lv<=3?2:(lv<=5?3:4)); };
+DA2.checkinsFor = function(t,dreamId){ return t.checkins.filter(function(c){ return c.dreamId===dreamId; }); };
+DA2.leavesFor = function(t,dreamId){ return DA2.checkinsFor(t,dreamId).length; };
+DA2.flowersFor = function(n){ return Math.floor(n/3); };
+DA2.fruitFor = function(n){ return Math.floor(n/7); };
+DA2.distinctDays = function(t){ var s={}; t.checkins.forEach(function(c){ s[c.date]=1; }); return Object.keys(s).length; };
+DA2.totalLeaves = function(t){ return t.checkins.length; };
+DA2.totalFlowers = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.flowersFor(by[k]); } return n; };
+DA2.totalFruit = function(t){ var n=0,by={}; t.checkins.forEach(function(c){ by[c.dreamId]=(by[c.dreamId]||0)+1; }); for(var k in by){ n+=DA2.fruitFor(by[k]); } return n; };
+DA2.lastCheckinDate = function(t){ var last=null; t.checkins.forEach(function(c){ if(!last||c.date>last) last=c.date; }); return last; };
+DA2.dreamStatus = function(t,dreamId){ return (t.dreamStatus&&t.dreamStatus[dreamId])||"active"; };
+DA2.setDreamStatus = function(pid,dreamId,status){ var t=DA2.loadTree(pid); t.dreamStatus=t.dreamStatus||{}; t.dreamStatus[dreamId]=status; DA2.saveTree(pid,t); return t; };
+DA2.deleteDream = function(pid,dreamId){ var t=DA2.loadTree(pid); t.checkins=t.checkins.filter(function(c){ return c.dreamId!==dreamId; }); if(t.dreamStatus) delete t.dreamStatus[dreamId]; if(t.dreamSeeds) delete t.dreamSeeds[dreamId]; if(t.fruitGranted) delete t.fruitGranted[dreamId]; DA2.saveTree(pid,t); return t; };
+DA2.linkSeedsToDream = function(pid,dreamId,seedIds){ var t=DA2.loadTree(pid); t.dreamSeeds=t.dreamSeeds||{}; var cur=t.dreamSeeds[dreamId]||[]; seedIds.forEach(function(s){ if(cur.indexOf(s)<0) cur.push(s); }); t.dreamSeeds[dreamId]=cur; DA2.saveTree(pid,t); return t; };
+/* check-in: max 1 leaf per dream per calendar day. Returns a result object.
+   tFn: optional (key, vars) -> string for milestone letter bodies.
+   lang: UI language for the letter entries. */
+DA2.checkIn = function(pid,dreamId,kind,note,dateStr,tFn,lang){
+  var t=DA2.loadTree(pid);
+  dateStr=dateStr||DA2.dateStr();
+  var already=false; t.checkins.forEach(function(c){ if(c.dreamId===dreamId&&c.date===dateStr) already=true; });
+  if(already) return {ok:false,already:true,leaves:DA2.leavesFor(t,dreamId),flowers:DA2.flowersFor(DA2.leavesFor(t,dreamId)),fruit:DA2.fruitFor(DA2.leavesFor(t,dreamId)),xpGranted:0,newFlower:false,newFruit:false,stampsNew:[],lettersNew:[]};
+  var prevLast=DA2.lastCheckinDate(t);
+  var prevLeaves=DA2.leavesFor(t,dreamId);
+  var prevFlowers=DA2.flowersFor(prevLeaves), prevFruit=DA2.fruitFor(prevLeaves);
+  t.checkins.push({id:DA2.newId("chk"),dreamId:dreamId,date:dateStr,kind:kind||"think",note:DA2.normText(note||"")});
+  var leaves=DA2.leavesFor(t,dreamId), flowers=DA2.flowersFor(leaves), fruit=DA2.fruitFor(leaves);
+  var newFlower=flowers>prevFlowers, newFruit=fruit>prevFruit, xpGranted=0;
+  if(newFruit){
+    var granted=t.fruitGranted[dreamId]||0;
+    var add=fruit-granted;
+    if(add>0){ xpGranted=add*10; DA2.addXP(pid,xpGranted); t.fruitGranted[dreamId]=fruit; }
+  }
+  var stampsNew=[];
+  if(t.checkins.length===1 && DA2.grantStamp(pid,"firststep",t)) stampsNew.push("firststep");
+  if(newFlower && DA2.totalFlowers(t)===1 && DA2.grantStamp(pid,"firstflower",t)) stampsNew.push("firstflower");
+  if(newFruit && DA2.totalFruit(t)===1 && DA2.grantStamp(pid,"dreamfruit",t)) stampsNew.push("dreamfruit");
+  if(DA2.levelForDays(DA2.distinctDays(t))>=6 && DA2.grantStamp(pid,"bigtree",t)) stampsNew.push("bigtree");
+  if(prevLast && DA2.daysBetween(prevLast,dateStr)>=14 && DA2.grantStamp(pid,"restart",t)) stampsNew.push("restart");
+  var lettersNew=DA2.checkMilestones(pid,tFn,t,lang||"ja");
+  DA2.saveTree(pid,t);
+  return {ok:true,already:false,leaves:leaves,flowers:flowers,fruit:fruit,xpGranted:xpGranted,newFlower:newFlower,newFruit:newFruit,stampsNew:stampsNew,lettersNew:lettersNew};
+};
+/* ---------- milestones & letters ---------- */
+DA2.MILESTONES=[7,30,90];
+/* tFn: optional (key, vars) -> string for letter bodies. tObj: optional in-memory
+   tree (mutated in place, NOT saved here — caller saves). lang: letter language. */
+DA2.checkMilestones = function(pid,tFn,tObj,lang){
+  var t=tObj||DA2.loadTree(pid);
+  var days=DA2.distinctDays(t);
+  var made=[];
+  DA2.MILESTONES.forEach(function(m){
+    if(days<m) return;
+    var has=false; t.letters.forEach(function(l){ if(l.milestone===m) has=true; });
+    if(has) return;
+    var leaves=DA2.totalLeaves(t);
+    var nb=DA2.loadNotebook(pid,"ja");
+    var dreams=[]; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&dreams.indexOf(e.text)<0) dreams.push(e.text); });
+    var body="";
+    if(typeof tFn==="function"){ body=tFn("letter_"+m+"_body",{days:String(days),leaves:String(leaves),dreams:dreams.slice(0,3).join(" / ")}); }
+    var letter={id:DA2.newId("let"),v:2,game:"dream-tree",lang:lang||"ja",text:body,milestone:m,created:DA2.dateStr(),updated:DA2.dateStr()};
+    t.letters.push(letter);
+    DA2.upsertEntry(pid,letter,lang||"ja");
+    made.push(letter);
+  });
+  if(made.length&&!tObj) DA2.saveTree(pid,t);
+  return made;
+};
+/* ---------- stamps ---------- */
+DA2.loadPassport = function(pid){ var p=DA2._parse(DA2._get(DA2.passportKey(pid)),null); if(p&&typeof p==="object"&&p.stamps) return p; return {v:2,stamps:{}}; };
+DA2.savePassport = function(pid,p){ DA2._set(DA2.passportKey(pid),JSON.stringify(p)); };
+/* tObj: optional in-memory tree (mutated in place, NOT saved here — caller saves).
+   Passport + legacy kabo-passport mirrors are always written. */
+DA2.grantStamp = function(pid,name,tObj){
+  var t=tObj||DA2.loadTree(pid); t.stamps=t.stamps||{};
+  if(t.stamps[name]) return false;
+  var d=DA2.dateStr(); t.stamps[name]=d;
+  if(!tObj) DA2.saveTree(pid,t);
+  var p=DA2.loadPassport(pid); p.stamps[name]=d; DA2.savePassport(pid,p);
+  /* mirror into the legacy kabo-passport object so games/passport.html can read it */
+  var leg=DA2._parse(DA2._get("kabo-passport"),{}); if(!leg||typeof leg!=="object") leg={}; leg[name]=d; DA2._set("kabo-passport",JSON.stringify(leg));
+  return true;
+};
+DA2.hasStamp = function(pid,name){ var t=DA2.loadTree(pid); return !!(t.stamps&&t.stamps[name]); };
+/* ---------- daily answers ---------- */
+DA2.loadAnswers = function(pid){ var a=DA2._parse(DA2._get(DA2.answersKey(pid)),null); if(a&&typeof a==="object"&&Array.isArray(a.items)) return a; return {v:2,items:[]}; };
+DA2.saveAnswers = function(pid,a){ DA2._set(DA2.answersKey(pid),JSON.stringify(a)); };
+DA2.saveAnswer = function(pid,qid,date,text,mode,lang,qtext){
+  var a=DA2.loadAnswers(pid);
+  var entry={id:DA2.newId("ans"),v:2,game:"heart-questions",lang:lang||"ja",text:text,qid:qid,qdate:date,mode:mode||"write",qtext:qtext||"",created:date,updated:date};
+  a.items.push({id:entry.id,qid:qid,date:date,text:text,mode:mode||"write",qtext:qtext||""});
+  DA2.saveAnswers(pid,a);
+  DA2.upsertEntry(pid,entry,lang||"ja");
+  return entry;
+};
+DA2.pastAnswer = function(pid,qid,beforeDate){
+  var a=DA2.loadAnswers(pid),best=null;
+  a.items.forEach(function(it){ if(it.qid!==qid) return; if(beforeDate&&it.date>=beforeDate) return; if(!best||it.date>best.date) best=it; });
+  return best;
+};
+DA2.answeredToday = function(pid,qid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.qid===qid&&it.date===date) hit=true; }); return hit; };
+DA2.todayWater = function(pid,date){ var a=DA2.loadAnswers(pid),hit=false; a.items.forEach(function(it){ if(it.date===date) hit=true; }); return hit; };
+DA2.todaySun = function(pid,date){ var nb=DA2.loadNotebook(pid,"ja"),hit=false; nb.forEach(function(e){ if((e.game==="word-maker"||e.game==="why-quest")&&(e.created||"").slice(0,10)===date) hit=true; }); return hit; };
+/* ---------- seeds ---------- */
+DA2.SEEDS=[
+  {id:"kindness",emoji:"❤️",color:"#F48FB1"},
+  {id:"courage",emoji:"🔥",color:"#E57373"},
+  {id:"curiosity",emoji:"🔍",color:"#FFD54F"},
+  {id:"creativity",emoji:"🎨",color:"#BA68C8"},
+  {id:"wisdom",emoji:"📚",color:"#64B5F6"},
+  {id:"friendship",emoji:"🤝",color:"#FFB74D"},
+  {id:"nature",emoji:"🌿",color:"#81C784"},
+  {id:"peace",emoji:"🌏",color:"#4DD0E1"},
+  {id:"challenge",emoji:"⭐",color:"#FFD54F"},
+  {id:"effort",emoji:"💪",color:"#A1887F"},
+  {id:"hope",emoji:"🌈",color:"#B39DDB"},
+  {id:"invention",emoji:"💡",color:"#4DB6AC"}
+];
+DA2.TOPICS=["draw","move","sing","dance","make","cook","read","animals","play","learn","plants","gamemake"];
+DA2.TOPIC_SEEDS={draw:["creativity","hope"],move:["challenge","courage"],sing:["creativity","friendship"],dance:["courage","friendship"],make:["creativity","invention"],cook:["creativity","kindness"],read:["wisdom","curiosity"],animals:["kindness","nature"],play:["friendship","peace"],learn:["wisdom","curiosity"],plants:["nature","effort"],gamemake:["invention","creativity"]};
+DA2.FEELING_SEEDS={excited:["curiosity","challenge","creativity"],happy:["kindness","friendship","hope"],nervous:["courage","challenge"],calm:["peace","nature","kindness"],try:["curiosity","challenge","invention"],dontknow:["hope","curiosity"]};
+DA2.WISH_SEEDS={help:["kindness","peace","friendship"],make:["creativity","invention","curiosity"],better:["effort","challenge","wisdom"],together:["friendship","hope","peace"]};
+DA2.inferSeeds = function(topic,feeling,wish){
+  var score={};
+  [[DA2.TOPIC_SEEDS[topic]],[DA2.FEELING_SEEDS[feeling]],[DA2.WISH_SEEDS[wish]]].forEach(function(list){
+    (list[0]||[]).forEach(function(s){ score[s]=(score[s]||0)+1; });
+  });
+  var order={}; DA2.SEEDS.forEach(function(s,i){ order[s.id]=i; });
+  var ids=Object.keys(score).sort(function(a,b){ if(score[b]!==score[a]) return score[b]-score[a]; return order[a]-order[b]; });
+  return ids.slice(0,3);
+};
+DA2.SEED_TOPICS={kindness:["animals","play"],courage:["move","dance"],curiosity:["learn","read","plants"],creativity:["draw","sing","make","gamemake"],wisdom:["read","learn"],friendship:["play","dance"],nature:["animals","plants"],peace:["play"],challenge:["move","gamemake"],effort:DA2.TOPICS.slice(),hope:DA2.TOPICS.slice(),invention:["make","gamemake","cook"]};
+DA2.SEED_AREAS={kindness:["doctor"],courage:["sport"],curiosity:["undecided"],creativity:["art"],wisdom:["teacher"],friendship:["teacher"],nature:["undecided"],peace:["undecided"],challenge:["sport"],effort:["doctor","teacher","maker","sport","art","undecided"],hope:["doctor","teacher","maker","sport","art","undecided"],invention:["maker"]};
+/* ---------- daily questions ---------- */
+DA2.THEMES=["mon","tue","wed","thu","fri","sat","sun"];
+DA2.weekdayTheme = function(dateStr){ var d=DA2.dateFromStr(dateStr); if(!d) return "mon"; var w=(d.getDay()+6)%7; return DA2.THEMES[w]; };
+DA2.questionForDate = function(dateStr,perTheme){
+  perTheme=perTheme||4;
+  var theme=DA2.weekdayTheme(dateStr);
+  var weekIdx=Math.floor(DA2.daysSinceEpoch(dateStr)/7)%perTheme;
+  return {qid:"q_"+theme+"_"+("0"+(weekIdx+1)).slice(-2),theme:theme,index:weekIdx};
+};
+DA2.nextQuestion = function(qid,perTheme){
+  perTheme=perTheme||4;
+  var m=/^q_(mon|tue|wed|thu|fri|sat|sun)_(\d+)$/.exec(qid||"");
+  if(!m) return null;
+  var idx=(parseInt(m[2],10))%perTheme;
+  return {qid:"q_"+m[1]+"_"+("0"+(idx+1)).slice(-2),theme:m[1],index:idx};
+};
+
+/* ---------- backup / restore (whole profile) ---------- */
+DA2.exportAll = function(pid){
+  return {version:2,app:"kabochamon-dream-academy",exported:DA2.nowISO(),
+    profile:DA2.activeProfile(),
+    notebook:DA2.loadNotebook(pid,"ja"),
+    tree:DA2.loadTree(pid),
+    answers:DA2.loadAnswers(pid),
+    xp:DA2.getXP(pid),
+    passport:DA2.loadPassport(pid),
+    meta:DA2.loadMeta(pid)};
+};
+DA2.importAll = function(pid,data){
+  if(!data||typeof data!=="object") return -1;
+  var added=0,skipped=0;
+  /* v1 backup compatibility: Phase 1 exports used {version:1, entries:[...]} */
+  if(!Array.isArray(data.notebook)&&Array.isArray(data.entries)) data.notebook=data.entries;
+  if(Array.isArray(data.notebook)){
+    var nb=DA2.loadNotebook(pid,"ja"),ids={}; nb.forEach(function(it){ ids[it.id]=1; });
+    data.notebook.forEach(function(it){ var e=DA2.migrateEntry(it,"ja"); if(!e) return; if(ids[e.id]){ skipped++; return; } ids[e.id]=1; nb.push(e); added++; });
+    if(added) DA2.saveNotebook(pid,nb);
+  }
+  if(data.tree&&typeof data.tree==="object"&&Array.isArray(data.tree.checkins)){
+    var t=DA2.loadTree(pid),cids={}; t.checkins.forEach(function(c){ cids[c.id]=1; });
+    data.tree.checkins.forEach(function(c){ if(!c||!c.id||cids[c.id]) return; cids[c.id]=1; t.checkins.push(c); });
+    if(data.tree.fruitGranted) t.fruitGranted=data.tree.fruitGranted;
+    if(data.tree.dreamStatus) t.dreamStatus=data.tree.dreamStatus;
+    if(data.tree.dreamSeeds) t.dreamSeeds=data.tree.dreamSeeds;
+    DA2.saveTree(pid,t);
+  }
+  if(data.answers&&typeof data.answers==="object"&&Array.isArray(data.answers.items)){
+    var a=DA2.loadAnswers(pid),aids={}; a.items.forEach(function(it){ aids[it.id]=1; });
+    data.answers.items.forEach(function(it){ if(!it||!it.id||aids[it.id]) return; aids[it.id]=1; a.items.push(it); });
+    DA2.saveAnswers(pid,a);
+  }
+  if(data.passport&&typeof data.passport==="object"&&data.passport.stamps){
+    var p=DA2.loadPassport(pid);
+    for(var k in data.passport.stamps){ if(data.passport.stamps[k]&&!p.stamps[k]) p.stamps[k]=data.passport.stamps[k]; }
+    DA2.savePassport(pid,p);
+  }
+  return added;
+};
+/* ---------- profile bar (DOM helper) ----------
+   Three states: (1) one profile, active -> name chip + switch button;
+   (2) several profiles, active -> chip + switch + exit-to-selection;
+   (3) no active profile -> full chooser (list + create) rendered inline. */
+DA2.renderProfileBar = function(box,STR,LANG,onChange){
+  if(!box||typeof document==="undefined") return;
+  var profiles=DA2.listProfiles();
+  var active=DA2.activeProfile();
+  function esc(s){ return DA2.escapeHtml(s); }
+  function chooserHTML(){
+    var h='<div style="text-align:left"><div style="font-weight:900;color:#B25F0E;margin-bottom:8px">'+esc(DA2.t(STR,LANG,"profile_h"))+'</div>';
+    profiles.forEach(function(p){
+      h+='<button data-pid="'+esc(p.id)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:800;padding:12px;border:3px solid #FFD9A8;border-radius:14px;background:'+(active&&p.id===active.id?"#FFE1B8":"#fff")+';color:#5A3E2B;cursor:pointer;margin-bottom:8px">'+esc(p.avatar||"🌻")+" "+esc(p.name)+'</button>';
+    });
+    h+='<div style="margin-top:6px"><input id="da2NewName" placeholder="'+esc(DA2.t(STR,LANG,"profile_name_ph"))+'" style="font:inherit;font-size:16px;padding:9px 12px;border:2px solid #FFD9A8;border-radius:12px;width:62%"> <button id="da2NewBtn" style="font:inherit;font-size:16px;font-weight:800;padding:9px 16px;border-radius:999px;border:none;background:#FF8A1E;color:#fff;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_create"))+'</button></div>';
+    h+='<div style="font-size:14px;color:#8a6a4a;margin-top:8px">'+esc(DA2.t(STR,LANG,"profile_hint"))+'</div></div>';
+    return h;
+  }
+  function wireChooser(){
+    box.querySelectorAll("button[data-pid]").forEach(function(b){ b.addEventListener("click",function(){ DA2.setActiveProfile(b.getAttribute("data-pid")); if(typeof onChange==="function") onChange(); else location.reload(); }); });
+    var nb=document.getElementById("da2NewBtn");
+    if(nb) nb.addEventListener("click",function(){ var inp=document.getElementById("da2NewName"); var nm=inp?inp.value:""; var p=DA2.createProfile(nm,"🌻"); DA2.setActiveProfile(p.id); if(typeof onChange==="function") onChange(); else location.reload(); });
+  }
+  if(!active){
+    box.innerHTML=chooserHTML();
+    wireChooser();
+    return;
+  }
+  var h='<div style="font-size:15px;color:#8a6a4a">🌻 '+esc(active.name)+' <button id="da2ProfSwitch" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_switch"))+'</button>';
+  if(profiles.length>1) h+=' <button id="da2ProfExit" style="font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px dashed #E8871E;background:#fff;color:#B25F0E;cursor:pointer">'+esc(DA2.t(STR,LANG,"profile_exit"))+'</button>';
+  h+='</div>';
+  box.innerHTML=h;
+  var ex=document.getElementById("da2ProfExit");
+  if(ex) ex.addEventListener("click",function(){ DA2.setActiveProfile(null); location.reload(); });
+  var sw=document.getElementById("da2ProfSwitch");
+  if(sw) sw.addEventListener("click",function(){ box.innerHTML=chooserHTML(); wireChooser(); });
+};
+if(typeof module!=="undefined"&&module.exports){ module.exports=DA2; }
+if(typeof window!=="undefined"){ window.DA2=DA2; }
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>
 /* ---- i18n (ja/en/km/zh) ----
    NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
    need teacher check before they are treated as final. Japanese wording is
    in the user's own style.
    STR is built at build time from kabochamon-games-i18n/dream-academy-common.json
    (shared UI strings, single source of truth) + why-quest-strings.json. */
-var STR={"a_art":{"en":"Art / Expression","ja":"アート・表現","km":"សិល្បៈ / ការបញ្ចេញមតិ","zh":"艺术·表达"},"a_doctor":{"en":"Doctor / Medicine","ja":"医者・医療","km":"គ្រូពេទ្យ / វេជ្ជសាស្ត្រ","zh":"医生·医疗"},"a_maker":{"en":"Making / Technology","ja":"ものづくり・技術","km":"ការផលិត / បច្ចេកវិទ្យា","zh":"制造·技术"},"a_sport":{"en":"Sports","ja":"スポーツ","km":"កីឡា","zh":"运动"},"a_teacher":{"en":"Teacher / Education","ja":"先生・教育","km":"គ្រូបង្រៀន / ការអប់រំ","zh":"老师·教育"},"a_undecided":{"en":"Not decided yet","ja":"まだ決まってない","km":"មិនទាន់សម្រេចចិត្ត","zh":"还没决定"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"area_q":{"en":"Which dream moves your heart most?","ja":"どの夢に、いちばん心が動く？","km":"តើក្តីសុបិនណាដែលធ្វើឲ្យចិត្តរបស់អ្នករំភើបបំផុត?","zh":"哪个梦想最让你心动？"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"d_art":{"en":"expressing myself through art","ja":"アートで表現すること","km":"បង្ហាញខ្លួនតាមរយៈសិល្បៈ","zh":"通过艺术表达自己"},"d_doctor":{"en":"becoming a doctor","ja":"医者になること","km":"ក្លាយជាគ្រូពេទ្យ","zh":"成为一名医生"},"d_maker":{"en":"making things with technology","ja":"ものづくりの仕事をすること","km":"ធ្វើការផលិតនិងបច្ចេកវិទ្យា","zh":"从事制造与技术工作"},"d_sport":{"en":"becoming an athlete","ja":"スポーツ選手になること","km":"ក្លាយជាកីឡាករ","zh":"成为一名运动员"},"d_teacher":{"en":"becoming a teacher","ja":"先生になること","km":"ក្លាយជាគ្រូបង្រៀន","zh":"成为一名老师"},"d_undecided":{"en":"exploring my dream","ja":"自分の夢を探すこと","km":"ស្វែងរកក្តីសុបិនរបស់ខ្ញុំ","zh":"寻找我的梦想"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_title":{"en":"MY VISION — My Future Declaration","ja":"MY VISION — わたしの未来宣言","km":"MY VISION — ការប្រកាសអនាគតរបស់ខ្ញុំ","zh":"MY VISION——我的未来宣言"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"end_h":{"en":"Your MY VISION is ready!","ja":"MY VISION ができた！","km":"MY VISION របស់អ្នកបានរួចរាល់ហើយ!","zh":"我的未来宣言完成啦！"},"end_p":{"en":"Your dream may still change — and that's fine. What matters is that you spoke it in your own words. Keep choosing your own future.","ja":"夢は、まだ変わってもいいんだ。大切なのは、自分の言葉で語れたこと。これからも、自分の未来を自分で選んでいこう。","km":"ក្តីសុបិនរបស់អ្នកអាចនឹងផ្លាស់ប្តូរនៅពេលក្រោយ — ហើយវាមិនអីទេ។ អ្វីដែលសំខាន់គឺអ្នកបាននិយាយវាដោយពាក្យរបស់អ្នកផ្ទាល់។ តោះបន្តជ្រើសរើសអនាគតរបស់អ្នកដោយខ្លួនឯង។","zh":"梦想以后还可以改变，没关系。重要的是，你用自己的话说出来了。继续由自己来选择未来吧。"},"f1_0":{"en":"In that moment, I felt excited.","ja":"そのとき、わくわくした。","km":"នៅពេលនោះ ខ្ញុំមានអារម្មណ៍រំភើប។","zh":"那一刻，我感到很兴奋。"},"f1_1":{"en":"In that moment, my heart felt warm.","ja":"そのとき、心があたたかくなった。","km":"នៅពេលនោះ ចិត្តរបស់ខ្ញុំមានអារម្មណ៍កក់ក្តៅ។","zh":"那一刻，我的心感到很温暖。"},"f1_2":{"en":"In that moment, I thought, “I want to try it too.”","ja":"そのとき、「自分もやってみたい」と思った。","km":"នៅពេលនោះ ខ្ញុំបានគិតថា «ខ្ញុំក៏ចង់សាកល្បងដែរ»។","zh":"那一刻，我想：“我也想试试。”"},"f1q":{"en":"Tell me a little more about how you felt then.","ja":"そのときの気持ちを、もう少し教えて。","km":"សូមប្រាប់ខ្ញុំបន្ថែមទៀតអំពីអារម្មណ៍របស់អ្នកនៅពេលនោះ។","zh":"再多告诉我一点你当时的心情吧。"},"f2_0":{"en":"If that person smiled, I would feel happy too.","ja":"その人が笑顔になったら、わたしもうれしくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំក៏នឹងសប្បាយចិត្តដែរ។","zh":"如果那个人笑了，我也会很开心。"},"f2_1":{"en":"If that person smiled, I would want to work even harder.","ja":"その人が笑顔になったら、もっとがんばりたくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងចង់ខិតខំជាងនេះទៀត។","zh":"如果那个人笑了，我会想更加努力。"},"f2_2":{"en":"If that person smiled, I would feel at ease.","ja":"その人が笑顔になったら、安心する。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងមានអារម្មណ៍ស្ងប់ចិត្ត។","zh":"如果那个人笑了，我会感到安心。"},"f2q":{"en":"How would you feel if that person smiled?","ja":"その人が笑顔になったら、あなたはどう感じる？","km":"តើអ្នកនឹងមានអារម្មណ៍យ៉ាងណា ប្រសិនបើអ្នកនោះញញឹម?","zh":"如果那个人笑了，你会有什么感觉？"},"f2q_self":{"en":"How do you think you would feel as you get closer to your dream?","ja":"自分が夢に近づいたら、どんな気持ちになると思う？","km":"តើអ្នកគិតថាអ្នកនឹងមានអារម្មណ៍យ៉ាងណា នៅពេលអ្នកកាន់តែខិតជិតក្តីសុបិនរបស់អ្នក?","zh":"当你离梦想越来越近时，你觉得自己会有什么感觉？"},"f2s_0":{"en":"As I get closer to my dream, I know I'll feel happy.","ja":"夢に近づいたら、きっとうれしくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំដឹងថាខ្ញុំនឹងសប្បាយចិត្ត។","zh":"离梦想越来越近时，我一定会很开心。"},"f2s_1":{"en":"As I get closer to my dream, I think I'll gain confidence.","ja":"夢に近づいたら、自信がつくと思う。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំគិតថាខ្ញុំនឹងមានទំនុកចិត្ត។","zh":"离梦想越来越近时，我想我会变得更有自信。"},"f2s_2":{"en":"As I get closer to my dream, I'll want to aim even higher.","ja":"夢に近づいたら、もっと上をめざしたくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំនឹងចង់ទៅឲ្យខ្ពស់ជាងនេះទៀត។","zh":"离梦想越来越近时，我会想瞄准更高的目标。"},"f3_0":{"en":"When that future comes, I want to tell my family and friends first.","ja":"その未来が来たら、まず家族や友だちに伝えたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ប្រាប់គ្រួសារ និងមិត្តភក្តិរបស់ខ្ញុំជាមុន។","zh":"当那个未来到来时，我想先告诉家人和朋友。"},"f3_1":{"en":"When that future comes, I want to try new things.","ja":"その未来が来たら、新しいことにちょうせんしたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់សាកល្បងរឿងថ្មីៗ។","zh":"当那个未来到来时，我想尝试新事物。"},"f3_2":{"en":"When that future comes, I want to protect it.","ja":"その未来が来たら、その未来を守りたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ការពារវា។","zh":"当那个未来到来时，我想守护它。"},"f3q":{"en":"When that future comes, what would you want to do first?","ja":"その未来が来たら、最初に何をしたい？","km":"នៅពេលអនាគតនោះមកដល់ តើអ្នកចង់ធ្វើអ្វីជាមុនគេ?","zh":"当那个未来到来时，你最想先做什么？"},"f4_0":{"en":"If I can't keep it up, I'll rest and start again.","ja":"続けられなくなったら、休んで、また始める。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសម្រាក ហើយចាប់ផ្តើមម្តងទៀត។","zh":"如果坚持不下去了，我就休息一下，再重新开始。"},"f4_1":{"en":"If I can't keep it up, I'll try a different way.","ja":"続けられなくなったら、やり方を変えてみる。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសាកល្បងវិធីផ្សេង។","zh":"如果坚持不下去了，我就换个方法试试。"},"f4_2":{"en":"If I can't keep it up, I'll talk to someone about it.","ja":"続けられなくなったら、だれかに相談する。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងពិគ្រោះជាមួយអ្នកណាម្នាក់។","zh":"如果坚持不下去了，我就找人商量商量。"},"f4q":{"en":"What will you do if you can't keep it up?","ja":"それを続けられなくなったら、どうする？","km":"តើអ្នកនឹងធ្វើអ្វី ប្រសិនបើអ្នកមិនអាចបន្តវាបាន?","zh":"如果坚持不下去了，你会怎么办？"},"f_label":{"en":"Think a little more","ja":"もう少し考えてみよう","km":"តោះគិតបន្តិចទៀត","zh":"再想一想"},"final_action":{"en":"To do that, starting now, I will {action}.","ja":"そのために、今から{action}。","km":"ដើម្បីធ្វើដូច្នេះ ចាប់ពីពេលនេះទៅ ខ្ញុំនឹង {action}។","zh":"为了做到这一点，从现在开始，我要{action}。"},"final_intro":{"en":"My dream is {dream}.","ja":"私の夢は、{dream}です。","km":"ក្តីសុបិនរបស់ខ្ញុំគឺ {dream}។","zh":"我的梦想是{dream}。"},"final_intro_undecided":{"en":"I am still exploring my dream.","ja":"私は今、自分の夢を探しています。","km":"ខ្ញុំកំពុងស្វែងរកក្តីសុបិនរបស់ខ្ញុំ។","zh":"我现在还在寻找我的梦想。"},"final_main":{"en":"For {who}, I want to build {future}.","ja":"私は、{who}のために、{future}を実現したい。","km":"សម្រាប់ {who} ខ្ញុំចង់សាង {future} ឲ្យក្លាយជាការពិត។","zh":"为了{who}，我想实现{future}。"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"game_short":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"h1":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"how1":{"en":"First, choose one dream area that interests you.","ja":"はじめに、気になる夢の分野を1つ選ぼう。","km":"ដំបូង សូមជ្រើសរើសវិស័យក្តីសុបិនមួយដែលអ្នកចាប់អារម្មណ៍។","zh":"首先，选择一个你感兴趣的梦想领域。"},"how2":{"en":"Answer 4 questions by choosing. You can also write in your own words at every question.","ja":"4つの質問に、選んで答えていくよ。どの質問でも、自分の言葉で書くこともできるよ。","km":"តោះឆ្លើយសំណួរទាំង ៤ ដោយការជ្រើសរើស។ នៅគ្រប់សំណួរ អ្នកក៏អាចសរសេរជាពាក្យរបស់អ្នកផ្ទាល់បានដែរ។","zh":"通过选择来回答4个问题。在每个问题里，你也可以用自己的话来写。"},"how3":{"en":"Your finished declaration is saved in your dream notebook — on this device only. It is never sent to anyone.","ja":"できた未来宣言は、ゆめノートに保存されるよ。だれにも送らないよ。","km":"ការប្រកាសដែលបានធ្វើរួចនឹងត្រូវរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក — នៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"完成的宣言会保存在你的梦想笔记本里——只存在这台设备上，不会发给任何人。"},"inherit_btn":{"en":"Continue the dream from the Magic Word Maker","ja":"魔法の言葉メーカーの夢をつづける","km":"បន្តក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"继续魔法词语制造机的梦想"},"inherit_h":{"en":"📖 A dream from the Magic Word Maker","ja":"📖 魔法の言葉メーカーの夢","km":"📖 ក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"📖 来自魔法词语制造机的梦想"},"inherit_note":{"en":"Let's dig deeper into this dream with WHY QUEST.","ja":"この夢を、WHY QUESTで深掘りしよう。","km":"តោះជីកសួរអំពីក្តីសុបិននេះឲ្យកាន់តែស៊ីជម្រៅជាមួយ WHY QUEST។","zh":"让我们用 WHY QUEST 把这个梦想挖得更深吧。"},"inherit_start":{"en":"The dream I'm continuing:","ja":"つづける夢：","km":"ក្តីសុបិនដែលខ្ញុំកំពុងបន្ត៖","zh":"要继续的梦想："},"journey_h":{"en":"Your answers so far:","ja":"これまでの答え：","km":"ចម្លើយរបស់អ្នករហូតមកដល់ពេលនេះ៖","zh":"到目前为止的回答："},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"q1":{"en":"What sparked that dream?","ja":"その夢のきっかけは、何だった？","km":"តើអ្វីជាហេតុផលដែលធ្វើឲ្យអ្នកមានក្តីសុបិននេះ?","zh":"那个梦想的契机是什么？"},"q2":{"en":"Who do you want to work hard for?","ja":"だれのために、がんばりたい？","km":"តើអ្នកចង់ខិតខំដើម្បីអ្នកណា?","zh":"你想为了谁而努力？"},"q3":{"en":"What kind of future do you want?","ja":"どんな未来にしたい？","km":"តើអ្នកចង់បានអនាគតបែបណា?","zh":"你想要怎样的未来？"},"q4":{"en":"What can you do right now?","ja":"今の自分に、できることは何？","km":"តើអ្នកអាចធ្វើអ្វីបានឥឡូវនេះ?","zh":"现在的你，能做些什么？"},"r1_0":{"en":"I saw someone working hard at it, and I thought they were amazing.","ja":"だれかががんばる姿を見て、すごいと思った。","km":"ខ្ញុំបានឃើញអ្នកណាម្នាក់ខិតខំធ្វើវា ហើយខ្ញុំគិតថាពួកគេអស្ចារ្យណាស់។","zh":"我看到有人在努力做这件事，觉得他很了不起。"},"r1_1":{"en":"Something happened to me, and it moved my heart.","ja":"自分が体験して、心が動いた。","km":"មានរឿងមួយបានកើតឡើងចំពោះខ្ញុំ ហើយវាបានប៉ះពាល់ចិត្តខ្ញុំ។","zh":"我亲身经历过一件事，深受感动。"},"r1_2":{"en":"I have always loved it, and it grew on me naturally.","ja":"ずっと好きで、自然とそう思うようになった。","km":"ខ្ញុំតែងតែចូលចិត្តវា ហើយវាក៏កើតឡើងតាមធម្មជាតិ។","zh":"我一直很喜欢它，不知不觉就有了这个梦想。"},"r1_name":{"en":"The spark","ja":"きっかけ","km":"ចំណុចចាប់ផ្តើម","zh":"契机"},"r2_0":{"en":"my family and the people close to me","ja":"家族や身近な人","km":"គ្រួសាររបស់ខ្ញុំ និងអ្នកនៅជិតខ្ញុំ","zh":"我的家人和身边的人"},"r2_1":{"en":"people who are struggling","ja":"困っている人たち","km":"មនុស្សដែលកំពុងមានការលំបាក","zh":"正在遇到困难的人们"},"r2_2":{"en":"the children of the future","ja":"未来の子どもたち","km":"កុមារនាពេលអនាគត","zh":"未来的孩子们"},"r2_3":{"en":"myself","ja":"自分のため","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_3_who":{"en":"myself","ja":"自分","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_name":{"en":"Who it's for","ja":"だれのため","km":"សម្រាប់អ្នកណា","zh":"为了谁"},"r3_0":{"en":"a future where everyone can live in peace","ja":"だれもが安心して暮らせる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចរស់នៅដោយសន្តិភាព","zh":"一个人人都能安心生活的未来"},"r3_1":{"en":"a future where everyone can smile","ja":"みんなが笑顔でいられる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចញញឹម","zh":"一个人人都能露出笑容的未来"},"r3_2":{"en":"a future where my own efforts make the world a little better","ja":"自分の力で世界が少しよくなる未来","km":"អនាគតដែលកិច្ចខិតខំរបស់ខ្ញុំធ្វើឲ្យពិភពលោកប្រសើរឡើងបន្តិច","zh":"一个靠我的努力让世界变得更好一点的未来"},"r3_name":{"en":"The future","ja":"どんな未来","km":"អនាគតបែបណា","zh":"怎样的未来"},"r4_0":{"en":"study 15 minutes every day for my future","ja":"毎日15分、未来につながる勉強をする","km":"រៀន ១៥ នាទីរាល់ថ្ងៃសម្រាប់អនាគតរបស់ខ្ញុំ","zh":"每天花15分钟为未来学习"},"r4_1":{"en":"learn more from books and videos","ja":"本や動画で、くわしく調べてみる","km":"ស្វែងយល់បន្ថែមពីសៀវភៅ និងវីដេអូ","zh":"通过书和视频深入了解"},"r4_2":{"en":"talk with people who share my dream","ja":"同じ夢を持つ人と話してみる","km":"និយាយជាមួយអ្នកដែលមានក្តីសុបិនដូចខ្ញុំ","zh":"和有同样梦想的人聊聊"},"r4_name":{"en":"What I can do now","ja":"今できること","km":"អ្វីដែលខ្ញុំអាចធ្វើបានឥឡូវនេះ","zh":"现在能做的事"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_decl":{"en":"MY VISION declaration","ja":"MY VISION 宣言","km":"ការប្រកាស MY VISION","zh":"MY VISION 宣言"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_of":{"en":"ROUND {n} / 4 · {name}","ja":"ROUND {n} / 4 ・ {name}","km":"ជុំទី {n} / 4 · {name}","zh":"第 {n} 轮 / 共4轮 · {name}"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"start":{"en":"Start the quest","ja":"クエストをはじめる","km":"ចាប់ផ្ដើមបេសកកម្ម","zh":"开始任务"},"story1":{"en":"“What do you want to be in the future?” — sometimes that question is hard to answer. But that's OK. You don't have to decide your dream all at once. Let's follow the “why?” together with Kabochamon, one step at a time.","ja":"「将来、何になりたい？」——そう聞かれると、答えに困ることもあるよね。でも大丈夫。夢は、いきなり決めなくていいんだ。カボチャモンと一緒に、「なぜ？」を1つずつたどっていこう。","km":"«តើអ្នកចង់ក្លាយជាអ្វីនៅពេលអនាគត?» — ពេលខ្លះសំណួរនេះពិបាកឆ្លើយ។ ប៉ុន្តែវាមិនអីទេ។ អ្នកមិនចាំបាច់សម្រេចចិត្តក្តីសុបិនរបស់អ្នកភ្លាមៗទេ។ តោះតាមដាន «ហេតុអ្វី?» ជាមួយកាបូឆាម៉ុន ម្តងមួយៗ។","zh":"“将来，你想成为什么？”——听到这个问题，有时很难回答。但没关系。梦想不用一下子决定。和南瓜萌一起，一个一个追问“为什么”吧。"},"story2":{"en":"Answer 4 questions and your own future declaration is ready. People who haven't decided yet are very welcome too — exploring is a fine quest in itself.","ja":"4つの質問に答えるだけで、自分の未来宣言ができるよ。まだ決まってない人も大歓迎。探している途中も、立派なクエストだよ。","km":"គ្រាន់តែឆ្លើយសំណួរ ៤ ការប្រកាសអនាគតរបស់អ្នកនឹងរួចរាល់។ អ្នកដែលមិនទាន់សម្រេចចិត្តក៏ត្រូវបានស្វាគមន៍យ៉ាងកក់ក្តៅដែរ — ការស្វែងរកខ្លួនឯងក៏ជាបេសកកម្មដ៏ល្អមួយដែរ។","zh":"回答4个问题，你的未来宣言就完成啦。还没决定的人也非常欢迎——正在探索本身，就是一个了不起的任务。"},"sub":{"en":"Dig into “why?” and speak your future in your own words.","ja":"「なぜ？」を深掘りして、自分の未来を自分の言葉で語ろう。","km":"តោះជីកសួរថា «ហេតុអ្វី?» ហើយនិយាយអំពីអនាគតរបស់អ្នកដោយពាក្យរបស់អ្នកផ្ទាល់។","zh":"深挖“为什么”，用自己的话说出自己的未来。"},"title":{"en":"WHY QUEST — Speak Your Future | Kabochamon","ja":"WHY QUEST — 自分の未来を言葉にする | カボチャモン","km":"WHY QUEST — និយាយអំពីអនាគតរបស់អ្នក | កាបូឆាម៉ុន","zh":"WHY QUEST——说出自己的未来 | 南瓜萌"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}};
+var STR={"profile_create":{"en":"Create","ja":"つくる","km":"បង្កើត","zh":"创建"},"profile_exit":{"en":"Finish","ja":"おわる","km":"បញ្ចប់","zh":"完成"},"profile_h":{"en":"Whose adventure is it today?","ja":"だれの冒険かな？","km":"ថ្ងៃនេះ ជាដំណើរផ្សងព្រេងរបស់អ្នកណា?","zh":"今天是谁的冒险呢？"},"profile_hint":{"en":"Use a nickname only. Don't write your real name.","ja":"ニックネームだけを使ってね。本当の名前は書かないでね。","km":"សូមប្រើឈ្មោះហៅក្រៅតែប៉ុណ្ណោះ។ កុំសរសេរឈ្មោះពិតរបស់អ្នក។","zh":"只用昵称哦。不要写真实姓名。"},"profile_name_ph":{"en":"Type a nickname","ja":"ニックネームを入れてね","km":"សូមបញ្ចូលឈ្មោះហៅក្រៅ","zh":"请输入昵称"},"profile_switch":{"en":"Switch","ja":"きりかえる","km":"ប្តូរ","zh":"切换"},"a_art":{"en":"Art / Expression","ja":"アート・表現","km":"សិល្បៈ / ការបញ្ចេញមតិ","zh":"艺术·表达"},"a_doctor":{"en":"Doctor / Medicine","ja":"医者・医療","km":"គ្រូពេទ្យ / វេជ្ជសាស្ត្រ","zh":"医生·医疗"},"a_maker":{"en":"Making / Technology","ja":"ものづくり・技術","km":"ការផលិត / បច្ចេកវិទ្យា","zh":"制造·技术"},"a_sport":{"en":"Sports","ja":"スポーツ","km":"កីឡា","zh":"运动"},"a_teacher":{"en":"Teacher / Education","ja":"先生・教育","km":"គ្រូបង្រៀន / ការអប់រំ","zh":"老师·教育"},"a_undecided":{"en":"Not decided yet","ja":"まだ決まってない","km":"មិនទាន់សម្រេចចិត្ត","zh":"还没决定"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再玩一次"},"area_q":{"en":"Which dream moves your heart most?","ja":"どの夢に、いちばん心が動く？","km":"តើក្តីសុបិនណាដែលធ្វើឲ្យចិត្តរបស់អ្នករំភើបបំផុត?","zh":"哪个梦想最让你心动？"},"back_step":{"en":"← Back","ja":"← もどる","km":"← ត្រឡប់","zh":"← 返回"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"d_art":{"en":"expressing myself through art","ja":"アートで表現すること","km":"បង្ហាញខ្លួនតាមរយៈសិល្បៈ","zh":"通过艺术表达自己"},"d_doctor":{"en":"becoming a doctor","ja":"医者になること","km":"ក្លាយជាគ្រូពេទ្យ","zh":"成为一名医生"},"d_maker":{"en":"making things with technology","ja":"ものづくりの仕事をすること","km":"ធ្វើការផលិតនិងបច្ចេកវិទ្យា","zh":"从事制造与技术工作"},"d_sport":{"en":"becoming an athlete","ja":"スポーツ選手になること","km":"ក្លាយជាកីឡាករ","zh":"成为一名运动员"},"d_teacher":{"en":"becoming a teacher","ja":"先生になること","km":"ក្លាយជាគ្រូបង្រៀន","zh":"成为一名老师"},"d_undecided":{"en":"exploring my dream","ja":"自分の夢を探すこと","km":"ស្វែងរកក្តីសុបិនរបស់ខ្ញុំ","zh":"寻找我的梦想"},"decl_copied":{"en":"Copied!","ja":"コピーしたよ！","km":"បានចម្លងហើយ!","zh":"复制好啦！"},"decl_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"decl_edit_ph":{"en":"Try fixing it in your own words","ja":"自分の言葉で直してみよう","km":"សាកកែវាជាពាក្យរបស់អ្នកផ្ទាល់","zh":"试着用自己的话改一改"},"decl_hint":{"en":"If you want it in your own words, edit the text below.","ja":"自分の言葉に変えたかったら、下の文を直してね。","km":"ប្រសិនបើអ្នកចង់ប្រើពាក្យរបស់អ្នកផ្ទាល់ សូមកែអត្ថបទខាងក្រោម។","zh":"想换成自己的话，就改一改下面的句子吧。"},"decl_later":{"en":"(I'll think about the details later.)","ja":"（くわしい夢は、あとで考えよう）","km":"(ខ្ញុំនឹងគិតអំពីព័ត៌មានលម្អិតនៅពេលក្រោយ។)","zh":"（具体的内容以后再想吧。）"},"decl_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"decl_saved":{"en":"Saved!","ja":"保存したよ！","km":"បានរក្សាទុកហើយ!","zh":"保存好啦！"},"decl_title":{"en":"MY VISION — My Future Declaration","ja":"MY VISION — わたしの未来宣言","km":"MY VISION — ការប្រកាសអនាគតរបស់ខ្ញុំ","zh":"MY VISION——我的未来宣言"},"decl_updated":{"en":"Your dream notebook was updated!","ja":"ゆめノートを更新したよ！","km":"សៀវភៅក្តីសុបិនរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"梦想笔记本已经更新啦！"},"dontknow":{"en":"I don't know yet","ja":"まだ分からない","km":"ខ្ញុំមិនទាន់ដឹងទេ","zh":"我还不知道"},"draft_discard":{"en":"Start from the beginning","ja":"はじめから","km":"ចាប់ផ្តើមពីដំបូង","zh":"从头开始"},"draft_hint":{"en":"You have a saved draft. You can continue from where you stopped.","ja":"とちゅうの記録があるよ。つづきから始められるよ。","km":"អ្នកមានសេចក្តីព្រាងដែលបានរក្សាទុក។ អ្នកអាចបន្តពីកន្លែងដែលអ្នកបានឈប់។","zh":"你有一份保存了一半的记录，可以从中断的地方继续。"},"draft_resume":{"en":"▶ Continue","ja":"▶ つづきから","km":"▶ បន្ត","zh":"▶ 继续"},"end_h":{"en":"Your MY VISION is ready!","ja":"MY VISION ができた！","km":"MY VISION របស់អ្នកបានរួចរាល់ហើយ!","zh":"我的未来宣言完成啦！"},"end_p":{"en":"Your dream may still change — and that's fine. What matters is that you spoke it in your own words. Keep choosing your own future.","ja":"夢は、まだ変わってもいいんだ。大切なのは、自分の言葉で語れたこと。これからも、自分の未来を自分で選んでいこう。","km":"ក្តីសុបិនរបស់អ្នកអាចនឹងផ្លាស់ប្តូរនៅពេលក្រោយ — ហើយវាមិនអីទេ។ អ្វីដែលសំខាន់គឺអ្នកបាននិយាយវាដោយពាក្យរបស់អ្នកផ្ទាល់។ តោះបន្តជ្រើសរើសអនាគតរបស់អ្នកដោយខ្លួនឯង។","zh":"梦想以后还可以改变，没关系。重要的是，你用自己的话说出来了。继续由自己来选择未来吧。"},"f1_0":{"en":"In that moment, I felt excited.","ja":"そのとき、わくわくした。","km":"នៅពេលនោះ ខ្ញុំមានអារម្មណ៍រំភើប។","zh":"那一刻，我感到很兴奋。"},"f1_1":{"en":"In that moment, my heart felt warm.","ja":"そのとき、心があたたかくなった。","km":"នៅពេលនោះ ចិត្តរបស់ខ្ញុំមានអារម្មណ៍កក់ក្តៅ។","zh":"那一刻，我的心感到很温暖。"},"f1_2":{"en":"In that moment, I thought, “I want to try it too.”","ja":"そのとき、「自分もやってみたい」と思った。","km":"នៅពេលនោះ ខ្ញុំបានគិតថា «ខ្ញុំក៏ចង់សាកល្បងដែរ»។","zh":"那一刻，我想：“我也想试试。”"},"f1q":{"en":"Tell me a little more about how you felt then.","ja":"そのときの気持ちを、もう少し教えて。","km":"សូមប្រាប់ខ្ញុំបន្ថែមទៀតអំពីអារម្មណ៍របស់អ្នកនៅពេលនោះ។","zh":"再多告诉我一点你当时的心情吧。"},"f2_0":{"en":"If that person smiled, I would feel happy too.","ja":"その人が笑顔になったら、わたしもうれしくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំក៏នឹងសប្បាយចិត្តដែរ។","zh":"如果那个人笑了，我也会很开心。"},"f2_1":{"en":"If that person smiled, I would want to work even harder.","ja":"その人が笑顔になったら、もっとがんばりたくなる。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងចង់ខិតខំជាងនេះទៀត។","zh":"如果那个人笑了，我会想更加努力。"},"f2_2":{"en":"If that person smiled, I would feel at ease.","ja":"その人が笑顔になったら、安心する。","km":"ប្រសិនបើអ្នកនោះញញឹម ខ្ញុំនឹងមានអារម្មណ៍ស្ងប់ចិត្ត។","zh":"如果那个人笑了，我会感到安心。"},"f2q":{"en":"How would you feel if that person smiled?","ja":"その人が笑顔になったら、あなたはどう感じる？","km":"តើអ្នកនឹងមានអារម្មណ៍យ៉ាងណា ប្រសិនបើអ្នកនោះញញឹម?","zh":"如果那个人笑了，你会有什么感觉？"},"f2q_self":{"en":"How do you think you would feel as you get closer to your dream?","ja":"自分が夢に近づいたら、どんな気持ちになると思う？","km":"តើអ្នកគិតថាអ្នកនឹងមានអារម្មណ៍យ៉ាងណា នៅពេលអ្នកកាន់តែខិតជិតក្តីសុបិនរបស់អ្នក?","zh":"当你离梦想越来越近时，你觉得自己会有什么感觉？"},"f2s_0":{"en":"As I get closer to my dream, I know I'll feel happy.","ja":"夢に近づいたら、きっとうれしくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំដឹងថាខ្ញុំនឹងសប្បាយចិត្ត។","zh":"离梦想越来越近时，我一定会很开心。"},"f2s_1":{"en":"As I get closer to my dream, I think I'll gain confidence.","ja":"夢に近づいたら、自信がつくと思う。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំគិតថាខ្ញុំនឹងមានទំនុកចិត្ត។","zh":"离梦想越来越近时，我想我会变得更有自信。"},"f2s_2":{"en":"As I get closer to my dream, I'll want to aim even higher.","ja":"夢に近づいたら、もっと上をめざしたくなる。","km":"នៅពេលខ្ញុំកាន់តែខិតជិតក្តីសុបិនរបស់ខ្ញុំ ខ្ញុំនឹងចង់ទៅឲ្យខ្ពស់ជាងនេះទៀត។","zh":"离梦想越来越近时，我会想瞄准更高的目标。"},"f3_0":{"en":"When that future comes, I want to tell my family and friends first.","ja":"その未来が来たら、まず家族や友だちに伝えたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ប្រាប់គ្រួសារ និងមិត្តភក្តិរបស់ខ្ញុំជាមុន។","zh":"当那个未来到来时，我想先告诉家人和朋友。"},"f3_1":{"en":"When that future comes, I want to try new things.","ja":"その未来が来たら、新しいことにちょうせんしたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់សាកល្បងរឿងថ្មីៗ។","zh":"当那个未来到来时，我想尝试新事物。"},"f3_2":{"en":"When that future comes, I want to protect it.","ja":"その未来が来たら、その未来を守りたい。","km":"នៅពេលអនាគតនោះមកដល់ ខ្ញុំចង់ការពារវា។","zh":"当那个未来到来时，我想守护它。"},"f3q":{"en":"When that future comes, what would you want to do first?","ja":"その未来が来たら、最初に何をしたい？","km":"នៅពេលអនាគតនោះមកដល់ តើអ្នកចង់ធ្វើអ្វីជាមុនគេ?","zh":"当那个未来到来时，你最想先做什么？"},"f4_0":{"en":"If I can't keep it up, I'll rest and start again.","ja":"続けられなくなったら、休んで、また始める。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសម្រាក ហើយចាប់ផ្តើមម្តងទៀត។","zh":"如果坚持不下去了，我就休息一下，再重新开始。"},"f4_1":{"en":"If I can't keep it up, I'll try a different way.","ja":"続けられなくなったら、やり方を変えてみる。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងសាកល្បងវិធីផ្សេង។","zh":"如果坚持不下去了，我就换个方法试试。"},"f4_2":{"en":"If I can't keep it up, I'll talk to someone about it.","ja":"続けられなくなったら、だれかに相談する。","km":"ប្រសិនបើខ្ញុំមិនអាចបន្តបាន ខ្ញុំនឹងពិគ្រោះជាមួយអ្នកណាម្នាក់។","zh":"如果坚持不下去了，我就找人商量商量。"},"f4q":{"en":"What will you do if you can't keep it up?","ja":"それを続けられなくなったら、どうする？","km":"តើអ្នកនឹងធ្វើអ្វី ប្រសិនបើអ្នកមិនអាចបន្តវាបាន?","zh":"如果坚持不下去了，你会怎么办？"},"f_label":{"en":"Think a little more","ja":"もう少し考えてみよう","km":"តោះគិតបន្តិចទៀត","zh":"再想一想"},"final_action":{"en":"To do that, starting now, I will {action}.","ja":"そのために、今から{action}。","km":"ដើម្បីធ្វើដូច្នេះ ចាប់ពីពេលនេះទៅ ខ្ញុំនឹង {action}។","zh":"为了做到这一点，从现在开始，我要{action}。"},"final_intro":{"en":"My dream is {dream}.","ja":"私の夢は、{dream}です。","km":"ក្តីសុបិនរបស់ខ្ញុំគឺ {dream}។","zh":"我的梦想是{dream}。"},"final_intro_undecided":{"en":"I am still exploring my dream.","ja":"私は今、自分の夢を探しています。","km":"ខ្ញុំកំពុងស្វែងរកក្តីសុបិនរបស់ខ្ញុំ។","zh":"我现在还在寻找我的梦想。"},"final_main":{"en":"For {who}, I want to build {future}.","ja":"私は、{who}のために、{future}を実現したい。","km":"សម្រាប់ {who} ខ្ញុំចង់សាង {future} ឲ្យក្លាយជាការពិត។","zh":"为了{who}，我想实现{future}。"},"free_label":{"en":"Write it in my own words","ja":"自分の言葉で書く","km":"សរសេរជាពាក្យរបស់ខ្ញុំផ្ទាល់","zh":"用自己的话写"},"free_ph":{"en":"Write here","ja":"ここに書いてね","km":"សរសេរនៅទីនេះ","zh":"写在这里"},"free_use":{"en":"Use these words ▶","ja":"この言葉を使う ▶","km":"ប្រើពាក្យនេះ ▶","zh":"使用这句话 ▶"},"game_short":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"h1":{"en":"MY FUTURE QUEST","ja":"MY FUTURE QUEST","km":"MY FUTURE QUEST","zh":"MY FUTURE QUEST"},"how1":{"en":"First, choose one dream area that interests you.","ja":"はじめに、気になる夢の分野を1つ選ぼう。","km":"ដំបូង សូមជ្រើសរើសវិស័យក្តីសុបិនមួយដែលអ្នកចាប់អារម្មណ៍។","zh":"首先，选择一个你感兴趣的梦想领域。"},"how2":{"en":"Answer 4 questions by choosing. You can also write in your own words at every question.","ja":"4つの質問に、選んで答えていくよ。どの質問でも、自分の言葉で書くこともできるよ。","km":"តោះឆ្លើយសំណួរទាំង ៤ ដោយការជ្រើសរើស។ នៅគ្រប់សំណួរ អ្នកក៏អាចសរសេរជាពាក្យរបស់អ្នកផ្ទាល់បានដែរ។","zh":"通过选择来回答4个问题。在每个问题里，你也可以用自己的话来写。"},"how3":{"en":"Your finished declaration is saved in your dream notebook — on this device only. It is never sent to anyone.","ja":"できた未来宣言は、ゆめノートに保存されるよ。だれにも送らないよ。","km":"ការប្រកាសដែលបានធ្វើរួចនឹងត្រូវរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នក — នៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"完成的宣言会保存在你的梦想笔记本里——只存在这台设备上，不会发给任何人。"},"inherit_btn":{"en":"Continue the dream from the Magic Word Maker","ja":"魔法の言葉メーカーの夢をつづける","km":"បន្តក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"继续魔法词语制造机的梦想"},"inherit_h":{"en":"📖 A dream from the Magic Word Maker","ja":"📖 魔法の言葉メーカーの夢","km":"📖 ក្តីសុបិនពីអ្នកបង្កើតពាក្យវេទមន្ត","zh":"📖 来自魔法词语制造机的梦想"},"inherit_note":{"en":"Let's dig deeper into this dream with WHY QUEST.","ja":"この夢を、WHY QUESTで深掘りしよう。","km":"តោះជីកសួរអំពីក្តីសុបិននេះឲ្យកាន់តែស៊ីជម្រៅជាមួយ WHY QUEST។","zh":"让我们用 WHY QUEST 把这个梦想挖得更深吧。"},"inherit_start":{"en":"The dream I'm continuing:","ja":"つづける夢：","km":"ក្តីសុបិនដែលខ្ញុំកំពុងបន្ត៖","zh":"要继续的梦想："},"journey_h":{"en":"Your answers so far:","ja":"これまでの答え：","km":"ចម្លើយរបស់អ្នករហូតមកដល់ពេលនេះ៖","zh":"到目前为止的回答："},"nb_backup_dl":{"en":"⬇ Backup (download)","ja":"⬇ バックアップ（ダウンロード）","km":"⬇ បម្រុងទុក (ទាញយក)","zh":"⬇ 备份（下载）"},"nb_backup_import":{"en":"⬆ Restore from backup","ja":"⬆ バックアップから戻す","km":"⬆ ស្តារពីការបម្រុងទុក","zh":"⬆ 从备份恢复"},"nb_delete":{"en":"Delete","ja":"削除","km":"លុប","zh":"删除"},"nb_edit":{"en":"Edit","ja":"編集","km":"កែ","zh":"编辑"},"nb_edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"nb_edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"nb_import_bad":{"en":"That file couldn't be read. Please check the file.","ja":"読み込めなかったよ。ファイルを確認してね。","km":"មិនអាចអានឯកសារនោះបានទេ។ សូមពិនិត្យឯកសារ។","zh":"这个文件读不出来，请检查一下文件。"},"nb_import_none":{"en":"No new dreams in that backup.","ja":"新しい夢はなかったよ。","km":"មិនមានក្តីសុបិនថ្មីនៅក្នុងការបម្រុងទុកនោះទេ។","zh":"备份里没有新的梦想。"},"nb_imported":{"en":"Backup restored! {n} dream(s) added.","ja":"バックアップを戻したよ！{n}件ふえたよ。","km":"បានស្តារការបម្រុងទុកហើយ! បានបន្ថែម {n} ក្តីសុបិន។","zh":"备份恢复好啦！新增了{n}个梦想。"},"nb_updated":{"en":"Updated!","ja":"更新したよ！","km":"បានធ្វើបច្ចុប្បន្នភាពហើយ!","zh":"更新好啦！"},"notebook_clear":{"en":"🗑️ Clear all","ja":"🗑️ 全部消す","km":"🗑️ លុបទាំងអស់","zh":"🗑️ 全部清除"},"notebook_cleared":{"en":"Your dream notebook is empty now.","ja":"ゆめノートを空にしたよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកទទេហើយ។","zh":"梦想笔记本已经清空了。"},"notebook_empty":{"en":"Your dream notebook is still empty. Make a declaration and it will be saved here.","ja":"まだゆめノートは空っぽだよ。宣言を作ると、ここにたまるよ。","km":"សៀវភៅក្តីសុបិនរបស់អ្នកនៅទទេ។ តោះធ្វើការប្រកាសមួយ ហើយវានឹងត្រូវបានរក្សាទុកនៅទីនេះ។","zh":"梦想笔记本还是空的。做出宣言后，就会保存在这里。"},"notebook_h":{"en":"📖 Dream Notebook","ja":"📖 ゆめノート","km":"📖 សៀវភៅក្តីសុបិន","zh":"📖 梦想笔记本"},"notebook_saved":{"en":"Saved in your dream notebook!","ja":"ゆめノートに保存したよ！","km":"បានរក្សាទុកក្នុងសៀវភៅក្តីសុបិនរបស់អ្នកហើយ!","zh":"已经保存在梦想笔记本里了！"},"privacy":{"en":"Your dream is saved only on this device. It is never sent to anyone.","ja":"夢はこの端末だけに保存されます。誰にも送られません。","km":"ក្តីសុបិនរបស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ វាមិនត្រូវបានផ្ញើទៅអ្នកណាទេ។","zh":"梦想只保存在这台设备上，不会发给任何人。"},"q1":{"en":"What sparked that dream?","ja":"その夢のきっかけは、何だった？","km":"តើអ្វីជាហេតុផលដែលធ្វើឲ្យអ្នកមានក្តីសុបិននេះ?","zh":"那个梦想的契机是什么？"},"q2":{"en":"Who do you want to work hard for?","ja":"だれのために、がんばりたい？","km":"តើអ្នកចង់ខិតខំដើម្បីអ្នកណា?","zh":"你想为了谁而努力？"},"q3":{"en":"What kind of future do you want?","ja":"どんな未来にしたい？","km":"តើអ្នកចង់បានអនាគតបែបណា?","zh":"你想要怎样的未来？"},"q4":{"en":"What can you do right now?","ja":"今の自分に、できることは何？","km":"តើអ្នកអាចធ្វើអ្វីបានឥឡូវនេះ?","zh":"现在的你，能做些什么？"},"r1_0":{"en":"I saw someone working hard at it, and I thought they were amazing.","ja":"だれかががんばる姿を見て、すごいと思った。","km":"ខ្ញុំបានឃើញអ្នកណាម្នាក់ខិតខំធ្វើវា ហើយខ្ញុំគិតថាពួកគេអស្ចារ្យណាស់។","zh":"我看到有人在努力做这件事，觉得他很了不起。"},"r1_1":{"en":"Something happened to me, and it moved my heart.","ja":"自分が体験して、心が動いた。","km":"មានរឿងមួយបានកើតឡើងចំពោះខ្ញុំ ហើយវាបានប៉ះពាល់ចិត្តខ្ញុំ។","zh":"我亲身经历过一件事，深受感动。"},"r1_2":{"en":"I have always loved it, and it grew on me naturally.","ja":"ずっと好きで、自然とそう思うようになった。","km":"ខ្ញុំតែងតែចូលចិត្តវា ហើយវាក៏កើតឡើងតាមធម្មជាតិ។","zh":"我一直很喜欢它，不知不觉就有了这个梦想。"},"r1_name":{"en":"The spark","ja":"きっかけ","km":"ចំណុចចាប់ផ្តើម","zh":"契机"},"r2_0":{"en":"my family and the people close to me","ja":"家族や身近な人","km":"គ្រួសាររបស់ខ្ញុំ និងអ្នកនៅជិតខ្ញុំ","zh":"我的家人和身边的人"},"r2_1":{"en":"people who are struggling","ja":"困っている人たち","km":"មនុស្សដែលកំពុងមានការលំបាក","zh":"正在遇到困难的人们"},"r2_2":{"en":"the children of the future","ja":"未来の子どもたち","km":"កុមារនាពេលអនាគត","zh":"未来的孩子们"},"r2_3":{"en":"myself","ja":"自分のため","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_3_who":{"en":"myself","ja":"自分","km":"ខ្លួនខ្ញុំ","zh":"我自己"},"r2_name":{"en":"Who it's for","ja":"だれのため","km":"សម្រាប់អ្នកណា","zh":"为了谁"},"r3_0":{"en":"a future where everyone can live in peace","ja":"だれもが安心して暮らせる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចរស់នៅដោយសន្តិភាព","zh":"一个人人都能安心生活的未来"},"r3_1":{"en":"a future where everyone can smile","ja":"みんなが笑顔でいられる未来","km":"អនាគតដែលអ្នកគ្រប់គ្នាអាចញញឹម","zh":"一个人人都能露出笑容的未来"},"r3_2":{"en":"a future where my own efforts make the world a little better","ja":"自分の力で世界が少しよくなる未来","km":"អនាគតដែលកិច្ចខិតខំរបស់ខ្ញុំធ្វើឲ្យពិភពលោកប្រសើរឡើងបន្តិច","zh":"一个靠我的努力让世界变得更好一点的未来"},"r3_name":{"en":"The future","ja":"どんな未来","km":"អនាគតបែបណា","zh":"怎样的未来"},"r4_0":{"en":"study 15 minutes every day for my future","ja":"毎日15分、未来につながる勉強をする","km":"រៀន ១៥ នាទីរាល់ថ្ងៃសម្រាប់អនាគតរបស់ខ្ញុំ","zh":"每天花15分钟为未来学习"},"r4_1":{"en":"learn more from books and videos","ja":"本や動画で、くわしく調べてみる","km":"ស្វែងយល់បន្ថែមពីសៀវភៅ និងវីដេអូ","zh":"通过书和视频深入了解"},"r4_2":{"en":"talk with people who share my dream","ja":"同じ夢を持つ人と話してみる","km":"និយាយជាមួយអ្នកដែលមានក្តីសុបិនដូចខ្ញុំ","zh":"和有同样梦想的人聊聊"},"r4_name":{"en":"What I can do now","ja":"今できること","km":"អ្វីដែលខ្ញុំអាចធ្វើបានឥឡូវនេះ","zh":"现在能做的事"},"report_copied":{"en":"Copied! Show it to someone only if you want to.","ja":"コピーしたよ！見せたくなったら、自分で見せよう。","km":"បានចម្លងហើយ! បង្ហាញវាទៅអ្នកដទៃ លុះត្រាតែអ្នកចង់បង្ហាញ។","zh":"复制好啦！想给别人看的时候，再自己分享吧。"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_decl":{"en":"MY VISION declaration","ja":"MY VISION 宣言","km":"ការប្រកាស MY VISION","zh":"MY VISION 宣言"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"If you want to show it to your teacher, copy it yourself and share it.","ja":"見せたくなったら、自分でコピーして見せよう。","km":"ប្រសិនបើអ្នកចង់បង្ហាញវាទៅគ្រូរបស់អ្នក សូមចម្លងវាដោយខ្លួនឯង ហើយចែករំលែកវា។","zh":"如果想给老师看，就自己复制了再分享吧。"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Share it yourself only if you want to.","ja":"保存したよ！見せたくなったら、自分で見せよう。","km":"បានរក្សាទុកហើយ! ចែករំលែកវាដោយខ្លួនឯង លុះត្រាតែអ្នកចង់ចែករំលែក។","zh":"保存好啦！想分享的时候，再自己分享吧。"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"round_of":{"en":"ROUND {n} / 4 · {name}","ja":"ROUND {n} / 4 ・ {name}","km":"ជុំទី {n} / 4 · {name}","zh":"第 {n} 轮 / 共4轮 · {name}"},"skip_mark":{"en":"I'll think about it later","ja":"あとで考えよう","km":"ខ្ញុំនឹងគិតអំពីវានៅពេលក្រោយ","zh":"以后再想"},"start":{"en":"Start the quest","ja":"クエストをはじめる","km":"ចាប់ផ្ដើមបេសកកម្ម","zh":"开始任务"},"story1":{"en":"“What do you want to be in the future?” — sometimes that question is hard to answer. But that's OK. You don't have to decide your dream all at once. Let's follow the “why?” together with Kabochamon, one step at a time.","ja":"「将来、何になりたい？」——そう聞かれると、答えに困ることもあるよね。でも大丈夫。夢は、いきなり決めなくていいんだ。カボチャモンと一緒に、「なぜ？」を1つずつたどっていこう。","km":"«តើអ្នកចង់ក្លាយជាអ្វីនៅពេលអនាគត?» — ពេលខ្លះសំណួរនេះពិបាកឆ្លើយ។ ប៉ុន្តែវាមិនអីទេ។ អ្នកមិនចាំបាច់សម្រេចចិត្តក្តីសុបិនរបស់អ្នកភ្លាមៗទេ។ តោះតាមដាន «ហេតុអ្វី?» ជាមួយកាបូឆាម៉ុន ម្តងមួយៗ។","zh":"“将来，你想成为什么？”——听到这个问题，有时很难回答。但没关系。梦想不用一下子决定。和南瓜萌一起，一个一个追问“为什么”吧。"},"story2":{"en":"Answer 4 questions and your own future declaration is ready. People who haven't decided yet are very welcome too — exploring is a fine quest in itself.","ja":"4つの質問に答えるだけで、自分の未来宣言ができるよ。まだ決まってない人も大歓迎。探している途中も、立派なクエストだよ。","km":"គ្រាន់តែឆ្លើយសំណួរ ៤ ការប្រកាសអនាគតរបស់អ្នកនឹងរួចរាល់។ អ្នកដែលមិនទាន់សម្រេចចិត្តក៏ត្រូវបានស្វាគមន៍យ៉ាងកក់ក្តៅដែរ — ការស្វែងរកខ្លួនឯងក៏ជាបេសកកម្មដ៏ល្អមួយដែរ។","zh":"回答4个问题，你的未来宣言就完成啦。还没决定的人也非常欢迎——正在探索本身，就是一个了不起的任务。"},"sub":{"en":"Dig into “why?” and speak your future in your own words.","ja":"「なぜ？」を深掘りして、自分の未来を自分の言葉で語ろう。","km":"តោះជីកសួរថា «ហេតុអ្វី?» ហើយនិយាយអំពីអនាគតរបស់អ្នកដោយពាក្យរបស់អ្នកផ្ទាល់។","zh":"深挖“为什么”，用自己的话说出自己的未来。"},"title":{"en":"WHY QUEST — Speak Your Future | Kabochamon","ja":"WHY QUEST — 自分の未来を言葉にする | カボチャモン","km":"WHY QUEST — និយាយអំពីអនាគតរបស់អ្នក | កាបូឆាម៉ុន","zh":"WHY QUEST——说出自己的未来 | 南瓜萌"},"xp_msg":{"en":"⭐ +30 XP!","ja":"⭐ 経験値 +30！","km":"⭐ +30 XP!","zh":"⭐ 经验值 +30！"},"xp_msg_0":{"en":"+0 XP (this declaration is already in your notebook)","ja":"経験値 +0（同じ宣言は、もうノートにあるよ）","km":"+0 XP (ការប្រកាសនេះមាននៅក្នុងសៀវភៅរបស់អ្នករួចហើយ)","zh":"经验值 +0（同样的宣言已经在笔记本里了）"},"xp_note":{"en":"Saved XP will count toward future levels.","ja":"ためた経験値は、これからのレベルアップにつながるよ。","km":"XP ដែលអ្នកប្រមូលបាន នឹងត្រូវប្រើសម្រាប់ការឡើងកម្រិតនាពេលអនាគត។","zh":"积累的经验值将用于未来的升级。"}};
 var LANG="ja";
+DA2.migrateV1();
+function pid(){var p=DA2.activeProfile();return p?p.id:"u001";}
+var DEEP=new URLSearchParams(location.search);
+var DEEP_AREA=DEEP.get("area");
+var DEEP_SEED=DEEP.get("seed");
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
 function applyLang(){
@@ -136,9 +512,9 @@ if(window.onLangChange)onLangChange();
 function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
 document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
 /* ---- shared helpers ---- */
-function addXP(n){try{var v=parseInt(localStorage.getItem("kabo_xp")||"0",10)||0;localStorage.setItem("kabo_xp",String(v+n));}catch(e){}}
-function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
-function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function addXP(n){DA2.addXP(pid(),n);}
+function getReportName(){var p=DA2.activeProfile();if(p&&p.name)return p.name;try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){var p=DA2.activeProfile();if(p)DA2.renameProfile(p.id,v);try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
 function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
 function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
 function nowISO(){return new Date().toISOString();}
@@ -152,58 +528,28 @@ function ensureEnd(s){
   return x+(LANG==="en"?".":(LANG==="km"?"។":"。"));
 }
 /* ---- dream notebook (on-device only, shared with Magic Word Maker) ----
-   Schema v1 — entry: {id, v:1, game, lang, text, topic, sourceId, created, updated}
-   Meta: kabo_dream_meta {version:1, xpGranted:[ids]}.
-   Phase 2 (ゆめの木, 心の質問365) reuses the same keys. */
-var NB_KEY="kabo_dream_notebook";
-var META_KEY="kabo_dream_meta";
-function migrateEntry(it){
-  if(!it||typeof it!=="object")return null;
-  if(it.v===1&&it.id&&typeof it.text==="string")return it;
-  if(typeof it.t==="string"){
-    return {id:it.id||("mig-"+(it.d||"")+"-"+Math.random().toString(36).slice(2,8)),v:1,game:it.g||"why-quest",lang:LANG,text:it.t,topic:it.topic||null,sourceId:null,created:it.d||reportDateStr(),updated:it.d||reportDateStr()};
-  }
-  return null;
-}
-function loadNotebook(){try{var v=JSON.parse(localStorage.getItem(NB_KEY)||"[]");if(!Array.isArray(v))return [];return v.map(migrateEntry).filter(function(x){return !!x;});}catch(e){return [];}}
-function saveNotebook(nb){try{localStorage.setItem(NB_KEY,JSON.stringify(nb));}catch(e){}}
-function loadMeta(){try{var m=JSON.parse(localStorage.getItem(META_KEY)||"null");if(m&&typeof m==="object"&&Array.isArray(m.xpGranted))return m;}catch(e){}return {version:1,xpGranted:[]};}
-function saveMeta(m){try{localStorage.setItem(META_KEY,JSON.stringify(m));}catch(e){}}
-function upsertEntry(entry){
-  var nb=loadNotebook();var found=false;
-  for(var i=0;i<nb.length;i++){if(nb[i].id===entry.id){nb[i]=entry;found=true;break;}}
-  if(!found)nb.push(entry);
-  saveNotebook(nb);
-}
-function deleteEntry(id){saveNotebook(loadNotebook().filter(function(it){return it.id!==id;}));}
+   Schema v2 — per-profile keys via DA2 (phase2-data-infra-v2.md §10).
+   Entry: {id, v:2, game, lang, text, topic, sourceId, created, updated}
+   Meta: kabo_dream_meta_<pid> {version:2, xpGranted:[ids]}.
+   Legacy v1 keys are kept (other live games use them); DA2.migrateV1()
+   copies them into profile u001 on first load. */
+function migrateEntry(it){return DA2.migrateEntry(it,LANG);}
+function loadNotebook(){return DA2.loadNotebook(pid(),LANG);}
+function saveNotebook(nb){DA2.saveNotebook(pid(),nb);}
+function loadMeta(){return DA2.loadMeta(pid());}
+function saveMeta(m){DA2.saveMeta(pid(),m);}
+function upsertEntry(entry){DA2.upsertEntry(pid(),entry,LANG);}
+function deleteEntry(id){DA2.deleteEntry(pid(),id,LANG);}
 /* XP rule: +30 ONLY for a NEW declaration (text not already in the notebook).
    No XP for replays, edits, or re-saving the same text. */
-function grantXPForEntry(nb,entry){
-  var dup=false;
-  for(var i=0;i<nb.length;i++){if(normText(nb[i].text)===normText(entry.text)){dup=true;break;}}
-  if(dup)return 0;
-  var m=loadMeta();
-  if(m.xpGranted.indexOf(entry.id)>=0)return 0;
-  addXP(30);m.xpGranted.push(entry.id);saveMeta(m);
-  return 30;
-}
+function grantXPForEntry(nb,entry){return DA2.grantXPForDeclaration(pid(),nb,entry);}
 function exportNotebook(){
-  var data={version:1,app:"kabochamon-dream-academy",exported:nowISO(),entries:loadNotebook()};
+  var data=DA2.exportAll(pid());
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kabo-dream-notebook.json";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
-function mergeNotebookData(data){
-  if(!data||!Array.isArray(data.entries))return -1;
-  var nb=loadNotebook();var ids={};nb.forEach(function(it){ids[it.id]=1;});
-  var added=0;
-  data.entries.forEach(function(it){
-    var e=migrateEntry(it);if(!e)return;
-    if(ids[e.id])return;ids[e.id]=1;nb.push(e);added++;
-  });
-  if(added)saveNotebook(nb);
-  return added;
-}
+function mergeNotebookData(data){return DA2.importAll(pid(),data);}
 function renderNotebook(){
   var nb=loadNotebook();
   var box=document.getElementById("nbStart");
@@ -275,11 +621,10 @@ function renderNotebook(){
 var AREAS=["doctor","teacher","maker","sport","art","undecided"];
 var STEPS=["area","r1","f1","r2","f2","r3","f3","r4","f4"];
 var TOPIC_AREA={draw:"art",sing:"art",dance:"sport",move:"sport",make:"maker",cook:"maker",gamemake:"maker",read:"teacher",learn:"teacher",play:"teacher",animals:"doctor",plants:"doctor",try:"undecided",free:"undecided"};
-var DRAFT_KEY="kabo_whyquest_draft";
 var step="area",area=null,answers={},follows={},inheritId=null,inheritText=null,finished=false,declEdited=false,currentEntryId=null,currentXP=0;
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,step:step,area:area,answers:answers,follows:follows,inheritId:inheritId,inheritText:inheritText,lang:LANG,savedAt:nowISO()}));}catch(e){}}
-function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d&&d.v===1&&d.answers)return d;}catch(e){}return null;}
-function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function saveDraft(){try{localStorage.setItem(DA2.draftKey(pid(),"whyquest"),JSON.stringify({v:1,step:step,area:area,answers:answers,follows:follows,inheritId:inheritId,inheritText:inheritText,lang:LANG,savedAt:nowISO()}));}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DA2.draftKey(pid(),"whyquest"))||"null");if(d&&d.v===1&&d.answers)return d;}catch(e){}return null;}
+function clearDraft(){try{localStorage.removeItem(DA2.draftKey(pid(),"whyquest"));}catch(e){}}
 function clearAfterStep(s){
   var idx=STEPS.indexOf(s);
   for(var i=idx+1;i<STEPS.length;i++){
@@ -318,6 +663,7 @@ function followKeys(f){
 function startGame(){
   step="area";area=null;answers={};follows={};inheritId=null;inheritText=null;finished=false;declEdited=false;currentEntryId=null;currentXP=0;
   clearDraft();
+  if(DEEP_AREA&&AREAS.indexOf(DEEP_AREA)>=0){area=DEEP_AREA;step="r1";}
   document.getElementById("start").classList.add("hidden");
   document.getElementById("end").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
@@ -424,10 +770,11 @@ function composeStatement(){
 function finish(){
   finished=true;
   var st=composeStatement();
-  var entry={id:newId("wq"),v:1,game:"why-quest",lang:LANG,text:st,topic:area,sourceId:inheritId,created:nowISO(),updated:nowISO()};
+  var entry={id:newId("wq"),v:2,game:"why-quest",lang:LANG,text:st,topic:area,sourceId:inheritId||DEEP_SEED||null,created:nowISO(),updated:nowISO()};
   var nb=loadNotebook();
   currentXP=grantXPForEntry(nb,entry);
   upsertEntry(entry);
+  if(DEEP_SEED&&!inheritId)DA2.linkSeedsToDream(pid(),entry.id,[DEEP_SEED]);
   currentEntryId=entry.id;
   clearDraft();
   document.getElementById("game").classList.add("hidden");
@@ -593,7 +940,8 @@ document.getElementById("repCopy").addEventListener("click",function(){
 });
 document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
 window.onLangChange=function(){
-  renderNotebook();renderDraftBox();renderInheritBox();
+  if(DA2.activeProfile()){ renderNotebook();renderDraftBox();renderInheritBox(); }
+  DA2.renderProfileBar(document.getElementById("profileBar"),STR,LANG);
   if(!finished){
     if(!document.getElementById("game").classList.contains("hidden"))renderStage();
   }else{
@@ -604,6 +952,17 @@ window.onLangChange=function(){
   var q=new URLSearchParams(location.search).get("lang");
   if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
   applyLang();
+  DA2.renderProfileBar(document.getElementById("profileBar"),STR,LANG);
+  if(!DA2.activeProfile()){
+    /* No profile chosen yet (e.g. after おわる): show only the
+       profile chooser in the bar — never another child's notebook/draft.
+       Picking a profile reloads the page (renderProfileBar default). */
+    document.getElementById("startBtn").classList.add("hidden");
+    document.getElementById("nbStart").classList.add("hidden");
+    document.getElementById("draftBox").classList.add("hidden");
+    document.getElementById("inheritBox").classList.add("hidden");
+    return;
+  }
   renderNotebook();
   renderDraftBox();
   renderInheritBox();
