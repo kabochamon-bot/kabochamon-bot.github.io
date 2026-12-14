@@ -118,9 +118,10 @@ function fill(sx, sy){
   var fr = cur[4], fg = cur[5], fb = cur[6];
   if (sr === fr && sg === fg && sb === fb) return;
   hist.push(ctx.getImageData(0, 0, W, H));
-  if (hist.length > 25) hist.shift();
+  if (hist.length > 10) hist.shift();
   var TOL2 = 110 * 110;
   function match(i){
+    if (px[i] === fr && px[i+1] === fg && px[i+2] === fb) return false;
     var dr = px[i] - sr, dg = px[i+1] - sg, db = px[i+2] - sb;
     return dr*dr + dg*dg + db*db <= TOL2;
   }
