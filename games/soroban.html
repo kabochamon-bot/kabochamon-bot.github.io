@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はじめてのカボチャモンそろばん | カボチャモン</title>
+<style>
+:root{--bead:min(96px,30vw);--gap:36px}
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:16px 12px 40px;text-align:center}
+h1{font-size:25px;margin:8px 0 2px;line-height:1.35}
+.brand{font-weight:900;letter-spacing:2px;color:#B25F0E;margin:2px 0 0;font-size:14px}
+.copy{font-size:19px;font-weight:900;color:#FF8A1E;margin:4px 0 0}
+.sub{color:#8a6a4a;margin:4px 0 10px;line-height:1.6}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}
+.langs button.on{background:#E8871E;color:#fff}
+.lineup{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:10px 6px 8px;margin:12px 0}
+.lineup .ltitle{font-weight:900;color:#B25F0E;margin:0 0 8px}
+.lrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.litem{width:80px}
+.litem .licon{width:56px;height:56px;margin:0 auto;border-radius:50%;border:3px solid #FF8A1E;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.litem .licon img{width:96%;height:96%;object-fit:contain}
+.litem .lnum{font-size:19px;font-weight:900;color:#FF8A1E;line-height:1.2}
+.litem .lname{font-size:11px;font-weight:700;line-height:1.3;color:#8a6a4a}
+.note{color:#8a6a4a;font-size:13px;line-height:1.65;margin:8px 8px 0}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 8px}
+.tabs button{font:inherit;font-size:17px;font-weight:800;padding:11px 18px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.tabs button.on{background:#FF8A1E;color:#fff}
+.bar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin:8px 0}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 14px}
+.seg{display:inline-flex;border:3px solid #FF8A1E;border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:15px;font-weight:800;padding:8px 13px;border:none;background:#fff;color:#B25F0E;cursor:pointer}
+.seg button.on{background:#FF8A1E;color:#fff}
+.stage{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:14px 8px 18px}
+.prompt{font-size:20px;font-weight:800;margin:2px 0 4px;line-height:1.5;min-height:30px}
+.bigval{font-size:52px;font-weight:900;color:#FF8A1E;line-height:1.15;margin:0 0 6px}
+.bigval .vlabel{font-size:15px;font-weight:800;color:#8a6a4a;display:block}
+.frame{display:inline-block;background:#FFF3DC;border:7px solid #C97B2D;border-radius:18px;padding:10px 10px 14px;margin-top:4px;max-width:100%;box-sizing:border-box}
+.cols{display:flex;justify-content:center}
+.col{width:calc(var(--bead) + 18px);position:relative}
+.placelabel{font-size:13px;font-weight:800;color:#8a6a4a;margin-bottom:4px;white-space:nowrap}
+.zone{position:relative;height:calc(var(--bead) + var(--gap))}
+.zone.lower{height:calc(var(--bead) * 4 + var(--gap))}
+.rod{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#D9B380;border-radius:3px}
+.beadbar{height:15px;background:#8A5A2B;position:relative}
+.beadbar .dot{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
+.bead{position:absolute;left:50%;margin-left:calc(var(--bead) / -2);width:var(--bead);height:var(--bead);
+  padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .28s ease,opacity .28s ease;z-index:2}
+.zone.upper .bead{top:0}
+.zone.upper .bead.on{transform:translateY(var(--gap))}
+.zone.lower .bead{top:calc(var(--i) * var(--bead));transform:translateY(var(--gap))}
+.zone.lower .bead.on{transform:translateY(0)}
+.bead.off{opacity:.45}
+.bead img.face{width:100%;height:100%;object-fit:contain;box-sizing:border-box;padding:3px;
+  border-radius:50%;border:3px solid #E8871E;background:#fff;display:block;pointer-events:none}
+.bead.bigbead img.face{border:5px solid #F2C230}
+.bead .badge{position:absolute;right:-4px;bottom:-2px;background:#F2C230;color:#5A3E2B;font-size:11px;font-weight:900;border-radius:999px;padding:1px 6px;pointer-events:none}
+.frame.plainbeads .badge{display:none}
+.bead .plain{display:none;width:100%;height:80%;margin:10% auto 0;box-sizing:border-box;
+  border-radius:50%/46%;border:3px solid #8A5A2B;pointer-events:none;
+  background:linear-gradient(180deg,#FFC46B 0%,#FF8A1E 45%,#D96A00 55%,#A34E00 100%)}
+.frame.plainbeads .bead img.face{display:none}
+.frame.plainbeads .bead .plain{display:block}
+.frame.locked .bead{cursor:default}
+.howto{color:#8a6a4a;font-size:14px;line-height:1.6;margin:12px 6px 0}
+.controls{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bigbtn{font:inherit;font-size:18px;font-weight:800;padding:13px 30px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
+.subbtn{font:inherit;font-size:16px;font-weight:800;padding:12px 22px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:14px auto 0}
+.choices button{font:inherit;font-size:30px;font-weight:800;padding:14px;border:3px solid #FF8A1E;border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer}
+.choices button:disabled{opacity:.45}
+.choices button.right{background:#D8F5C8;border-color:#58A700;opacity:1}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:14px;min-height:76px}
+.feedback .words{font-size:18px;font-weight:700;line-height:1.7}
+.feedback .words.good{color:#3d7a00}
+.nextbtn{margin-top:8px;font:inherit;font-size:18px;font-weight:800;padding:12px 28px;border:none;border-radius:999px;background:#58A700;color:#fff;cursor:pointer}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
+.endcard .endface img{width:110px;height:auto}
+.endacc{font-weight:800;color:#B25F0E;margin:4px 0}
+.guide{font-size:17px;line-height:1.7;margin:10px 4px 2px}
+.also{color:#8a6a4a;margin:16px 0 4px}
+.optrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.optbtn{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer;text-decoration:none;display:inline-block}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer;font-family:inherit}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.hidden{display:none}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">🎃 はじめてのカボチャモンそろばん</h1>
+<p class="brand" data-i18n="brand">KABOCHAMON SOROBAN ／ カボチャモン式そろばん</p>
+<p class="copy" data-i18n="copy">「かずが ともだちになる。」</p>
+<p class="sub" data-i18n="sub">はじめての そろばん、あそびながら おぼえよう！</p>
+<div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+
+<div class="lineup">
+  <p class="ltitle" data-i18n="lineup_title">かずの なかまたち</p>
+  <div class="lrow" id="lineup"></div>
+  <p class="note" data-i18n="gate_note">クロリンとマホリンは、大きい数を守る門番だよ。仲間じゃないけど、算数では力を貸してくれるよ。</p>
+  <p class="note" data-i18n="face_note">さんすうでは「かずの顔」だよ。お話の変身とはちがうよ。</p>
+</div>
+
+<div class="tabs" id="modeTabs">
+  <button type="button" data-mode="free" class="on" data-i18n="mode_free">✋ 自由にさわる</button>
+  <button type="button" data-mode="read" data-i18n="mode_read">👀 よむ</button>
+  <button type="button" data-mode="make" data-i18n="mode_make">🛠️ つくる</button>
+</div>
+<div class="bar">
+  <span class="seg" id="digitSeg">
+    <button type="button" data-digits="1" class="on" data-i18n="digits1">1けた</button>
+    <button type="button" data-digits="2" data-i18n="digits2">2けた</button>
+    <button type="button" data-digits="3" data-i18n="digits3">3けた</button>
+    <button type="button" data-digits="4" data-i18n="digits4">4けた</button>
+  </span>
+  <span class="seg" id="beadSeg">
+    <button type="button" data-beads="char" class="on" data-i18n="beads_char">キャラ珠</button>
+    <button type="button" data-beads="plain" data-i18n="beads_plain">普通の珠</button>
+  </span>
+</div>
+<div class="bar">
+  <span class="pill" id="roundPill">⭐ 0</span>
+  <span class="pill" id="stars">⭐ 0</span>
+  <span class="pill" id="mistPill"></span>
+</div>
+
+<div id="game">
+<div class="stage">
+  <p class="prompt" id="prompt"></p>
+  <div class="bigval" id="bigval"></div>
+  <div class="frame" id="frame"><div class="cols" id="cols"></div></div>
+  <p class="howto" data-i18n="howto">上の珠は5、下の珠は1だよ。梁（はり）に ついた珠を 数えよう！</p>
+  <p class="howto" data-i18n="upper5000">千の位の上の珠は、ハロウィンの大きな珠で5000だよ。</p>
+  <div class="choices hidden" id="choices"></div>
+  <div class="controls" id="controls"></div>
+  <div class="feedback" id="fb"></div>
+</div>
+</div>
+
+<div id="end" class="endcard hidden">
+  <div class="endface"><img id="endface" src="face-kabo.webp" alt="カボチャモン"></div>
+  <div class="score" id="endscore"></div>
+  <p class="endacc" id="endacc"></p>
+  <p id="endmsg"></p>
+  <p class="guide" id="guidemsg"></p>
+  <button type="button" class="nextbtn" id="guideBtn"></button>
+  <p class="also" data-i18n="also_choose">どれを 選んでも いいよ！</p>
+  <div class="optrow">
+    <a class="optbtn" id="optNext" href="hyaku-masu.html" data-i18n="opt_next">💯 ひゃくマスけいさん</a>
+    <button type="button" class="optbtn" id="optAgain" data-i18n="opt_again">🔁 もういちど</button>
+    <button type="button" class="optbtn" id="optHint" data-i18n="opt_hint">💡 ヒントで練習</button>
+    <a class="optbtn" id="optBack" href="face-masu.html" data-i18n="opt_back">🖼️ えマスけいさん</a>
+  </div>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button type="button" class="nextbtn" id="againBtn" data-i18n="again">もういちど遊ぶ</button>
+</div>
+<a class="back" id="backLink" href="../index.html" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* はじめてのカボチャモンそろばん — public version.
+   Number faces: 1 Jr / 5 Kabochamon / 10 XINGO / 50 Jiro / 100 Kurorin /
+   500 Mahorin / 1000 Halloween. Thousands upper bead = Halloween big bead (5000).
+   i18n (ja/en/km/zh) — km/zh are teacher-check drafts. */
+var ICONS={jr:"face-jr.webp",kabo:"face-kabo.webp",stappy:"face-stappy.webp",jiro:"face-jiro.webp",
+  kurorin:"face-kurorin.webp",mahorin:"face-mahorin.webp",halloween:"face-halloween.webp"};
+var STR={
+"h1":{"ja":"🎃 はじめてのカボチャモンそろばん","en":"🎃 My First Kabochamon Soroban","km":"🎃 សូរ៉ូបានកាបូឆាម៉ុនដំបូងរបស់ខ្ញុំ","zh":"🎃 我的第一个南瓜萌算盘"},
+"title":{"ja":"はじめてのカボチャモンそろばん | カボチャモン","en":"My First Kabochamon Soroban | Kabochamon","km":"សូរ៉ូបានកាបូឆាម៉ុនដំបូង | កាបូឆាម៉ុន","zh":"我的第一个南瓜萌算盘 | 南瓜萌"},
+"brand":{"ja":"KABOCHAMON SOROBAN ／ カボチャモン式そろばん","en":"KABOCHAMON SOROBAN","km":"KABOCHAMON SOROBAN ／ សូរ៉ូបានកាបូឆាម៉ុន","zh":"KABOCHAMON SOROBAN ／ 南瓜萌式算盘"},
+"copy":{"ja":"「かずが ともだちになる。」","en":"“Numbers Become Friends.”","km":"«លេខក្លាយជាមិត្តរបស់អ្នក។»","zh":"「数字成为你的好朋友。」"},
+"sub":{"ja":"はじめての そろばん、あそびながら おぼえよう！","en":"Learn the soroban by playing!","km":"រៀនសូរ៉ូបានដោយការលេង!","zh":"玩着学算盘吧！"},
+"lineup_title":{"ja":"かずの なかまたち","en":"Number Friends","km":"មិត្តលេខ","zh":"数字朋友们"},
+"gate_note":{"ja":"クロリンとマホリンは、大きい数を守る門番だよ。仲間じゃないけど、算数では力を貸してくれるよ。","en":"Kurorin and Mahorin are gatekeepers who guard the big numbers. They are not our allies, but they lend us their power in math.","km":"គូរ៉ូរីន និងម៉ាហូរីន គឺជាអ្នកយាមដែលការពារលេខធំៗ។ ពួកគេមិនមែនជាមិត្តរបស់យើងទេ ប៉ុន្តែពួកគេជួយយើងក្នុងគណិតវិទ្យា។","zh":"库洛琳和玛霍琳是守护大数的门卫。它们不是我们的伙伴，但在算数里会借给我们力量哦。"},
+"face_note":{"ja":"さんすうでは「かずの顔」だよ。お話の変身とはちがうよ。","en":"In math, these are “number faces” — different from the transformations in the stories.","km":"ក្នុងគណិតវិទ្យា ទាំងនេះគឺជា «មុខលេខ» — ខុសពីការប្រែកាយក្នុងរឿង។","zh":"在算数里，这些是「数字的脸」，和故事里的变身不一样哦。"},
+"name_jr":{"ja":"カボチャモンJr.","en":"Kabochamon Jr.","km":"កាបូឆាម៉ុន Jr.","zh":"南瓜萌Jr."},
+"name_kabo":{"ja":"カボチャモン","en":"Kabochamon","km":"កាបូឆាម៉ុន","zh":"南瓜萌"},
+"name_stappy":{"ja":"星犬スタッピー","en":"XINGO","km":"ផ្កាយតូច","zh":"星犬"},
+"name_jiro":{"ja":"二郎神","en":"Jiro Kabochamon","km":"ជីរ៉ូ កាបូឆាម៉ុន","zh":"二郎神南瓜萌"},
+"name_kurorin":{"ja":"クロリン","en":"Kurorin","km":"គូរ៉ូរីន","zh":"库洛琳"},
+"name_mahorin":{"ja":"マホリン","en":"Mahorin","km":"ម៉ាហូរីន","zh":"玛霍琳"},
+"name_halloween":{"ja":"ハロウィンカボチャモン","en":"Halloween Kabochamon","km":"កាបូឆាម៉ុនហាឡូវីន","zh":"万圣节南瓜萌"},
+"mode_free":{"ja":"✋ 自由にさわる","en":"✋ Free Play","km":"✋ លេងដោយសេរី","zh":"✋ 自由玩"},
+"mode_read":{"ja":"👀 よむ","en":"👀 Read","km":"👀 អានលេខ","zh":"👀 读一读"},
+"mode_make":{"ja":"🛠️ つくる","en":"🛠️ Make","km":"🛠️ បង្កើតលេខ","zh":"🛠️ 摆一摆"},
+"digits1":{"ja":"1けた","en":"1 digit","km":"1 ខ្ទង់","zh":"1位数"},
+"digits2":{"ja":"2けた","en":"2 digits","km":"2 ខ្ទង់","zh":"2位数"},
+"digits3":{"ja":"3けた","en":"3 digits","km":"3 ខ្ទង់","zh":"3位数"},
+"digits4":{"ja":"4けた","en":"4 digits","km":"4 ខ្ទង់","zh":"4位数"},
+"beads_char":{"ja":"キャラ珠","en":"Character beads","km":"គ្រាប់តួអង្គ","zh":"角色珠"},
+"beads_plain":{"ja":"普通の珠","en":"Plain beads","km":"គ្រាប់ធម្មតា","zh":"普通珠"},
+"place_thousands":{"ja":"千のくらい","en":"Thousands","km":"ខ្ទង់ពាន់","zh":"千位"},
+"place_hundreds":{"ja":"百のくらい","en":"Hundreds","km":"ខ្ទង់រយ","zh":"百位"},
+"place_tens":{"ja":"十のくらい","en":"Tens","km":"ខ្ទង់ដប់","zh":"十位"},
+"place_ones":{"ja":"一のくらい","en":"Ones","km":"ខ្ទង់មួយ","zh":"个位"},
+"howto":{"ja":"上の珠は5、下の珠は1だよ。梁（はり）に ついた珠を 数えよう！","en":"The top bead is 5, each bottom bead is 1. Count the beads touching the bar!","km":"គ្រាប់ខាងលើគឺ 5 គ្រាប់ខាងក្រោមនីមួយៗគឺ 1។ រាប់គ្រាប់ដែលប៉ះរបារណា!","zh":"上面的珠子是5，下面的珠子每颗是1。数一数挨着横梁的珠子吧！"},
+"upper5000":{"ja":"千の位の上の珠は、ハロウィンの大きな珠で5000だよ。","en":"The top bead in the thousands place is Halloween's big bead: 5000.","km":"គ្រាប់ខាងលើនៅខ្ទង់ពាន់ គឺជាគ្រាប់ធំរបស់ហាឡូវីន៖ 5000។","zh":"千位上面的珠子是万圣节的大珠子，是5000哦。"},
+"free_prompt":{"ja":"珠を タップして うごかしてみよう！","en":"Tap the beads to move them!","km":"ចុចគ្រាប់ដើម្បីផ្លាស់ទីវា!","zh":"点一点珠子，让它们动起来吧！"},
+"value_label":{"ja":"いまの かず","en":"Number now","km":"លេខឥឡូវនេះ","zh":"现在的数"},
+"read_prompt":{"ja":"そろばんの かずは いくつかな？","en":"What number is on the soroban?","km":"តើលេខនៅលើសូរ៉ូបានគឺប៉ុន្មាន?","zh":"算盘上的数是多少呢？"},
+"make_prompt":{"ja":"{n} を つくってみよう！","en":"Let's make {n}!","km":"តោះបង្កើតលេខ {n}!","zh":"来摆出 {n} 吧！"},
+"target_label":{"ja":"つくる かず","en":"Make this number","km":"លេខដែលត្រូវបង្កើត","zh":"要摆的数"},
+"reset":{"ja":"ごはさん（0にもどす）","en":"Reset to 0 (gohasan)","km":"ត្រឡប់ទៅ 0 (ごはさん)","zh":"清零（ごはさん）"},
+"check":{"ja":"できた！","en":"Done!","km":"រួចរាល់ហើយ!","zh":"摆好啦！"},
+"next":{"ja":"つぎへ →","en":"Next →","km":"បន្ទាប់ →","zh":"下一题 →"},
+"correct_read":{"ja":"せいかい！{n}だね！🎉","en":"Correct! It's {n}! 🎉","km":"ត្រូវហើយ! គឺលេខ {n}! 🎉","zh":"答对啦！是 {n}！🎉"},
+"correct_make":{"ja":"せいかい！{n}が できたね！すごい！🎉","en":"Correct! You made {n}! Amazing! 🎉","km":"ត្រូវហើយ! អ្នកបានបង្កើតលេខ {n}! ពូកែណាស់! 🎉","zh":"答对啦！你摆出了 {n}！真厉害！🎉"},
+"wrong1":{"ja":"ちがうよ。梁（はり）に ついた珠を もういちど 数えてみよう 👀","en":"Not quite. Count the beads touching the bar again! 👀","km":"មិនទាន់ត្រូវទេ។ សាករាប់គ្រាប់ដែលប៉ះរបារម្ដងទៀតណា! 👀","zh":"还没答对哦，再数一数挨着横梁的珠子吧！👀"},
+"wrong2":{"ja":"負けんばい！きみなら できる！位ごとに ゆっくり 数えよう 💪","en":"Overcome! You can do it! Count slowly, place by place. 💪","km":"តស៊ូ តស៊ូ! អ្នកធ្វើបាន! រាប់យឺតៗតាមខ្ទង់នីមួយៗណា! 💪","zh":"绝不认输！你一定可以的！一位一位慢慢数吧。💪"},
+"wrong3":{"ja":"負けんばい！負けんばい！上の珠は5、下の珠は1。いっしょに 数えよう！🔥","en":"Overcome! Overcome! Top bead is 5, bottom beads are 1. Let's count together! 🔥","km":"តស៊ូ តស៊ូ! តស៊ូ តស៊ូ! គ្រាប់ខាងលើគឺ 5 គ្រាប់ខាងក្រោមគឺ 1។ តោះរាប់ជាមួយគ្នា! 🔥","zh":"绝不认输！绝不认输！上面的珠子是5，下面的珠子是1。我们一起数吧！🔥"},
+"hint_bigger":{"ja":"いまは {c} だよ。もっと 大きい かずに しよう！","en":"Right now it's {c}. Make a bigger number!","km":"ឥឡូវនេះគឺ {c}។ ធ្វើលេខឱ្យធំជាងនេះណា!","zh":"现在是 {c} 哦，再摆得大一点吧！"},
+"hint_smaller":{"ja":"いまは {c} だよ。もっと 小さい かずに しよう！","en":"Right now it's {c}. Make a smaller number!","km":"ឥឡូវនេះគឺ {c}។ ធ្វើលេខឱ្យតូចជាងនេះណា!","zh":"现在是 {c} 哦，再摆得小一点吧！"},
+"round":{"ja":"ラウンド {n} / 10","en":"Round {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} 题 / 共 10 题"},
+"free_pill":{"ja":"✋ 自由にさわる","en":"✋ Free Play","km":"✋ លេងដោយសេរី","zh":"✋ 自由玩"},
+"report_mistakes":{"ja":"まちがい","en":"Mistakes","km":"ខុស","zh":"答错次数"},
+"again":{"ja":"もういちど遊ぶ","en":"Play again","km":"លេងម្ដងទៀត","zh":"再玩一次"},
+"also_choose":{"ja":"どれを 選んでも いいよ！","en":"You can choose any of these!","km":"ជ្រើសរើសមួយណាក៏បាន!","zh":"选哪个都可以哦！"},
+"end_perfect":{"ja":"パーフェクト！カボチャモンもびっくり！🏆","en":"Perfect! Even Kabochamon is surprised! 🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"全答对啦！连南瓜萌都惊呆啦！🏆"},
+"end_great":{"ja":"すごい！あと少しでパーフェクト！","en":"Amazing! Almost perfect!","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"真厉害！差一点就满分啦！"},
+"end_good":{"ja":"よくがんばったね！もういちど挑戦してみよう！","en":"Good job! Let's try again!","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真努力！再挑战一次吧！"},
+"end_try":{"ja":"がんばったね！カボチャモンと一緒に練習しよう！","en":"Good try! Let's practice together with Kabochamon!","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很努力哦！和南瓜萌一起再练练吧！"},
+"guide_next":{"ja":"すごい！つぎは ひゃくマスけいさんに 挑戦しよう！","en":"Amazing! Next, let's try the 100-cell calculation!","km":"ពូកែណាស់! បន្ទាប់ តោះសាកល្បងគណនា 100 ក្រឡា!","zh":"太棒啦！接下来挑战百格计算吧！"},
+"guide_retry":{"ja":"あと少し！もういちど 遊んで、そろばんに なれよう！","en":"Almost there! Play once more and get used to the soroban!","km":"ជិតបានហើយ! លេងម្ដងទៀត ដើម្បីស៊ាំនឹងសូរ៉ូបាន!","zh":"就差一点啦！再玩一次，熟悉算盘吧！"},
+"guide_hint":{"ja":"キャラ珠と少ない桁で、ヒント練習しよう！","en":"Let's practice with character beads and fewer digits!","km":"តោះហាត់ជាមួយគ្រាប់តួអង្គ និងខ្ទង់តិចជាងនេះ!","zh":"用角色珠和更少的位数，带提示练习吧！"},
+"guide_back":{"ja":"まずは えマスけいさんで、顔の数を おさらいしよう！","en":"First, let's review the face numbers in Picture-Grid Calculation!","km":"ដំបូង តោះរំឭកលេខរបស់មុខក្នុងគណនាក្រឡារូបភាព!","zh":"先去看图方格计算，复习一下头像代表的数吧！"},
+"next_next":{"ja":"つぎはこれ！💯 ひゃくマスけいさん","en":"Try this next! 💯 100-Cell Calculation","km":"បន្ទាប់សាកល្បងនេះ! 💯 គណនា 100 ក្រឡា","zh":"接下来试试这个！💯 百格计算"},
+"next_retry":{"ja":"つぎはこれ！🔁 もういちど","en":"Try this next! 🔁 Play again","km":"បន្ទាប់សាកល្បងនេះ! 🔁 លេងម្ដងទៀត","zh":"接下来试试这个！🔁 再玩一次"},
+"next_hint":{"ja":"つぎはこれ！💡 ヒントで練習","en":"Try this next! 💡 Practice with hints","km":"បន្ទាប់សាកល្បងនេះ! 💡 ហាត់ជាមួយជំនួយ","zh":"接下来试试这个！💡 用提示练习"},
+"next_back":{"ja":"つぎはこれ！🖼️ えマスけいさん","en":"Try this next! 🖼️ Picture-Grid Calculation","km":"បន្ទាប់សាកល្បងនេះ! 🖼️ គណនាក្រឡារូបភាព","zh":"接下来试试这个！🖼️ 看图方格计算"},
+"opt_next":{"ja":"💯 ひゃくマスけいさん","en":"💯 100-Cell Calculation","km":"💯 គណនា 100 ក្រឡា","zh":"💯 百格计算"},
+"opt_again":{"ja":"🔁 もういちど","en":"🔁 Play again","km":"🔁 លេងម្ដងទៀត","zh":"🔁 再玩一次"},
+"opt_hint":{"ja":"💡 ヒントで練習","en":"💡 Practice with hints","km":"💡 ហាត់ជាមួយជំនួយ","zh":"💡 用提示练习"},
+"opt_back":{"ja":"🖼️ えマスけいさん","en":"🖼️ Picture-Grid Calculation","km":"🖼️ គណនាក្រឡារូបភាព","zh":"🖼️ 看图方格计算"},
+"game_short":{"ja":"はじめてのカボチャモンそろばん","en":"My First Kabochamon Soroban","km":"សូរ៉ូបានកាបូឆាម៉ុនដំបូង","zh":"我的第一个南瓜萌算盘"},
+"report_title":{"ja":"📋 せいせきカード","en":"📋 Report Card","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},
+"report_head":{"ja":"🎃 カボチャモン せいせきカード","en":"🎃 Kabochamon Report Card","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},
+"report_hint":{"ja":"TelegramやLINEで先生に送ってね！","en":"Send it to your teacher on Telegram or LINE!","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},
+"report_name":{"ja":"なまえ","en":"Name","km":"ឈ្មោះ","zh":"姓名"},
+"report_name_ph":{"ja":"なまえを入れてね","en":"Type your name","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},
+"report_game":{"ja":"ゲーム","en":"Game","km":"ល្បែង","zh":"游戏"},
+"report_mode":{"ja":"モード","en":"Mode","km":"របៀប","zh":"模式"},
+"report_level":{"ja":"レベル","en":"Level","km":"កម្រិត","zh":"难度"},
+"report_score":{"ja":"スコア","en":"Score","km":"ពិន្ទុ","zh":"得分"},
+"report_accuracy":{"ja":"正解率","en":"Accuracy","km":"ភាពត្រឹមត្រូវ","zh":"正确率"},
+"report_date":{"ja":"日付","en":"Date","km":"កាលបរិច្ឆេទ","zh":"日期"},
+"report_copy":{"ja":"📋 コピーする","en":"📋 Copy","km":"📋 ចម្លង","zh":"📋 复制"},
+"report_save":{"ja":"🖼️ 画像で保存","en":"🖼️ Save as image","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},
+"report_copied":{"ja":"コピーしたよ！先生に送ってね！","en":"Copied! Send it to your teacher!","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},
+"report_saved":{"ja":"保存したよ！先生に送ってね！","en":"Saved! Send it to your teacher!","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},
+"back_world":{"ja":"← カボチャモンワールドにもどる","en":"← Back to Kabochamon World","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"}
+};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+
+/* ---- soroban state: upper bead = 5 of the place, 4 lower beads = 1 each ---- */
+var COLS=[
+  {id:"thousands",place:1000,lowerIcon:"halloween",upperIcon:"halloween",labelKey:"place_thousands"},
+  {id:"hundreds",place:100,lowerIcon:"kurorin",upperIcon:"mahorin",labelKey:"place_hundreds"},
+  {id:"tens",place:10,lowerIcon:"stappy",upperIcon:"jiro",labelKey:"place_tens"},
+  {id:"ones",place:1,lowerIcon:"jr",upperIcon:"kabo",labelKey:"place_ones"}
+];
+var state={};COLS.forEach(function(c){state[c.id]={upper:0,lower:0};});
+var digits=1;
+function activeCols(){return COLS.slice(4-digits);}
+function maxValue(){return Math.pow(10,digits)-1;}
+function colValue(c){return (state[c.id].upper*5+state[c.id].lower)*c.place;}
+function totalValue(){return activeCols().reduce(function(s,c){return s+colValue(c);},0);}
+function setValue(n){
+  n=Math.max(0,Math.min(maxValue(),n));
+  COLS.forEach(function(c){
+    var d=Math.floor(n/c.place)%10;
+    state[c.id].upper=d>=5?1:0;state[c.id].lower=d%5;
+  });
+}
+function tapLowerCount(count,i){return i<count?i:i+1;}
+
+/* ---- game state ---- */
+var mode="free",plainBeads=false;
+var round=0,score=0,mistakes=0,wrongThis=0,ended=false;
+var target=null,answered=false,fbState=null,choiceState=[];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function randTarget(prev){
+  var lo=digits===1?1:Math.pow(10,digits-1),hi=maxValue(),n;
+  do{n=lo+Math.floor(Math.random()*(hi-lo+1));}while(n===prev&&hi>lo);
+  return n;
+}
+function accuracy(){return score*10;}
+
+/* ---- build soroban DOM ---- */
+var beadEls={};
+function buildSoroban(){
+  var cols=document.getElementById("cols");cols.innerHTML="";beadEls={};
+  var sizes={1:"min(96px,30vw)",2:"min(80px,24vw)",3:"min(68px,20vw)",4:"min(58px,17vw)"};
+  document.getElementById("frame").style.setProperty("--bead",sizes[digits]);
+  activeCols().forEach(function(c){
+    var col=document.createElement("div");col.className="col";
+    var lab=document.createElement("div");lab.className="placelabel";
+    lab.textContent=t(c.labelKey);col.appendChild(lab);
+    var up=document.createElement("div");up.className="zone upper";
+    up.innerHTML='<div class="rod"></div>';
+    var ub=makeBead(c.upperIcon,c.id==="thousands");
+    ub.addEventListener("click",function(){onTapUpper(c.id);});
+    up.appendChild(ub);col.appendChild(up);
+    var bar=document.createElement("div");bar.className="beadbar";
+    if(c.id==="ones")bar.innerHTML='<span class="dot"></span>';
+    col.appendChild(bar);
+    var low=document.createElement("div");low.className="zone lower";
+    low.innerHTML='<div class="rod"></div>';
+    var lowers=[];
+    for(var i=0;i<4;i++){
+      (function(idx){
+        var b=makeBead(c.lowerIcon,false);
+        b.style.setProperty("--i",idx);
+        b.addEventListener("click",function(){onTapLower(c.id,idx);});
+        low.appendChild(b);lowers.push(b);
+      })(i);
+    }
+    col.appendChild(low);cols.appendChild(col);
+    beadEls[c.id]={upper:ub,lower:lowers};
+  });
+}
+function makeBead(icon,big){
+  var b=document.createElement("button");b.type="button";
+  b.className="bead off"+(big?" bigbead":"");
+  b.innerHTML='<img class="face" src="'+ICONS[icon]+'" alt="'+t("name_"+icon)+'"><span class="plain"></span>'+
+    (big?'<span class="badge">5000</span>':"");
+  return b;
+}
+function renderBeads(){
+  activeCols().forEach(function(c){
+    var s=state[c.id],els=beadEls[c.id];if(!els)return;
+    els.upper.classList.toggle("on",!!s.upper);
+    els.upper.classList.toggle("off",!s.upper);
+    els.lower.forEach(function(b,i){
+      var on=i<s.lower;
+      b.classList.toggle("on",on);b.classList.toggle("off",!on);
+    });
+  });
+  var frame=document.getElementById("frame");
+  frame.classList.toggle("plainbeads",plainBeads);
+  frame.classList.toggle("locked",beadsLocked());
+}
+function beadsLocked(){return ended||mode==="read"||(mode==="make"&&answered);}
+function onTapUpper(colId){if(beadsLocked())return;state[colId].upper=state[colId].upper?0:1;renderAll();}
+function onTapLower(colId,i){if(beadsLocked())return;state[colId].lower=tapLowerCount(state[colId].lower,i);renderAll();}
+
+/* ---- lineup ---- */
+var LINEUP=[
+  {n:1,icon:"jr"},{n:5,icon:"kabo"},{n:10,icon:"stappy"},{n:50,icon:"jiro"},
+  {n:100,icon:"kurorin"},{n:500,icon:"mahorin"},{n:1000,icon:"halloween"}
+];
+function renderLineup(){
+  var row=document.getElementById("lineup");row.innerHTML="";
+  LINEUP.forEach(function(it){
+    var d=document.createElement("div");d.className="litem";
+    d.innerHTML='<div class="licon"><img src="'+ICONS[it.icon]+'" alt="'+t("name_"+it.icon)+'"></div>'+
+      '<div class="lnum">'+it.n+'</div><div class="lname">'+t("name_"+it.icon)+"</div>";
+    row.appendChild(d);
+  });
+}
+
+/* ---- modes / session ---- */
+function startSession(){
+  round=0;score=0;mistakes=0;ended=false;
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  newQuestion();
+}
+function newQuestion(){
+  answered=false;wrongThis=0;fbState=null;choiceState=[];
+  if(mode==="read"){target=randTarget(target);setValue(target);makeChoices();}
+  else if(mode==="make"){target=randTarget(target);setValue(0);}
+  renderAll();
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll("#modeTabs button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-mode")===m);
+  });
+  if(m==="free"){ended=false;document.getElementById("end").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");setValue(Math.min(totalValue(),maxValue()));renderAll();}
+  else startSession();
+}
+function setDigits(d){
+  digits=d;buildSoroban();
+  document.querySelectorAll("#digitSeg button").forEach(function(b){
+    b.classList.toggle("on",+b.getAttribute("data-digits")===d);
+  });
+  if(mode==="free"){setValue(Math.min(totalValue(),maxValue()));renderAll();}
+  else startSession();
+}
+function afterRound(){
+  round++;
+  if(round>=10)showEnd();else newQuestion();
+}
+function makeChoices(){
+  var opts=[target],offs=[1,-1,2,-2,5,-5,10,-10,50,-50,100,-100,500,-500,1000,-1000];
+  shuffle(offs.slice()).forEach(function(o){
+    var n=target+o;
+    if(opts.length<4&&n>=0&&n<=maxValue()&&opts.indexOf(n)<0)opts.push(n);
+  });
+  while(opts.length<4){var r=Math.floor(Math.random()*(maxValue()+1));if(opts.indexOf(r)<0)opts.push(r);}
+  choiceState=shuffle(opts).map(function(n){return{n:n,state:""};});
+}
+function wrongFeedback(){
+  mistakes++;wrongThis++;
+  var key=wrongThis===1?"wrong1":(wrongThis===2?"wrong2":"wrong3");
+  fbState={key:key,params:null,good:false,next:false};
+}
+function pickChoice(idx){
+  if(answered)return;
+  var ch=choiceState[idx];
+  if(ch.n===target){
+    ch.state="right";answered=true;
+    if(wrongThis===0)score++;
+    fbState={key:"correct_read",params:{n:target},good:true,next:true};
+  }else{ch.state="wrong";wrongFeedback();}
+  renderAll();
+}
+function checkMake(){
+  if(answered)return;
+  var cur=totalValue();
+  if(cur===target){
+    answered=true;
+    if(wrongThis===0)score++;
+    fbState={key:"correct_make",params:{n:target},good:true,next:true};
+  }else{
+    mistakes++;wrongThis++;
+    fbState={key:cur<target?"hint_bigger":"hint_smaller",params:{c:cur},good:false,next:false,
+      extraKey:wrongThis>=2?(wrongThis===2?"wrong2":"wrong3"):null};
+  }
+  renderAll();
+}
+function resetBeads(){if(beadsLocked())return;setValue(0);renderAll();}
+
+/* ---- render ---- */
+function renderBar(){
+  document.getElementById("roundPill").textContent=
+    mode==="free"?t("free_pill"):t("round",{n:Math.min(round+1,10)});
+  document.getElementById("stars").textContent="⭐ "+score;
+  document.getElementById("mistPill").textContent=t("report_mistakes")+" "+mistakes;
+}
+function renderPrompt(){
+  var p=document.getElementById("prompt"),bv=document.getElementById("bigval");
+  if(mode==="free"){
+    p.textContent=t("free_prompt");
+    bv.innerHTML='<span class="vlabel">'+t("value_label")+"</span>"+totalValue();
+  }else if(mode==="read"){
+    p.textContent=t("read_prompt");
+    bv.innerHTML='<span class="vlabel">'+t("value_label")+"</span>"+(answered?totalValue():"？");
+  }else{
+    p.textContent=t("make_prompt",{n:target});
+    bv.innerHTML='<span class="vlabel">'+t("target_label")+"</span>"+target+
+      ' <span style="font-size:22px;color:#8a6a4a">（'+t("value_label")+" "+totalValue()+"）</span>";
+  }
+}
+function renderChoices(){
+  var box=document.getElementById("choices");
+  box.classList.toggle("hidden",mode!=="read");
+  box.innerHTML="";
+  if(mode!=="read")return;
+  choiceState.forEach(function(ch,idx){
+    var b=document.createElement("button");b.type="button";b.textContent=ch.n;
+    if(ch.state)b.className=ch.state;
+    b.disabled=answered||ch.state==="wrong";
+    b.addEventListener("click",function(){pickChoice(idx);});
+    box.appendChild(b);
+  });
+}
+function renderControls(){
+  var box=document.getElementById("controls");box.innerHTML="";
+  if(mode==="free"||mode==="make"){
+    if(mode==="make"&&!answered){
+      var chk=document.createElement("button");chk.type="button";chk.className="bigbtn";
+      chk.textContent=t("check");chk.addEventListener("click",checkMake);
+      box.appendChild(chk);
+    }
+    var rst=document.createElement("button");rst.type="button";rst.className="subbtn";
+    rst.textContent=t("reset");rst.addEventListener("click",resetBeads);
+    box.appendChild(rst);
+  }
+}
+function renderFeedback(){
+  var fb=document.getElementById("fb");fb.innerHTML="";
+  if(!fbState)return;
+  var w=document.createElement("div");
+  w.className="words"+(fbState.good?" good":"");
+  w.textContent=t(fbState.key,fbState.params)+(fbState.extraKey?" "+t(fbState.extraKey):"");
+  fb.appendChild(w);
+  if(fbState.next){
+    var nb=document.createElement("button");nb.type="button";nb.className="nextbtn";
+    nb.textContent=t("next");nb.addEventListener("click",afterRound);
+    fb.appendChild(nb);
+  }
+}
+function renderAll(){
+  renderBeads();renderBar();renderPrompt();renderChoices();renderControls();renderFeedback();
+  document.querySelectorAll("#beadSeg button").forEach(function(b){
+    b.classList.toggle("on",(b.getAttribute("data-beads")==="plain")===plainBeads);
+  });
+}
+
+/* ---- end / guidance ---- */
+function guideKind(){
+  var acc=accuracy();
+  if(acc>=90)return "next";
+  if(acc>=70)return "retry";
+  if(acc>=50)return "hint";
+  return "back";
+}
+function renderEnd(){
+  document.getElementById("endscore").textContent=score+" / 10";
+  document.getElementById("endacc").textContent=t("report_accuracy")+"："+accuracy()+"%";
+  document.getElementById("endmsg").textContent=
+    score===10?t("end_perfect"):score>=7?t("end_great"):score>=4?t("end_good"):t("end_try");
+  var face=score>=7?"stappy":"kabo";
+  var img=document.getElementById("endface");
+  img.src=ICONS[face];img.alt=t("name_"+face);
+  var kind=guideKind();
+  document.getElementById("guidemsg").textContent=t("guide_"+kind);
+  document.getElementById("guideBtn").textContent=t("next_"+kind);
+}
+function showEnd(){
+  ended=true;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+  renderBar();renderEnd();renderReport();
+}
+function doGuide(){
+  var kind=guideKind();
+  if(kind==="next")location.href=withLang("hyaku-masu.html");
+  else if(kind==="retry")startSession();
+  else if(kind==="hint"){plainBeads=false;setDigits(Math.max(1,digits-1));}
+  else location.href=withLang("face-masu.html");
+}
+document.getElementById("guideBtn").addEventListener("click",doGuide);
+document.getElementById("optAgain").addEventListener("click",startSession);
+document.getElementById("againBtn").addEventListener("click",startSession);
+document.getElementById("optHint").addEventListener("click",function(){
+  plainBeads=false;setDigits(Math.max(1,digits-1));
+});
+
+/* ---- report card (せいせきカード) ---- */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_mode")+"："+t(mode==="read"?"mode_read":"mode_make"));
+  L.push(t("report_level")+"："+t("digits"+digits));
+  L.push(t("report_score")+"："+score+" / 10");
+  L.push(t("report_accuracy")+"："+accuracy()+"%");
+  L.push(t("report_mistakes")+"："+mistakes);
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el){if(!el.value)el.value=getReportName();el.setAttribute("placeholder",t("report_name_ph"));}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",copyReport);
+document.getElementById("repSave").addEventListener("click",saveReportImage);
+
+/* ---- i18n ---- */
+function applyLang(){
+  document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n");if(STR[k])el.textContent=t(k);
+  });
+  document.querySelectorAll(".langs button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-lang")===LANG);
+  });
+  document.title=t("title");
+  document.getElementById("optNext").href=withLang("hyaku-masu.html");
+  document.getElementById("optBack").href=withLang("face-masu.html");
+  document.getElementById("backLink").href=withLang("../index.html");
+  buildSoroban();renderLineup();
+  if(ended){renderEnd();renderReport();}
+  renderAll();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){
+  b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});
+});
+document.querySelectorAll("#modeTabs button").forEach(function(b){
+  b.addEventListener("click",function(){setMode(b.getAttribute("data-mode"));});
+});
+document.querySelectorAll("#digitSeg button").forEach(function(b){
+  b.addEventListener("click",function(){setDigits(+b.getAttribute("data-digits"));});
+});
+document.querySelectorAll("#beadSeg button").forEach(function(b){
+  b.addEventListener("click",function(){plainBeads=b.getAttribute("data-beads")==="plain";renderAll();});
+});
+
+(function(){
+  var p=new URLSearchParams(location.search);
+  var q=p.get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  var d=parseInt(p.get("digits")||"1",10);
+  if(d>=1&&d<=4)digits=d;
+  document.querySelectorAll("#digitSeg button").forEach(function(b){
+    b.classList.toggle("on",+b.getAttribute("data-digits")===digits);
+  });
+  applyLang();
+  var m=p.get("mode");
+  if(m==="read"||m==="make")setMode(m);
+})();
+</script></body></html>
