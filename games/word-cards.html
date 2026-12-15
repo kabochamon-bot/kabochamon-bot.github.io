@@ -13,6 +13,9 @@ h1{font-size:24px;margin:8px 0 2px}
 .nextbtn{margin-top:12px;font-size:18px;font-weight:700;padding:12px 28px;border:none;border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer}
 .nextbtn:disabled{background:#D8C9B8;cursor:default}
 .nextbtn.big{width:92%;margin-top:10px}
+.nextbtn.primary{width:96%;margin-top:16px;font-size:26px;padding:22px 28px;background:linear-gradient(180deg,#FFB03A,#FF7A00);border:3px solid #E86A00;box-shadow:0 6px 0 #C85A00,0 10px 18px rgba(232,106,0,.35);letter-spacing:.02em}
+.nextbtn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #C85A00,0 6px 12px rgba(232,106,0,.35)}
+.nextbtn.sub{width:92%;font-size:16px;padding:10px 20px;background:#FFF3E2;color:#B35A00;border:2px solid #FFCF9E;box-shadow:none}
 .back{display:inline-block;margin-top:18px;color:#8a6a4a}
 .hidden{display:none}
 .langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
@@ -133,9 +136,16 @@ h1{font-size:24px;margin:8px 0 2px}
       <button type="button" class="addbtn" id="addBtn" data-i18n="add_btn">➕ 追加する</button>
     </div>
     <div class="addmsg" id="addMsg"></div>
-    <button type="button" class="nextbtn big" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
-    <button type="button" class="nextbtn big" id="quizBtn" data-i18n="quiz_btn">📝 テストする</button>
-    <button type="button" class="nextbtn big" id="reportStudyBtn" data-i18n="report_study_btn">📋 先生に報告</button>
+    <button type="button" class="nextbtn big primary" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
+    <button type="button" class="nextbtn big sub" id="reviewBtn">🔁 今日の復習</button>
+    <p class="hint" data-i18n="srs_help">覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。</p>
+    <button type="button" class="nextbtn big sub" id="quizBtn" data-i18n="quiz_btn">📝 テストする</button>
+    <button type="button" class="nextbtn big sub" id="weakBtn">🎯 弱点だけテスト</button>
+    <button type="button" class="nextbtn big sub" id="listenBtn">🎧 聞き流し</button>
+    <div class="addmsg" id="listenMsg"></div>
+    <button type="button" class="nextbtn big sub" id="spellBtn" data-i18n="spell_btn">✏️ 書き込みテスト</button>
+    <button type="button" class="nextbtn big sub" id="dictBtn" data-i18n="dict_btn">🎤 音声書き込みテスト</button>
+    <button type="button" class="nextbtn big sub" id="reportStudyBtn" data-i18n="report_study_btn">📋 先生に報告</button>
     <div class="quizmsg" id="quizMsg"></div>
     <div class="listbox">
       <h3 id="listH">📝 わたしの単語（0）</h3>
@@ -158,11 +168,12 @@ h1{font-size:24px;margin:8px 0 2px}
         <button type="button" class="mini" id="importBtn" data-i18n="import_btn">📥 インポート</button>
       </div>
       <div class="addmsg" id="importMsg"></div>
-      <button type="button" class="mini" id="qrBtn">📷 QRコードを作る</button>
+      <p class="hint" data-i18n="qr_help">QRコードは30〜50語くらいがちょうどいいよ。100語を超えると細かくなりすぎて読めなくなるから、課ごとに分けてね。</p>
+      <button type="button" class="mini" id="qrBtn" data-i18n="qr_btn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
-      <button type="button" class="mini hidden" id="qrSaveBtn">💾 QR画像を保存</button>
-      <button type="button" class="mini hidden" id="qrShareBtn">📤 QR画像を送る</button>
+      <button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存</button>
+      <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -184,6 +195,7 @@ h1{font-size:24px;margin:8px 0 2px}
     <button type="button" data-filter="all" data-i18n="filter_all">全部</button>
     <button type="button" data-filter="new" class="on" data-i18n="filter_new">まだ</button>
     <button type="button" data-filter="learned" data-i18n="filter_learned">覚えたもの</button>
+    <button type="button" data-filter="review" data-i18n="filter_review">復習</button>
   </div>
   <button type="button" class="nextbtn big certbtn hidden" id="certBtnStudy" data-i18n="cert_btn">🏅 表彰状をもらう</button>
   <div class="emptybox hidden" id="studyEmpty"></div>
@@ -220,6 +232,24 @@ h1{font-size:24px;margin:8px 0 2px}
   <div class="choices" id="qChoices"></div>
   <div class="feedback" id="qFb"></div>
   <button type="button" class="nextbtn" id="quizHomeBtn" data-i18n="home_btn">← はじめにもどる</button>
+</div>
+
+<!-- SPELL -->
+<div id="spell" class="hidden">
+  <div class="bar"><span class="pill" id="sProg">1 / 10</span><span class="pill" id="sScore">0</span></div>
+  <div class="wordcard">
+    <div class="word" id="sMean"></div>
+    <p class="q" id="sAsk"></p>
+    <div id="sHint" style="font-size:28px;letter-spacing:4px"></div>
+  </div>
+  <div class="addform">
+    <input id="sInput" type="text" data-i18n-ph="spell_ph" placeholder="単語を書いてね" autocomplete="off" autocapitalize="none">
+    <button type="button" class="addbtn" id="sCheckBtn" data-i18n="spell_check">こたえる</button>
+  </div>
+  <button type="button" class="mini" id="sHintBtn" data-i18n="spell_hint">💡 ヒント</button>
+  <button type="button" class="mini" id="sReplayBtn" data-i18n="dict_replay">🔊 もう一度きく</button>
+  <div class="feedback" id="sFb"></div>
+  <button type="button" class="nextbtn" id="spellHomeBtn" data-i18n="home_btn">← はじめにもどる</button>
 </div>
 
 <!-- END -->
@@ -271,7 +301,7 @@ h1{font-size:24px;margin:8px 0 2px}
    Word Calendar 2027-01 (Ikeda-free public v3). The 表彰状 shows the
    official SGI school emblem (assets/sgi-emblem.jpg) and Kabochamon's
    face. */
-var STR={"add_btn":{"en":"➕ Add","ja":"➕ 追加する","km":"➕ បន្ថែម","zh":"➕ 添加"},"add_dup":{"en":"That word is already in your list.","ja":"その単語はもうあるよ。","km":"ពាក្យនេះមាននៅក្នុងបញ្ជីរបស់អ្នកហើយ។","zh":"这个单词已经有了。"},"add_empty":{"en":"Please fill in both the word and the meaning.","ja":"単語と意味を両方入れてね。","km":"សូមបញ្ចូលទាំងពាក្យ និងន័យ។","zh":"请把单词和意思都填上。"},"add_mean_ph":{"en":"Meaning (e.g. an apple)","ja":"意味（れい：りんご）","km":"ន័យ (ឧ. ផ្លែប៉ោម)","zh":"意思（比如 苹果）"},"add_ok":{"en":"Added “{w}”!","ja":"「{w}」を追加したよ！","km":"បានបន្ថែម «{w}» ហើយ!","zh":"已添加「{w}」！"},"add_word_ph":{"en":"Word (e.g. apple)","ja":"単語（れい：apple）","km":"ពាក្យ (ឧ. apple)","zh":"单词（比如 apple）"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再来一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"card_back_hint":{"en":"Tap to see the word","ja":"タップして単語を見る","km":"ចុចដើម្បីមើលពាក្យ","zh":"点一下看单词"},"card_front_hint":{"en":"Tap to see the meaning","ja":"タップして意味を見る","km":"ចុចដើម្បីមើលន័យ","zh":"点一下看意思"},"cert_back":{"en":"← Back to Study","ja":"← 勉強にもどる","km":"← ត្រឡប់ទៅការរៀន","zh":"← 返回学习"},"cert_body":{"en":"You have learned every word in your Word Cards. You worked so hard! Keep going — Overcome!","ja":"あなたは単語カードのすべての単語を覚えました。よくがんばりました。これからも、負けんばい！","km":"អ្នកបានចាំពាក្យទាំងអស់ក្នុងកាតពាក្យរបស់អ្នកហើយ។ អ្នកខំប្រឹងបានល្អណាស់! បន្តទៅមុខទៀត — តស៊ូតស៊ូ!","zh":"你已经记住了单词卡里的所有单词。你真努力！继续加油——绝不认输！"},"cert_btn":{"en":"🏅 Get Your Certificate","ja":"🏅 表彰状をもらう","km":"🏅 ទទួលវិញ្ញាបនបត្រ","zh":"🏅 领取表彰状"},"cert_sub":{"en":"A certificate from your school. You did great!","ja":"学校からの表彰状だよ。よくがんばったね！","km":"វិញ្ញាបនបត្រពីសាលារបស់អ្នក។ អ្នកធ្វើបានល្អណាស់!","zh":"这是学校颁发的表彰状。你真棒！"},"cert_title":{"en":"Certificate of Commendation","ja":"表彰状","km":"វិញ្ញាបនបត្រ","zh":"表彰状"},"cheer_all_done":{"en":"You learned them all! Yay! Amazing!","ja":"全部覚えたね！やったー！すごいよ！","km":"អ្នកចាំបានទាំងអស់ហើយ! យេ! អស្ចារ្យណាស់!","zh":"全部都记住了！太好了！真棒！"},"cheer_learned_1":{"en":"You remembered it! Amazing!","ja":"覚えたね！すごい！","km":"អ្នកចាំវាហើយ! អស្ចារ្យណាស់!","zh":"记住了！真棒！"},"cheer_learned_2":{"en":"Yay! You worked so hard!","ja":"やったー！よくがんばったね！","km":"យេ! អ្នកខំប្រឹងបានល្អណាស់!","zh":"太好了！你真努力！"},"cheer_learned_3":{"en":"One more word learned!","ja":"またひとつ、覚えたね！","km":"ចាំបានមួយពាក្យទៀតហើយ!","zh":"又记住一个单词！"},"cheer_wrong_1":{"en":"It's okay! You'll get the next one!","ja":"だいじょうぶ！つぎはできるよ！","km":"មិនអីទេ! សំណួរបន្ទាប់ អ្នកនឹងធ្វើបាន!","zh":"没关系！下一题你一定行！"},"cheer_wrong_2":{"en":"Mistakes are fine. Trying is what makes you great!","ja":"まちがえても大丈夫。チャレンジしたことがすごいよ！","km":"ខុសមិនអីទេ។ ការព្យាយាមរបស់អ្នកអស្ចារ្យណាស់!","zh":"答错了也没关系。敢于挑战就很棒！"},"cheer_wrong_3":{"en":"Overcome! Let's try once more!","ja":"負けんばい！もう一回やってみよう！","km":"តស៊ូតស៊ូ! តោះសាកម្ដងទៀត!","zh":"绝不认输！再试一次吧！"},"correct_fb":{"en":"Correct! 🎉","ja":"せいかい！🎉","km":"ត្រូវហើយ! 🎉","zh":"答对啦！🎉"},"counter":{"en":"{a} / {b}","ja":"{a} / {b}","km":"{a} / {b}","zh":"{a} / {b}"},"delete_btn":{"en":"🗑 Delete","ja":"🗑 けす","km":"🗑 លុប","zh":"🗑 删除"},"edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"end_title":{"en":"🎉 Finished!","ja":"🎉 おわり！","km":"🎉 ចប់ហើយ!","zh":"🎉 完成啦！"},"export_btn":{"en":"📤 Export / Share","ja":"📤 エクスポート / 共有","km":"📤 នាំចេញ / ចែករំលែក","zh":"📤 导出 / 分享"},"export_dl":{"en":"💾 Save as text file","ja":"💾 テキストで保存","km":"💾 រក្សាទុកជាឯកសារអត្ថបទ","zh":"💾 保存为文本文件"},"export_empty":{"en":"No words yet.","ja":"まだ単語がないよ。","km":"មិនទាន់មានពាក្យទេ។","zh":"还没有单词。"},"export_h":{"en":"📤 Share","ja":"📤 共有する","km":"📤 ចែករំលែក","zh":"📤 分享"},"export_help":{"en":"Learned marks are not included in the export.","ja":"覚えた・まだの区別はコピーされないよ。","km":"សញ្ញា «ចាំហើយ» មិនត្រូវបានបញ្ចូលក្នុងការនាំចេញទេ។","zh":"导出时不包含“记住了”的标记。"},"export_manual":{"en":"Copy didn't work. Please copy the text below by hand.","ja":"コピーできなかったよ。下の文字を手でコピーしてね。","km":"ការចម្លងមិនបានជោគជ័យ។ សូមចម្លងអត្ថបទខាងក្រោមដោយខ្លួនឯង។","zh":"复制失败了。请手动复制下面的文字。"},"export_ok":{"en":"Copied {n} words!","ja":"{n}この単語をコピーしたよ！","km":"បានចម្លងពាក្យ {n} ហើយ!","zh":"已复制 {n} 个单词！"},"export_saved":{"en":"Saved the text file!","ja":"テキストを保存したよ！","km":"បានរក្សាទុកឯកសារអត្ថបទហើយ!","zh":"文本文件已保存！"},"filter_all":{"en":"All","ja":"全部","km":"ទាំងអស់","zh":"全部"},"filter_empty_all":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"filter_empty_learned":{"en":"No learned words yet. Study and tap “Learned!” when you know a word!","ja":"まだ覚えた単語がないよ。勉強して「覚えた！」を押してね！","km":"មិនទាន់មានពាក្យដែលចាំហើយទេ។ តោះរៀន ហើយចុច «ចាំហើយ!» នៅពេលអ្នកចាំពាក្យ!","zh":"还没有记住的单词。学习后点「记住了！」吧！"},"filter_empty_new":{"en":"No words left to learn! Add new words or bring back some learned ones.","ja":"まだ覚えていない単語がないよ！新しい単語を追加するか、覚えた単語をもどしてね。","km":"គ្មានពាក្យដែលមិនទាន់ចាំទេ! តោះបន្ថែមពាក្យថ្មី ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ។","zh":"没有还没记住的单词了！添加新单词，或把记住的单词放回来吧。"},"filter_learned":{"en":"Learned","ja":"覚えたもの","km":"ចាំហើយ","zh":"记住了的"},"filter_new":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"finish_good":{"en":"You worked so hard!","ja":"よくがんばったね！","km":"ខំប្រឹងបានល្អណាស់!","zh":"你真努力！"},"finish_keep":{"en":"Overcome! Keep going, and you'll get it!","ja":"負けんばい！つづければ、できるようになるよ！","km":"តស៊ូតស៊ូ! បន្តធ្វើទៅ អ្នកនឹងធ្វើបាន!","zh":"绝不认输！坚持下去，你一定能学会！"},"finish_perfect":{"en":"Amazing! Every answer correct!","ja":"すごい！ぜんぶせいかい！","km":"អស្ចារ្យណាស់! ត្រូវទាំងអស់!","zh":"太棒了！全部答对了！"},"game_short":{"en":"Word Cards","ja":"単語カード","km":"កាតពាក្យ","zh":"单词卡"},"h1":{"en":"🃏 Kabochamon Word Cards","ja":"🃏 カボチャモン 単語カード","km":"🃏 កាតពាក្យ កាបូឆាម៉ុន","zh":"🃏 南瓜萌单词卡"},"home_btn":{"en":"← Back to home","ja":"← はじめにもどる","km":"← ត្រឡប់ទៅទំព័រដើម","zh":"← 返回首页"},"how1":{"en":"Type a word and its meaning, then tap Add!","ja":"単語と意味を入れて、「追加」を押してね！","km":"សូមបញ្ចូលពាក្យ និងន័យ រួចចុច «បន្ថែម»!","zh":"输入单词和意思，点「添加」！"},"how2":{"en":"Tap the card to flip it and remember!","ja":"カードをタップしてめくって、覚えよう！","km":"ចុចកាតដើម្បីបង្វិល ហើយចាំ!","zh":"点一下卡片可以翻面，记住它！"},"how3":{"en":"Tap “Learned!” to set aside words you already know.","ja":"「覚えた！」を押すと、その単語はよけておけるよ。","km":"ចុច «ចាំហើយ!» ដើម្បីដាក់ពាក្យដែលចាំហើយមួយឡែក។","zh":"点「记住了！」，把学会的单词放到一边。"},"import_btn":{"en":"📥 Import","ja":"📥 インポート","km":"📥 នាំចូល","zh":"📥 导入"},"import_done":{"en":"Added {a} words!","ja":"{a}この単語が入ったよ！","km":"បានបញ្ចូលពាក្យ {a} ហើយ!","zh":"已导入 {a} 个单词！"},"import_empty":{"en":"Nothing pasted yet.","ja":"貼り付けた文字がないよ。","km":"មិនទាន់បានបិទភ្ជាប់អ្វីទេ។","zh":"还没有粘贴内容。"},"import_h":{"en":"📥 Add someone else's words","ja":"📥 ほかの人の単語を入れる","km":"📥 បញ្ចូលពាក្យរបស់អ្នកដទៃ","zh":"📥 导入别人的单词"},"import_help":{"en":"Paste once, and ALL the words come in together!","ja":"1回貼るだけで、全部の単語が一度に入るよ。","km":"បិទភ្ជាប់តែម្តងគត់ ពាក្យទាំងអស់នឹងចូលមកជាមួយគ្នា!","zh":"粘贴一次，全部单词就一起进来了！"},"import_ph":{"en":"Paste here (one card per line: word + meaning)","ja":"ここに貼り付けてね（1行に1つ：単語＋意味）","km":"បិទភ្ជាប់នៅទីនេះ (មួយជួរ មួយកាត៖ ពាក្យ + ន័យ)","zh":"粘贴到这里（一行一个：单词＋意思）"},"import_result":{"en":"Added {a}, skipped {b}.","ja":"{a}こ追加して、{b}こスキップしたよ。","km":"បានបន្ថែម {a} ហើយ រំលង {b}។","zh":"已添加 {a} 个，跳过 {b} 个。"},"learned_btn":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"learned_mark":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"list_empty":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"list_h":{"en":"📝 My Words ({n})","ja":"📝 わたしの単語（{n}）","km":"📝 ពាក្យរបស់ខ្ញុំ ({n})","zh":"📝 我的单词（{n}）"},"mark_learned_btn":{"en":"✓ Learned!","ja":"✓ 覚えた！","km":"✓ ចាំហើយ!","zh":"✓ 记住了！"},"next_btn":{"en":"Next →","ja":"つぎ →","km":"បន្ទាប់ →","zh":"下一个 →"},"prev_btn":{"en":"← Prev","ja":"← まえ","km":"← មុន","zh":"← 上一个"},"q_text_1":{"en":"The word \"impossible\" is only in a fool's dictionary.","ja":"「不可能」って文字は、愚か者の辞書にしかないんだよ。","km":"ពាក្យថា «មិនអាចធ្វើបាន» មានតែនៅក្នុងវចនានុក្រមរបស់មនុស្សល្ងង់ទេ。","zh":"“不可能”这个词，只存在于傻瓜的字典里。"},"q_text_10":{"en":"Look for the good in people.","ja":"人のいいところを見つめよう。","km":"តោះមើលរកចំណុចល្អរបស់អ្នកដទៃ។","zh":"去发现别人的优点吧。"},"q_text_11":{"en":"Everything looks impossible until it's done.","ja":"できるまでは、なんだって不可能に見えるよ。","km":"មុនពេលធ្វើបាន អ្វីៗមើលទៅដូចជាមិនអាចធ្វើបានទាំងអស់។","zh":"在做成之前，一切看起来都不可能。"},"q_text_12":{"en":"If you have the courage to keep chasing your dreams, they will come true.","ja":"夢を追い続ける勇気があれば、夢は叶うよ。","km":"បើអ្នកមានភាពក្លាហានដេញតាមក្តីសុបិនជានិច្ច ក្តីសុបិននឹងក្លាយជាការពិត។","zh":"只要有勇气一直追逐梦想，梦想就会实现。"},"q_text_13":{"en":"If you want to change the world, start by changing yourself.","ja":"世界を変えたいなら、まず自分から変わろう。","km":"បើចង់ផ្លាស់ប្តូរពិភពលោក ចូរចាប់ផ្តើមផ្លាស់ប្តូរខ្លួនឯងជាមុន។","zh":"想改变世界，就先从改变自己开始。"},"q_text_14":{"en":"Small steps piled up become something big.","ja":"小さなことを積み重ねれば、大きなことになるよ。","km":"រឿងតូចៗដែលប្រមូលផ្តុំគ្នា នឹងក្លាយជារឿងធំ។","zh":"小事积累起来，就会变成大事。"},"q_text_15":{"en":"Things you can't do alone, you can do together.","ja":"一人じゃできないことも、みんなで力を合わせればできるよ。","km":"អ្វីដែលធ្វើតែម្នាក់ឯងមិនបាន បើរួមគ្នា យើងធ្វើបាន។","zh":"一个人做不到的事，大家一起努力就能做到。"},"q_text_16":{"en":"I succeeded because I failed so many times.","ja":"何度も失敗したから、成功できたんだよ。","km":"ខ្ញុំជោគជ័យ ព្រោះខ្ញុំបានបរាជ័យច្រើនដង។","zh":"因为失败过很多次，所以成功了。"},"q_text_17":{"en":"The world is full of suffering. But it is also full of overcoming it.","ja":"世界は苦しみに満ちている。でも、それを乗り越えることにも満ちているよ。","km":"ពិភពលោកពោរពេញដោយទុក្ខលំបាក តែវាក៏ពោរពេញដោយការជម្នះទុក្ខលំបាកផងដែរ។","zh":"世界充满苦难，但也充满了战胜苦难的力量。"},"q_text_18":{"en":"What matters most is invisible to the eyes.","ja":"いちばん大切なことは、目に見えないんだよ。","km":"អ្វីដែលសំខាន់បំផុត គឺមើលមិនឃើញដោយភ្នែកទេ។","zh":"最重要的东西，是眼睛看不见的。"},"q_text_19":{"en":"Don't make excuses — just try. That's the reason for success.","ja":"言い訳をしないで、やってみよう。それが成功の理由だよ。","km":"កុំរកលេស តោះសាកល្បងមើល។ នោះហើយជាហេតុផលនៃជោគជ័យ។","zh":"别找借口，试试看吧。那就是成功的原因。"},"q_text_2":{"en":"Peace begins with a smile.","ja":"平和は、笑顔から始まるよ。","km":"សន្តិភាព ចាប់ផ្តើមពីស្នាមញញឹម។","zh":"和平，从微笑开始。"},"q_text_20":{"en":"Walk with three people, and one of them is sure to be your teacher.","ja":"3人で歩けば、必ず先生がいるよ。","km":"ដើរជាមួយមនុស្សបីនាក់ ម្នាក់ក្នុងចំណោមពួកគេប្រាកដជា​ជាគ្រូរបស់អ្នក។","zh":"三个人一起走，其中一定有可以当我老师的人。"},"q_text_21":{"en":"Never, ever give up.","ja":"けっして、あきらめないで。","km":"កុំបោះបង់ជាដាច់ខាត។","zh":"永远、永远不要放弃。"},"q_text_22":{"en":"There's nothing to fear. Just try to understand.","ja":"こわがることはないよ。わかろうとすればいいんだよ。","km":"គ្មានអ្វីត្រូវខ្លាចទេ។ គ្រាន់តែព្យាយាមយល់។","zh":"没什么好害怕的。去理解就好了。"},"q_text_23":{"en":"Everyone is equal. No one is above or below anyone.","ja":"人はみんな、平等だよ。だれもが上でも下でもないよ。","km":"មនុស្សគ្រប់គ្នាស្មើគ្នា។ គ្មានអ្នកណាខ្ពស់ ឬទាបជាងអ្នកណាទេ។","zh":"人人都是平等的，没有谁高谁低。"},"q_text_24":{"en":"Don't put off until tomorrow what you can do today.","ja":"今日できることは、明日にのばさないで。","km":"អ្វីដែលអាចធ្វើបានថ្ងៃនេះ កុំទុកទៅថ្ងៃស្អែក។","zh":"今天能做的事，别拖到明天。"},"q_text_25":{"en":"Darkness cannot drive out darkness. Only light can do that.","ja":"暗闇は、暗闇では消せないよ。光だけが、消せるんだよ。","km":"ភាពងងឹតមិនអាចបណ្តេញភាពងងឹតបានទេ។ មានតែពន្លឺទេដែលធ្វើបាន។","zh":"黑暗驱不走黑暗，只有光才能做到。"},"q_text_26":{"en":"Push through the hardship, and joy is waiting on the other side.","ja":"苦しいことを突き抜けた先に、喜びがあるよ。","km":"ជម្នះទុក្ខលំបាកទៅ នោះសេចក្តីរីករាយកំពុងរង់ចាំនៅម្ខាងទៀត។","zh":"穿过痛苦之后，喜悦就在前面等着。"},"q_text_27":{"en":"No matter what happens, I believe in people's kindness.","ja":"どんなことがあっても、人のやさしさを信じているよ。","km":"មិនថាមានរឿងអ្វីកើតឡើង ខ្ញុំជឿលើភាពសប្បុរសរបស់មនុស្ស។","zh":"不管发生什么，我都相信人的善良。"},"q_text_28":{"en":"The most beautiful things can't be seen. They are felt with the heart.","ja":"いちばん大切なものは、目に見えない。心で感じるんだよ。","km":"អ្វីដែលសំខាន់បំផុត មើលមិនឃើញទេ ត្រូវមានអារម្មណ៍ដោយបេះដូង។","zh":"最重要的东西看不见，要用心去感受。"},"q_text_29":{"en":"A journey of a thousand miles begins with a single step.","ja":"千里の道も、一歩から始まるよ。","km":"ផ្លូវមួយពាន់លី ក៏ចាប់ផ្តើមពីជំហានដំបូងដែរ។","zh":"千里之行，始于足下。"},"q_text_3":{"en":"Our destiny is not in the stars. It is in ourselves.","ja":"運命は星が決めるのではない。自分が決めるんだよ。","km":"ជោគវាសនាមិនមែនផ្កាយជាអ្នកកំណត់ទេ គឺខ្លួនយើងជាអ្នកកំណត់។","zh":"命运不是星星决定的，是自己决定的。"},"q_text_30":{"en":"Only when everyone is happy can I be happy too.","ja":"みんなが幸せになって、はじめてぼくも幸せなんだよ。","km":"លុះត្រាតែអ្នកទាំងអស់គ្នាមានសេចក្តីសុខ ទើបខ្ញុំមានសេចក្តីសុខដែរ។","zh":"只有大家都幸福了，我才会幸福。"},"q_text_31":{"en":"Trust yourself. That is the secret of success.","ja":"自分を信じること。それが、成功のひけつだよ。","km":"ជឿលើខ្លួនឯង។ នោះហើយជាអាថ៌កំបាំងនៃជោគជ័យ។","zh":"相信自己，那就是成功的秘诀。"},"q_text_4":{"en":"Genius is 1% inspiration and 99% hard work.","ja":"天才は、1％のひらめきと、99％の努力だよ。","km":"ទេពកោសល្យ គឺការបំផុសគំនិត ១% និងការខំប្រឹង ៩៩%។","zh":"天才就是百分之一的灵感，加上百分之九十九的努力。"},"q_text_5":{"en":"What matters is not how big the thing is, but how much love you put into it.","ja":"大切なのは、大きなことをすることじゃない。どれだけ愛をこめるかだよ。","km":"អ្វីដែលសំខាន់ មិនមែនជាធ្វើរឿងធំៗទេ តែជាក្តីស្រឡាញ់ដែលអ្នកដាក់ចូល។","zh":"重要的不是做多大的事，而是付出了多少爱。"},"q_text_6":{"en":"A person who never failed never tried anything new.","ja":"しっぱいしたことがない人は、ちょうせんしたことがない人だよ。","km":"មនុស្សដែលមិនដែលបរាជ័យ គឺជាមនុស្សដែលមិនដែលសាកល្បងអ្វីថ្មី។","zh":"从没失败过的人，就是从没挑战过的人。"},"q_text_7":{"en":"I have a dream. And you have one too, don't you?","ja":"私には夢があるよ。きみにも、あるよね。","km":"ខ្ញុំមានក្តីសុបិន។ អ្នកក៏មានដែរ មែនទេ?","zh":"我有一个梦想。你也有，对吧？"},"q_text_8":{"en":"Every child is an artist. You too.","ja":"子どもはみんな、芸術家だよ。きみもね。","km":"កុមារគ្រប់រូបគឺជាវិចិត្រករ។ អ្នកក៏ដូចគ្នា។","zh":"每个孩子都是艺术家。你也是。"},"q_text_9":{"en":"Piling up small things is the only road to somewhere amazing.","ja":"小さなことを積み重ねることが、すごいところへ行くただひとつの道だよ。","km":"ការប្រមូលផ្តុំរឿងតូចៗ គឺជាផ្លូវតែមួយគត់ទៅកាន់កន្លែងអស្ចារ្យ។","zh":"把小事一点点积累起来，是通往了不起的地方唯一的路。"},"q_who_1":{"en":"Napoleon","ja":"ナポレオン","km":"Napoleon","zh":"Napoleon"},"q_who_10":{"en":"Audrey Hepburn","ja":"オードリー・ヘプバーン","km":"Audrey Hepburn","zh":"Audrey Hepburn"},"q_who_11":{"en":"Nelson Mandela","ja":"マンデラ","km":"Nelson Mandela","zh":"Nelson Mandela"},"q_who_12":{"en":"Walt Disney","ja":"ディズニー","km":"Walt Disney","zh":"Walt Disney"},"q_who_13":{"en":"Gandhi","ja":"ガンジー","km":"Gandhi","zh":"Gandhi"},"q_who_14":{"en":"Ninomiya Sontoku","ja":"二宮尊徳","km":"Ninomiya Sontoku","zh":"Ninomiya Sontoku"},"q_who_15":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_16":{"en":"Michael Jordan","ja":"マイケル・ジョーダン","km":"Michael Jordan","zh":"Michael Jordan"},"q_who_17":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_18":{"en":"Saint-Exupéry","ja":"サン＝テグジュペリ","km":"Saint-Exupéry","zh":"Saint-Exupéry"},"q_who_19":{"en":"Florence Nightingale","ja":"ナイチンゲール","km":"Florence Nightingale","zh":"Florence Nightingale"},"q_who_2":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_20":{"en":"Confucius","ja":"孔子","km":"Confucius","zh":"Confucius"},"q_who_21":{"en":"Winston Churchill","ja":"チャーチル","km":"Winston Churchill","zh":"Winston Churchill"},"q_who_22":{"en":"Marie Curie","ja":"キュリー夫人","km":"Marie Curie","zh":"Marie Curie"},"q_who_23":{"en":"Fukuzawa Yukichi","ja":"福沢諭吉","km":"Fukuzawa Yukichi","zh":"Fukuzawa Yukichi"},"q_who_24":{"en":"Abraham Lincoln","ja":"リンカーン","km":"Abraham Lincoln","zh":"Abraham Lincoln"},"q_who_25":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_26":{"en":"Beethoven","ja":"ベートーヴェン","km":"Beethoven","zh":"Beethoven"},"q_who_27":{"en":"Anne Frank","ja":"アンネ・フランク","km":"Anne Frank","zh":"Anne Frank"},"q_who_28":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_29":{"en":"Laozi","ja":"老子","km":"Laozi","zh":"Laozi"},"q_who_3":{"en":"Shakespeare","ja":"シェイクスピア","km":"Shakespeare","zh":"Shakespeare"},"q_who_30":{"en":"Miyazawa Kenji","ja":"宮沢賢治","km":"Miyazawa Kenji","zh":"Miyazawa Kenji"},"q_who_31":{"en":"Ralph Waldo Emerson","ja":"エマーソン","km":"Ralph Waldo Emerson","zh":"Ralph Waldo Emerson"},"q_who_4":{"en":"Edison","ja":"エジソン","km":"Edison","zh":"Edison"},"q_who_5":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_6":{"en":"Einstein","ja":"アインシュタイン","km":"Einstein","zh":"Einstein"},"q_who_7":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_8":{"en":"Picasso","ja":"ピカソ","km":"Picasso","zh":"Picasso"},"q_who_9":{"en":"Ichiro","ja":"イチロー","km":"Ichiro","zh":"Ichiro"},"quiz_btn":{"en":"📝 Take a Quiz","ja":"📝 テストする","km":"📝 ធ្វើតេស្ត","zh":"📝 开始测验"},"quiz_need_more":{"en":"You need at least 4 not-yet-learned words for a quiz. Add more words or bring back some learned ones!","ja":"テストには、まだ覚えていない単語が4つ以上いるよ。単語を追加するか、覚えた単語をもどしてね！","km":"ត្រូវការពាក្យយ៉ាងហោចណាស់ ៤ ដែលមិនទាន់ចាំ ដើម្បីធ្វើតេស្ត។ តោះបន្ថែមពាក្យ ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ!","zh":"测验至少需要4个还没记住的单词。请添加单词，或把记住的单词放回来！"},"quiz_progress":{"en":"Question {a} / {b}","ja":"もんだい {a} / {b}","km":"សំណួរ {a} / {b}","zh":"第 {a} / {b} 题"},"quiz_q_mean":{"en":"Which word means “{m}”?","ja":"「{m}」はどの単語？","km":"«{m}» ជាពាក្យអ្វី?","zh":"「{m}」是哪个单词？"},"quiz_q_word":{"en":"What does “{w}” mean?","ja":"「{w}」の意味は？","km":"«{w}» មានន័យថាម៉េច?","zh":"「{w}」是什么意思？"},"quote_intro":{"en":"Here is today's word","ja":"今日の言葉だよ","km":"នេះជាពាក្យថ្ងៃនេះ","zh":"这是今天的话"},"quote_who":{"en":"— Words of {w}","ja":"— {w}さんの言葉","km":"— ពាក្យរបស់ {w}","zh":"— {w}的话"},"report_close":{"en":"Close","ja":"とじる","km":"បិទ","zh":"关闭"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_correct":{"en":"Correct","ja":"せいかい","km":"ត្រូវ","zh":"答对"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_learned":{"en":"Learned","ja":"覚えた","km":"ចាំហើយ","zh":"已记住"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_notyet":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_score":{"en":"Score","ja":"スコア","km":"ពិន្ទុ","zh":"得分"},"report_study_btn":{"en":"📋 Report to Teacher","ja":"📋 先生に報告","km":"📋 រាយការណ៍ទៅគ្រូ","zh":"📋 向老师汇报"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"report_total":{"en":"Words","ja":"単語の数","km":"ចំនួនពាក្យ","zh":"单词总数"},"shuffle_btn":{"en":"🔀 Shuffle","ja":"🔀 シャッフル","km":"🔀 សាប់","zh":"🔀 洗牌"},"speak_btn":{"en":"🔊 Listen","ja":"🔊 きく","km":"🔊 ស្តាប់","zh":"🔊 听发音"},"speak_no_support":{"en":"This device does not support speech.","ja":"この機械では音声の読み上げができないよ。","km":"ឧបករណ៍នេះមិនគាំទ្រការអានសំឡេងទេ។","zh":"这台设备不支持语音朗读。"},"speak_no_voice":{"en":"No voice found for this language.","ja":"そのことばの声が見つからなかったよ。","km":"រកមិនឃើញសម្លេងសម្រាប់ភាសានេះទេ។","zh":"找不到这个语言的语音。"},"speech_auto":{"en":"Auto","ja":"自動","km":"ស្វ័យប្រវត្តិ","zh":"自动"},"speech_lang_lbl":{"en":"Read-aloud language:","ja":"読むことば：","km":"ភាសាសម្រាប់អាន៖","zh":"朗读语言："},"speech_speed_lbl":{"en":"Speed:","ja":"はやさ：","km":"ល្បឿន៖","zh":"速度："},"speed_normal":{"en":"Normal","ja":"ふつう","km":"ធម្មតា","zh":"正常"},"speed_slow":{"en":"Slow","ja":"ゆっくり","km":"យឺត","zh":"慢速"},"study_btn":{"en":"📖 Study with Cards","ja":"📖 カードで勉強する","km":"📖 រៀនដោយកាត","zh":"📖 用卡片学习"},"sub":{"en":"Add your own words and learn them with cards!","ja":"自分の単語を入れて、カードで覚えよう！","km":"ដាក់ពាក្យរបស់អ្នក ហើយចាំដោយកាត!","zh":"输入自己的单词，用卡片记住它们！"},"title":{"en":"Word Cards | Kabochamon","ja":"単語カード | カボチャモン","km":"កាតពាក្យ | កាបូឆាម៉ុន","zh":"单词卡 | 南瓜萌"},"unlearned_btn":{"en":"↺ Not yet","ja":"↺ まだ","km":"↺ មិនទាន់ចាំ","zh":"↺ 还没记住"},"wrong_fb":{"en":"Oops… the answer was “{a}”","ja":"ざんねん… せいかいは「{a}」","km":"ខុសហើយ… ចម្លើយគឺ «{a}»","zh":"不对哦……正确答案是“{a}”"}};
+var STR={"dict_btn":{"en": "🎤 Listening & Writing Test", "ja": "🎤 音声書き込みテスト", "km": "🎤 តេស្តស្តាប់ហើយសរសេរ", "zh": "🎤 听写测试"},"dict_ask":{"en": "Listen and write the word you hear", "ja": "聞こえた単語を書いてね", "km": "ស្តាប់ ហើយសរសេរពាក្យដែលឮ", "zh": "听一听，写出听到的单词"},"dict_replay":{"en": "🔊 Hear again", "ja": "🔊 もう一度きく", "km": "🔊 ស្តាប់ម្តងទៀត", "zh": "🔊 再听一次"},"mem_weak":{"en": "Weak", "ja": "弱点", "km": "ខ្សោយ", "zh": "弱点"},"mem_mid":{"en": "Learning", "ja": "覚えてる途中", "km": "កំពុងចាំ", "zh": "正在记"},"mem_strong":{"en": "Learned", "ja": "覚えた", "km": "ចាំហើយ", "zh": "记住了"},"weak_btn":{"en": "🎯 Weak Words Only ({n})", "ja": "🎯 弱点だけテスト（{n}）", "km": "🎯 តេស្តតែពាក្យខ្សោយ ({n})", "zh": "🎯 只测弱点单词（{n}）"},"listen_btn":{"en": "🎧 Listen & Learn", "ja": "🎧 聞き流し", "km": "🎧 ស្តាប់រៀន", "zh": "🎧 边听边学"},"listen_stop":{"en": "⏹ Stop", "ja": "⏹ とめる", "km": "⏹ ឈប់", "zh": "⏹ 停止"},"listen_now":{"en": "Now playing: {w}", "ja": "今読んでるよ：{w}", "km": "កំពុងអាន៖ {w}", "zh": "正在读：{w}"},"review_btn":{"en": "🔁 Review Today ({n})", "ja": "🔁 今日の復習（{n}）", "km": "🔁 រំលឹកថ្ងៃនេះ ({n})", "zh": "🔁 今日复习（{n}）"},"review_none":{"en": "No review due today. Great!", "ja": "今日の復習はないよ。すごい！", "km": "ថ្ងៃនេះគ្មានការរំលឹកទេ។ អស្ចារ្យណាស់!", "zh": "今天没有要复习的。真棒！"},"filter_review":{"en": "Review", "ja": "復習", "km": "រំលឹក", "zh": "复习"},"next_review":{"en": "Next review: in {d} days", "ja": "つぎの復習：{d}日後", "km": "រំលឹកបន្ទាប់៖ {d} ថ្ងៃទៀត", "zh": "下次复习：{d}天后"},"srs_help":{"en": "Words you learn come back for review after 1, 3, 7, 14, then 30 days — right when you might forget them.", "ja": "覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。忘れそうな頃だね。", "km": "ពាក្យដែលចាំហើយ នឹងត្រឡប់មករំលឹកបន្ទាប់ពី ១, ៣, ៧, ១៤ និង ៣០ ថ្ងៃ — នៅពេលអ្នកអាចនឹងភ្លេច។", "zh": "记住的单词会在1天、3天、7天、14天、30天后回来复习，正好是快要忘记的时候。"},"spell_btn":{"en": "✏️ Spelling Test", "ja": "✏️ 書き込みテスト", "km": "✏️ តេស្តសរសេរ", "zh": "✏️ 拼写测试"},"spell_ask":{"en": "Write the word for “{m}”", "ja": "「{m}」を英語で書いてね", "km": "សរសេរពាក្យសម្រាប់ «{m}»", "zh": "写出「{m}」的英文单词"},"spell_ph":{"en": "Type the word", "ja": "単語を書いてね", "km": "សរសេរពាក្យ", "zh": "写出单词"},"spell_check":{"en": "Check", "ja": "こたえる", "km": "ឆ្លើយ", "zh": "回答"},"spell_hint":{"en": "💡 Hint", "ja": "💡 ヒント", "km": "💡 គន្លឹះ", "zh": "💡 提示"},"qr_btn":{"en": "📷 Make QR Code", "ja": "📷 QRコードを作る", "km": "📷 បង្កើត QR Code", "zh": "📷 生成二维码"},"qr_help":{"en": "30–50 words is just right for a QR code. Over 100 words gets too dense to scan, so split by lesson.", "ja": "QRコードは30〜50語くらいがちょうどいいよ。100語を超えると細かくなりすぎて読めなくなるから、課ごとに分けてね。", "km": "ពាក្យ ៣០–៥០ គឺល្អសម្រាប់ QR Code។ លើស ១០០ ពាក្យ វានឹងក្រាស់ពេក អានមិនបាន ដូច្នេះសូមចែកតាមមេរៀន។", "zh": "二维码放30～50个单词最合适。超过100个会太密扫不出来，请按课分开。"},"qr_save":{"en": "💾 Save QR Image", "ja": "💾 QR画像を保存", "km": "💾 រក្សាទុករូប QR", "zh": "💾 保存二维码图片"},"qr_share":{"en": "📤 Send QR Image", "ja": "📤 QR画像を送る", "km": "📤 ផ្ញើរូប QR", "zh": "📤 发送二维码图片"},"qr_done":{"en": "QR code ready! Scanning it opens this word pack ({n} words).", "ja": "QRコードができたよ！読み取ると、この単語帳（{n}語）が開くよ。", "km": "QR Code រួចរាល់ហើយ! ស្កេនវា នឹងបើកកាតពាក្យនេះ ({n} ពាក្យ)។", "zh": "二维码做好啦！扫描就能打开这个单词包（{n}个单词）。"},"qr_too_many":{"en": "Too many words for a QR code ({n} words now). Split into packs of 30–50 words.", "ja": "単語が多すぎてQRに入りません（今{n}語）。30〜50語ずつに分けて、QRを分けて作ってね。", "km": "ពាក្យច្រើនពេកសម្រាប់ QR Code (ឥឡូវ {n} ពាក្យ)។ សូមចែកជាកញ្ចប់ ៣០–៥០ ពាក្យ។", "zh": "单词太多了，二维码放不下（现在{n}个）。请分成30～50个一包。"},"qr_fail":{"en": "Could not make the QR code.", "ja": "QRコードを作れなかったよ。", "km": "បង្កើត QR Code មិនបានទេ។", "zh": "二维码生成失败了。"},"add_btn":{"en":"➕ Add","ja":"➕ 追加する","km":"➕ បន្ថែម","zh":"➕ 添加"},"add_dup":{"en":"That word is already in your list.","ja":"その単語はもうあるよ。","km":"ពាក្យនេះមាននៅក្នុងបញ្ជីរបស់អ្នកហើយ។","zh":"这个单词已经有了。"},"add_empty":{"en":"Please fill in both the word and the meaning.","ja":"単語と意味を両方入れてね。","km":"សូមបញ្ចូលទាំងពាក្យ និងន័យ។","zh":"请把单词和意思都填上。"},"add_mean_ph":{"en":"Meaning (e.g. an apple)","ja":"意味（れい：りんご）","km":"ន័យ (ឧ. ផ្លែប៉ោម)","zh":"意思（比如 苹果）"},"add_ok":{"en":"Added “{w}”!","ja":"「{w}」を追加したよ！","km":"បានបន្ថែម «{w}» ហើយ!","zh":"已添加「{w}」！"},"add_word_ph":{"en":"Word (e.g. apple)","ja":"単語（れい：apple）","km":"ពាក្យ (ឧ. apple)","zh":"单词（比如 apple）"},"again":{"en":"Play again","ja":"もういちど","km":"លេងម្ដងទៀត","zh":"再来一次"},"back_world":{"en":"← Back to Kabochamon World","ja":"← カボチャモンワールドにもどる","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},"card_back_hint":{"en":"Tap to see the word","ja":"タップして単語を見る","km":"ចុចដើម្បីមើលពាក្យ","zh":"点一下看单词"},"card_front_hint":{"en":"Tap to see the meaning","ja":"タップして意味を見る","km":"ចុចដើម្បីមើលន័យ","zh":"点一下看意思"},"cert_back":{"en":"← Back to Study","ja":"← 勉強にもどる","km":"← ត្រឡប់ទៅការរៀន","zh":"← 返回学习"},"cert_body":{"en":"You have learned every word in your Word Cards. You worked so hard! Keep going — Overcome!","ja":"あなたは単語カードのすべての単語を覚えました。よくがんばりました。これからも、負けんばい！","km":"អ្នកបានចាំពាក្យទាំងអស់ក្នុងកាតពាក្យរបស់អ្នកហើយ។ អ្នកខំប្រឹងបានល្អណាស់! បន្តទៅមុខទៀត — តស៊ូតស៊ូ!","zh":"你已经记住了单词卡里的所有单词。你真努力！继续加油——绝不认输！"},"cert_btn":{"en":"🏅 Get Your Certificate","ja":"🏅 表彰状をもらう","km":"🏅 ទទួលវិញ្ញាបនបត្រ","zh":"🏅 领取表彰状"},"cert_sub":{"en":"A certificate from your school. You did great!","ja":"学校からの表彰状だよ。よくがんばったね！","km":"វិញ្ញាបនបត្រពីសាលារបស់អ្នក។ អ្នកធ្វើបានល្អណាស់!","zh":"这是学校颁发的表彰状。你真棒！"},"cert_title":{"en":"Certificate of Commendation","ja":"表彰状","km":"វិញ្ញាបនបត្រ","zh":"表彰状"},"cheer_all_done":{"en":"You learned them all! Yay! Amazing!","ja":"全部覚えたね！やったー！すごいよ！","km":"អ្នកចាំបានទាំងអស់ហើយ! យេ! អស្ចារ្យណាស់!","zh":"全部都记住了！太好了！真棒！"},"cheer_learned_1":{"en":"You remembered it! Amazing!","ja":"覚えたね！すごい！","km":"អ្នកចាំវាហើយ! អស្ចារ្យណាស់!","zh":"记住了！真棒！"},"cheer_learned_2":{"en":"Yay! You worked so hard!","ja":"やったー！よくがんばったね！","km":"យេ! អ្នកខំប្រឹងបានល្អណាស់!","zh":"太好了！你真努力！"},"cheer_learned_3":{"en":"One more word learned!","ja":"またひとつ、覚えたね！","km":"ចាំបានមួយពាក្យទៀតហើយ!","zh":"又记住一个单词！"},"cheer_wrong_1":{"en":"It's okay! You'll get the next one!","ja":"だいじょうぶ！つぎはできるよ！","km":"មិនអីទេ! សំណួរបន្ទាប់ អ្នកនឹងធ្វើបាន!","zh":"没关系！下一题你一定行！"},"cheer_wrong_2":{"en":"Mistakes are fine. Trying is what makes you great!","ja":"まちがえても大丈夫。チャレンジしたことがすごいよ！","km":"ខុសមិនអីទេ។ ការព្យាយាមរបស់អ្នកអស្ចារ្យណាស់!","zh":"答错了也没关系。敢于挑战就很棒！"},"cheer_wrong_3":{"en":"Overcome! Let's try once more!","ja":"負けんばい！もう一回やってみよう！","km":"តស៊ូតស៊ូ! តោះសាកម្ដងទៀត!","zh":"绝不认输！再试一次吧！"},"correct_fb":{"en":"Correct! 🎉","ja":"せいかい！🎉","km":"ត្រូវហើយ! 🎉","zh":"答对啦！🎉"},"counter":{"en":"{a} / {b}","ja":"{a} / {b}","km":"{a} / {b}","zh":"{a} / {b}"},"delete_btn":{"en":"🗑 Delete","ja":"🗑 けす","km":"🗑 លុប","zh":"🗑 删除"},"edit_cancel":{"en":"Cancel","ja":"やめる","km":"បោះបង់","zh":"取消"},"edit_save":{"en":"Save","ja":"保存","km":"រក្សាទុក","zh":"保存"},"end_title":{"en":"🎉 Finished!","ja":"🎉 おわり！","km":"🎉 ចប់ហើយ!","zh":"🎉 完成啦！"},"export_btn":{"en":"📤 Export / Share","ja":"📤 エクスポート / 共有","km":"📤 នាំចេញ / ចែករំលែក","zh":"📤 导出 / 分享"},"export_dl":{"en":"💾 Save as text file","ja":"💾 テキストで保存","km":"💾 រក្សាទុកជាឯកសារអត្ថបទ","zh":"💾 保存为文本文件"},"export_empty":{"en":"No words yet.","ja":"まだ単語がないよ。","km":"មិនទាន់មានពាក្យទេ។","zh":"还没有单词。"},"export_h":{"en":"📤 Share","ja":"📤 共有する","km":"📤 ចែករំលែក","zh":"📤 分享"},"export_help":{"en":"Learned marks are not included in the export.","ja":"覚えた・まだの区別はコピーされないよ。","km":"សញ្ញា «ចាំហើយ» មិនត្រូវបានបញ្ចូលក្នុងការនាំចេញទេ។","zh":"导出时不包含“记住了”的标记。"},"export_manual":{"en":"Copy didn't work. Please copy the text below by hand.","ja":"コピーできなかったよ。下の文字を手でコピーしてね。","km":"ការចម្លងមិនបានជោគជ័យ។ សូមចម្លងអត្ថបទខាងក្រោមដោយខ្លួនឯង។","zh":"复制失败了。请手动复制下面的文字。"},"export_ok":{"en":"Copied {n} words!","ja":"{n}この単語をコピーしたよ！","km":"បានចម្លងពាក្យ {n} ហើយ!","zh":"已复制 {n} 个单词！"},"export_saved":{"en":"Saved the text file!","ja":"テキストを保存したよ！","km":"បានរក្សាទុកឯកសារអត្ថបទហើយ!","zh":"文本文件已保存！"},"filter_all":{"en":"All","ja":"全部","km":"ទាំងអស់","zh":"全部"},"filter_empty_all":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"filter_empty_learned":{"en":"No learned words yet. Study and tap “Learned!” when you know a word!","ja":"まだ覚えた単語がないよ。勉強して「覚えた！」を押してね！","km":"មិនទាន់មានពាក្យដែលចាំហើយទេ។ តោះរៀន ហើយចុច «ចាំហើយ!» នៅពេលអ្នកចាំពាក្យ!","zh":"还没有记住的单词。学习后点「记住了！」吧！"},"filter_empty_new":{"en":"No words left to learn! Add new words or bring back some learned ones.","ja":"まだ覚えていない単語がないよ！新しい単語を追加するか、覚えた単語をもどしてね。","km":"គ្មានពាក្យដែលមិនទាន់ចាំទេ! តោះបន្ថែមពាក្យថ្មី ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ។","zh":"没有还没记住的单词了！添加新单词，或把记住的单词放回来吧。"},"filter_learned":{"en":"Learned","ja":"覚えたもの","km":"ចាំហើយ","zh":"记住了的"},"filter_new":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"finish_good":{"en":"You worked so hard!","ja":"よくがんばったね！","km":"ខំប្រឹងបានល្អណាស់!","zh":"你真努力！"},"finish_keep":{"en":"Overcome! Keep going, and you'll get it!","ja":"負けんばい！つづければ、できるようになるよ！","km":"តស៊ូតស៊ូ! បន្តធ្វើទៅ អ្នកនឹងធ្វើបាន!","zh":"绝不认输！坚持下去，你一定能学会！"},"finish_perfect":{"en":"Amazing! Every answer correct!","ja":"すごい！ぜんぶせいかい！","km":"អស្ចារ្យណាស់! ត្រូវទាំងអស់!","zh":"太棒了！全部答对了！"},"game_short":{"en":"Word Cards","ja":"単語カード","km":"កាតពាក្យ","zh":"单词卡"},"h1":{"en":"🃏 Kabochamon Word Cards","ja":"🃏 カボチャモン 単語カード","km":"🃏 កាតពាក្យ កាបូឆាម៉ុន","zh":"🃏 南瓜萌单词卡"},"home_btn":{"en":"← Back to home","ja":"← はじめにもどる","km":"← ត្រឡប់ទៅទំព័រដើម","zh":"← 返回首页"},"how1":{"en":"Type a word and its meaning, then tap Add!","ja":"単語と意味を入れて、「追加」を押してね！","km":"សូមបញ្ចូលពាក្យ និងន័យ រួចចុច «បន្ថែម»!","zh":"输入单词和意思，点「添加」！"},"how2":{"en":"Tap the card to flip it and remember!","ja":"カードをタップしてめくって、覚えよう！","km":"ចុចកាតដើម្បីបង្វិល ហើយចាំ!","zh":"点一下卡片可以翻面，记住它！"},"how3":{"en":"Tap “Learned!” to set aside words you already know.","ja":"「覚えた！」を押すと、その単語はよけておけるよ。","km":"ចុច «ចាំហើយ!» ដើម្បីដាក់ពាក្យដែលចាំហើយមួយឡែក។","zh":"点「记住了！」，把学会的单词放到一边。"},"import_btn":{"en":"📥 Import","ja":"📥 インポート","km":"📥 នាំចូល","zh":"📥 导入"},"import_done":{"en":"Added {a} words!","ja":"{a}この単語が入ったよ！","km":"បានបញ្ចូលពាក្យ {a} ហើយ!","zh":"已导入 {a} 个单词！"},"import_empty":{"en":"Nothing pasted yet.","ja":"貼り付けた文字がないよ。","km":"មិនទាន់បានបិទភ្ជាប់អ្វីទេ។","zh":"还没有粘贴内容。"},"import_h":{"en":"📥 Add someone else's words","ja":"📥 ほかの人の単語を入れる","km":"📥 បញ្ចូលពាក្យរបស់អ្នកដទៃ","zh":"📥 导入别人的单词"},"import_help":{"en":"Paste once, and ALL the words come in together!","ja":"1回貼るだけで、全部の単語が一度に入るよ。","km":"បិទភ្ជាប់តែម្តងគត់ ពាក្យទាំងអស់នឹងចូលមកជាមួយគ្នា!","zh":"粘贴一次，全部单词就一起进来了！"},"import_ph":{"en":"Paste here (one card per line: word + meaning)","ja":"ここに貼り付けてね（1行に1つ：単語＋意味）","km":"បិទភ្ជាប់នៅទីនេះ (មួយជួរ មួយកាត៖ ពាក្យ + ន័យ)","zh":"粘贴到这里（一行一个：单词＋意思）"},"import_result":{"en":"Added {a}, skipped {b}.","ja":"{a}こ追加して、{b}こスキップしたよ。","km":"បានបន្ថែម {a} ហើយ រំលង {b}។","zh":"已添加 {a} 个，跳过 {b} 个。"},"learned_btn":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"learned_mark":{"en":"✓ Learned","ja":"✓ 覚えた","km":"✓ ចាំហើយ","zh":"✓ 记住了"},"list_empty":{"en":"No words yet. Add your first word!","ja":"まだ単語がないよ。最初の単語を追加してね！","km":"មិនទាន់មានពាក្យទេ។ តោះបន្ថែមពាក្យដំបូង!","zh":"还没有单词。快来添加第一个单词吧！"},"list_h":{"en":"📝 My Words ({n})","ja":"📝 わたしの単語（{n}）","km":"📝 ពាក្យរបស់ខ្ញុំ ({n})","zh":"📝 我的单词（{n}）"},"mark_learned_btn":{"en":"✓ Learned!","ja":"✓ 覚えた！","km":"✓ ចាំហើយ!","zh":"✓ 记住了！"},"next_btn":{"en":"Next →","ja":"つぎ →","km":"បន្ទាប់ →","zh":"下一个 →"},"prev_btn":{"en":"← Prev","ja":"← まえ","km":"← មុន","zh":"← 上一个"},"q_text_1":{"en":"The word \"impossible\" is only in a fool's dictionary.","ja":"「不可能」って文字は、愚か者の辞書にしかないんだよ。","km":"ពាក្យថា «មិនអាចធ្វើបាន» មានតែនៅក្នុងវចនានុក្រមរបស់មនុស្សល្ងង់ទេ。","zh":"“不可能”这个词，只存在于傻瓜的字典里。"},"q_text_10":{"en":"Look for the good in people.","ja":"人のいいところを見つめよう。","km":"តោះមើលរកចំណុចល្អរបស់អ្នកដទៃ។","zh":"去发现别人的优点吧。"},"q_text_11":{"en":"Everything looks impossible until it's done.","ja":"できるまでは、なんだって不可能に見えるよ。","km":"មុនពេលធ្វើបាន អ្វីៗមើលទៅដូចជាមិនអាចធ្វើបានទាំងអស់។","zh":"在做成之前，一切看起来都不可能。"},"q_text_12":{"en":"If you have the courage to keep chasing your dreams, they will come true.","ja":"夢を追い続ける勇気があれば、夢は叶うよ。","km":"បើអ្នកមានភាពក្លាហានដេញតាមក្តីសុបិនជានិច្ច ក្តីសុបិននឹងក្លាយជាការពិត។","zh":"只要有勇气一直追逐梦想，梦想就会实现。"},"q_text_13":{"en":"If you want to change the world, start by changing yourself.","ja":"世界を変えたいなら、まず自分から変わろう。","km":"បើចង់ផ្លាស់ប្តូរពិភពលោក ចូរចាប់ផ្តើមផ្លាស់ប្តូរខ្លួនឯងជាមុន។","zh":"想改变世界，就先从改变自己开始。"},"q_text_14":{"en":"Small steps piled up become something big.","ja":"小さなことを積み重ねれば、大きなことになるよ。","km":"រឿងតូចៗដែលប្រមូលផ្តុំគ្នា នឹងក្លាយជារឿងធំ។","zh":"小事积累起来，就会变成大事。"},"q_text_15":{"en":"Things you can't do alone, you can do together.","ja":"一人じゃできないことも、みんなで力を合わせればできるよ。","km":"អ្វីដែលធ្វើតែម្នាក់ឯងមិនបាន បើរួមគ្នា យើងធ្វើបាន។","zh":"一个人做不到的事，大家一起努力就能做到。"},"q_text_16":{"en":"I succeeded because I failed so many times.","ja":"何度も失敗したから、成功できたんだよ。","km":"ខ្ញុំជោគជ័យ ព្រោះខ្ញុំបានបរាជ័យច្រើនដង។","zh":"因为失败过很多次，所以成功了。"},"q_text_17":{"en":"The world is full of suffering. But it is also full of overcoming it.","ja":"世界は苦しみに満ちている。でも、それを乗り越えることにも満ちているよ。","km":"ពិភពលោកពោរពេញដោយទុក្ខលំបាក តែវាក៏ពោរពេញដោយការជម្នះទុក្ខលំបាកផងដែរ។","zh":"世界充满苦难，但也充满了战胜苦难的力量。"},"q_text_18":{"en":"What matters most is invisible to the eyes.","ja":"いちばん大切なことは、目に見えないんだよ。","km":"អ្វីដែលសំខាន់បំផុត គឺមើលមិនឃើញដោយភ្នែកទេ។","zh":"最重要的东西，是眼睛看不见的。"},"q_text_19":{"en":"Don't make excuses — just try. That's the reason for success.","ja":"言い訳をしないで、やってみよう。それが成功の理由だよ。","km":"កុំរកលេស តោះសាកល្បងមើល។ នោះហើយជាហេតុផលនៃជោគជ័យ។","zh":"别找借口，试试看吧。那就是成功的原因。"},"q_text_2":{"en":"Peace begins with a smile.","ja":"平和は、笑顔から始まるよ。","km":"សន្តិភាព ចាប់ផ្តើមពីស្នាមញញឹម។","zh":"和平，从微笑开始。"},"q_text_20":{"en":"Walk with three people, and one of them is sure to be your teacher.","ja":"3人で歩けば、必ず先生がいるよ。","km":"ដើរជាមួយមនុស្សបីនាក់ ម្នាក់ក្នុងចំណោមពួកគេប្រាកដជា​ជាគ្រូរបស់អ្នក។","zh":"三个人一起走，其中一定有可以当我老师的人。"},"q_text_21":{"en":"Never, ever give up.","ja":"けっして、あきらめないで。","km":"កុំបោះបង់ជាដាច់ខាត។","zh":"永远、永远不要放弃。"},"q_text_22":{"en":"There's nothing to fear. Just try to understand.","ja":"こわがることはないよ。わかろうとすればいいんだよ。","km":"គ្មានអ្វីត្រូវខ្លាចទេ។ គ្រាន់តែព្យាយាមយល់។","zh":"没什么好害怕的。去理解就好了。"},"q_text_23":{"en":"Everyone is equal. No one is above or below anyone.","ja":"人はみんな、平等だよ。だれもが上でも下でもないよ。","km":"មនុស្សគ្រប់គ្នាស្មើគ្នា។ គ្មានអ្នកណាខ្ពស់ ឬទាបជាងអ្នកណាទេ។","zh":"人人都是平等的，没有谁高谁低。"},"q_text_24":{"en":"Don't put off until tomorrow what you can do today.","ja":"今日できることは、明日にのばさないで。","km":"អ្វីដែលអាចធ្វើបានថ្ងៃនេះ កុំទុកទៅថ្ងៃស្អែក។","zh":"今天能做的事，别拖到明天。"},"q_text_25":{"en":"Darkness cannot drive out darkness. Only light can do that.","ja":"暗闇は、暗闇では消せないよ。光だけが、消せるんだよ。","km":"ភាពងងឹតមិនអាចបណ្តេញភាពងងឹតបានទេ។ មានតែពន្លឺទេដែលធ្វើបាន។","zh":"黑暗驱不走黑暗，只有光才能做到。"},"q_text_26":{"en":"Push through the hardship, and joy is waiting on the other side.","ja":"苦しいことを突き抜けた先に、喜びがあるよ。","km":"ជម្នះទុក្ខលំបាកទៅ នោះសេចក្តីរីករាយកំពុងរង់ចាំនៅម្ខាងទៀត។","zh":"穿过痛苦之后，喜悦就在前面等着。"},"q_text_27":{"en":"No matter what happens, I believe in people's kindness.","ja":"どんなことがあっても、人のやさしさを信じているよ。","km":"មិនថាមានរឿងអ្វីកើតឡើង ខ្ញុំជឿលើភាពសប្បុរសរបស់មនុស្ស។","zh":"不管发生什么，我都相信人的善良。"},"q_text_28":{"en":"The most beautiful things can't be seen. They are felt with the heart.","ja":"いちばん大切なものは、目に見えない。心で感じるんだよ。","km":"អ្វីដែលសំខាន់បំផុត មើលមិនឃើញទេ ត្រូវមានអារម្មណ៍ដោយបេះដូង។","zh":"最重要的东西看不见，要用心去感受。"},"q_text_29":{"en":"A journey of a thousand miles begins with a single step.","ja":"千里の道も、一歩から始まるよ。","km":"ផ្លូវមួយពាន់លី ក៏ចាប់ផ្តើមពីជំហានដំបូងដែរ។","zh":"千里之行，始于足下。"},"q_text_3":{"en":"Our destiny is not in the stars. It is in ourselves.","ja":"運命は星が決めるのではない。自分が決めるんだよ。","km":"ជោគវាសនាមិនមែនផ្កាយជាអ្នកកំណត់ទេ គឺខ្លួនយើងជាអ្នកកំណត់។","zh":"命运不是星星决定的，是自己决定的。"},"q_text_30":{"en":"Only when everyone is happy can I be happy too.","ja":"みんなが幸せになって、はじめてぼくも幸せなんだよ。","km":"លុះត្រាតែអ្នកទាំងអស់គ្នាមានសេចក្តីសុខ ទើបខ្ញុំមានសេចក្តីសុខដែរ។","zh":"只有大家都幸福了，我才会幸福。"},"q_text_31":{"en":"Trust yourself. That is the secret of success.","ja":"自分を信じること。それが、成功のひけつだよ。","km":"ជឿលើខ្លួនឯង។ នោះហើយជាអាថ៌កំបាំងនៃជោគជ័យ។","zh":"相信自己，那就是成功的秘诀。"},"q_text_4":{"en":"Genius is 1% inspiration and 99% hard work.","ja":"天才は、1％のひらめきと、99％の努力だよ。","km":"ទេពកោសល្យ គឺការបំផុសគំនិត ១% និងការខំប្រឹង ៩៩%។","zh":"天才就是百分之一的灵感，加上百分之九十九的努力。"},"q_text_5":{"en":"What matters is not how big the thing is, but how much love you put into it.","ja":"大切なのは、大きなことをすることじゃない。どれだけ愛をこめるかだよ。","km":"អ្វីដែលសំខាន់ មិនមែនជាធ្វើរឿងធំៗទេ តែជាក្តីស្រឡាញ់ដែលអ្នកដាក់ចូល។","zh":"重要的不是做多大的事，而是付出了多少爱。"},"q_text_6":{"en":"A person who never failed never tried anything new.","ja":"しっぱいしたことがない人は、ちょうせんしたことがない人だよ。","km":"មនុស្សដែលមិនដែលបរាជ័យ គឺជាមនុស្សដែលមិនដែលសាកល្បងអ្វីថ្មី។","zh":"从没失败过的人，就是从没挑战过的人。"},"q_text_7":{"en":"I have a dream. And you have one too, don't you?","ja":"私には夢があるよ。きみにも、あるよね。","km":"ខ្ញុំមានក្តីសុបិន។ អ្នកក៏មានដែរ មែនទេ?","zh":"我有一个梦想。你也有，对吧？"},"q_text_8":{"en":"Every child is an artist. You too.","ja":"子どもはみんな、芸術家だよ。きみもね。","km":"កុមារគ្រប់រូបគឺជាវិចិត្រករ។ អ្នកក៏ដូចគ្នា។","zh":"每个孩子都是艺术家。你也是。"},"q_text_9":{"en":"Piling up small things is the only road to somewhere amazing.","ja":"小さなことを積み重ねることが、すごいところへ行くただひとつの道だよ。","km":"ការប្រមូលផ្តុំរឿងតូចៗ គឺជាផ្លូវតែមួយគត់ទៅកាន់កន្លែងអស្ចារ្យ។","zh":"把小事一点点积累起来，是通往了不起的地方唯一的路。"},"q_who_1":{"en":"Napoleon","ja":"ナポレオン","km":"Napoleon","zh":"Napoleon"},"q_who_10":{"en":"Audrey Hepburn","ja":"オードリー・ヘプバーン","km":"Audrey Hepburn","zh":"Audrey Hepburn"},"q_who_11":{"en":"Nelson Mandela","ja":"マンデラ","km":"Nelson Mandela","zh":"Nelson Mandela"},"q_who_12":{"en":"Walt Disney","ja":"ディズニー","km":"Walt Disney","zh":"Walt Disney"},"q_who_13":{"en":"Gandhi","ja":"ガンジー","km":"Gandhi","zh":"Gandhi"},"q_who_14":{"en":"Ninomiya Sontoku","ja":"二宮尊徳","km":"Ninomiya Sontoku","zh":"Ninomiya Sontoku"},"q_who_15":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_16":{"en":"Michael Jordan","ja":"マイケル・ジョーダン","km":"Michael Jordan","zh":"Michael Jordan"},"q_who_17":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_18":{"en":"Saint-Exupéry","ja":"サン＝テグジュペリ","km":"Saint-Exupéry","zh":"Saint-Exupéry"},"q_who_19":{"en":"Florence Nightingale","ja":"ナイチンゲール","km":"Florence Nightingale","zh":"Florence Nightingale"},"q_who_2":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_20":{"en":"Confucius","ja":"孔子","km":"Confucius","zh":"Confucius"},"q_who_21":{"en":"Winston Churchill","ja":"チャーチル","km":"Winston Churchill","zh":"Winston Churchill"},"q_who_22":{"en":"Marie Curie","ja":"キュリー夫人","km":"Marie Curie","zh":"Marie Curie"},"q_who_23":{"en":"Fukuzawa Yukichi","ja":"福沢諭吉","km":"Fukuzawa Yukichi","zh":"Fukuzawa Yukichi"},"q_who_24":{"en":"Abraham Lincoln","ja":"リンカーン","km":"Abraham Lincoln","zh":"Abraham Lincoln"},"q_who_25":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_26":{"en":"Beethoven","ja":"ベートーヴェン","km":"Beethoven","zh":"Beethoven"},"q_who_27":{"en":"Anne Frank","ja":"アンネ・フランク","km":"Anne Frank","zh":"Anne Frank"},"q_who_28":{"en":"Helen Keller","ja":"ヘレン・ケラー","km":"Helen Keller","zh":"Helen Keller"},"q_who_29":{"en":"Laozi","ja":"老子","km":"Laozi","zh":"Laozi"},"q_who_3":{"en":"Shakespeare","ja":"シェイクスピア","km":"Shakespeare","zh":"Shakespeare"},"q_who_30":{"en":"Miyazawa Kenji","ja":"宮沢賢治","km":"Miyazawa Kenji","zh":"Miyazawa Kenji"},"q_who_31":{"en":"Ralph Waldo Emerson","ja":"エマーソン","km":"Ralph Waldo Emerson","zh":"Ralph Waldo Emerson"},"q_who_4":{"en":"Edison","ja":"エジソン","km":"Edison","zh":"Edison"},"q_who_5":{"en":"Mother Teresa","ja":"マザー・テレサ","km":"Mother Teresa","zh":"Mother Teresa"},"q_who_6":{"en":"Einstein","ja":"アインシュタイン","km":"Einstein","zh":"Einstein"},"q_who_7":{"en":"Martin Luther King Jr.","ja":"キング牧師","km":"Martin Luther King Jr.","zh":"Martin Luther King Jr."},"q_who_8":{"en":"Picasso","ja":"ピカソ","km":"Picasso","zh":"Picasso"},"q_who_9":{"en":"Ichiro","ja":"イチロー","km":"Ichiro","zh":"Ichiro"},"quiz_btn":{"en":"📝 Take a Quiz","ja":"📝 テストする","km":"📝 ធ្វើតេស្ត","zh":"📝 开始测验"},"quiz_need_more":{"en":"You need at least 4 not-yet-learned words for a quiz. Add more words or bring back some learned ones!","ja":"テストには、まだ覚えていない単語が4つ以上いるよ。単語を追加するか、覚えた単語をもどしてね！","km":"ត្រូវការពាក្យយ៉ាងហោចណាស់ ៤ ដែលមិនទាន់ចាំ ដើម្បីធ្វើតេស្ត។ តោះបន្ថែមពាក្យ ឬដាក់ពាក្យដែលចាំហើយត្រឡប់មកវិញ!","zh":"测验至少需要4个还没记住的单词。请添加单词，或把记住的单词放回来！"},"quiz_progress":{"en":"Question {a} / {b}","ja":"もんだい {a} / {b}","km":"សំណួរ {a} / {b}","zh":"第 {a} / {b} 题"},"quiz_q_mean":{"en":"Which word means “{m}”?","ja":"「{m}」はどの単語？","km":"«{m}» ជាពាក្យអ្វី?","zh":"「{m}」是哪个单词？"},"quiz_q_word":{"en":"What does “{w}” mean?","ja":"「{w}」の意味は？","km":"«{w}» មានន័យថាម៉េច?","zh":"「{w}」是什么意思？"},"quote_intro":{"en":"Here is today's word","ja":"今日の言葉だよ","km":"នេះជាពាក្យថ្ងៃនេះ","zh":"这是今天的话"},"quote_who":{"en":"— Words of {w}","ja":"— {w}さんの言葉","km":"— ពាក្យរបស់ {w}","zh":"— {w}的话"},"report_close":{"en":"Close","ja":"とじる","km":"បិទ","zh":"关闭"},"report_copied":{"en":"Copied! Send it to your teacher!","ja":"コピーしたよ！先生に送ってね！","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},"report_copy":{"en":"📋 Copy","ja":"📋 コピーする","km":"📋 ចម្លង","zh":"📋 复制"},"report_correct":{"en":"Correct","ja":"せいかい","km":"ត្រូវ","zh":"答对"},"report_date":{"en":"Date","ja":"日付","km":"កាលបរិច្ឆេទ","zh":"日期"},"report_game":{"en":"Game","ja":"ゲーム","km":"ល្បែង","zh":"游戏"},"report_head":{"en":"🎃 Kabochamon Report Card","ja":"🎃 カボチャモン せいせきカード","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},"report_hint":{"en":"Send it to your teacher on Telegram or LINE!","ja":"TelegramやLINEで先生に送ってね！","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},"report_learned":{"en":"Learned","ja":"覚えた","km":"ចាំហើយ","zh":"已记住"},"report_mistakes":{"en":"Mistakes","ja":"まちがい","km":"ខុស","zh":"答错次数"},"report_name":{"en":"Name","ja":"なまえ","km":"ឈ្មោះ","zh":"姓名"},"report_name_ph":{"en":"Type your name","ja":"なまえを入れてね","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},"report_notyet":{"en":"Not yet learned","ja":"まだ","km":"មិនទាន់ចាំ","zh":"还没记住"},"report_save":{"en":"🖼️ Save as image","ja":"🖼️ 画像で保存","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},"report_saved":{"en":"Saved! Send it to your teacher!","ja":"保存したよ！先生に送ってね！","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},"report_score":{"en":"Score","ja":"スコア","km":"ពិន្ទុ","zh":"得分"},"report_study_btn":{"en":"📋 Report to Teacher","ja":"📋 先生に報告","km":"📋 រាយការណ៍ទៅគ្រូ","zh":"📋 向老师汇报"},"report_title":{"en":"📋 Report Card","ja":"📋 せいせきカード","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},"report_total":{"en":"Words","ja":"単語の数","km":"ចំនួនពាក្យ","zh":"单词总数"},"shuffle_btn":{"en":"🔀 Shuffle","ja":"🔀 シャッフル","km":"🔀 សាប់","zh":"🔀 洗牌"},"speak_btn":{"en":"🔊 Listen","ja":"🔊 きく","km":"🔊 ស្តាប់","zh":"🔊 听发音"},"speak_no_support":{"en":"This device does not support speech.","ja":"この機械では音声の読み上げができないよ。","km":"ឧបករណ៍នេះមិនគាំទ្រការអានសំឡេងទេ។","zh":"这台设备不支持语音朗读。"},"speak_no_voice":{"en":"No voice found for this language.","ja":"そのことばの声が見つからなかったよ。","km":"រកមិនឃើញសម្លេងសម្រាប់ភាសានេះទេ។","zh":"找不到这个语言的语音。"},"speech_auto":{"en":"Auto","ja":"自動","km":"ស្វ័យប្រវត្តិ","zh":"自动"},"speech_lang_lbl":{"en":"Read-aloud language:","ja":"読むことば：","km":"ភាសាសម្រាប់អាន៖","zh":"朗读语言："},"speech_speed_lbl":{"en":"Speed:","ja":"はやさ：","km":"ល្បឿន៖","zh":"速度："},"speed_normal":{"en":"Normal","ja":"ふつう","km":"ធម្មតា","zh":"正常"},"speed_slow":{"en":"Slow","ja":"ゆっくり","km":"យឺត","zh":"慢速"},"study_btn":{"en":"📖 Study with Cards","ja":"📖 カードで勉強する","km":"📖 រៀនដោយកាត","zh":"📖 用卡片学习"},"sub":{"en":"Add your own words and learn them with cards!","ja":"自分の単語を入れて、カードで覚えよう！","km":"ដាក់ពាក្យរបស់អ្នក ហើយចាំដោយកាត!","zh":"输入自己的单词，用卡片记住它们！"},"title":{"en":"Word Cards | Kabochamon","ja":"単語カード | カボチャモン","km":"កាតពាក្យ | កាបូឆាម៉ុន","zh":"单词卡 | 南瓜萌"},"unlearned_btn":{"en":"↺ Not yet","ja":"↺ まだ","km":"↺ មិនទាន់ចាំ","zh":"↺ 还没记住"},"wrong_fb":{"en":"Oops… the answer was “{a}”","ja":"ざんねん… せいかいは「{a}」","km":"ខុសហើយ… ចម្លើយគឺ «{a}»","zh":"不对哦……正确答案是“{a}”"}};
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
@@ -320,7 +350,7 @@ var faceImg=new Image(); faceImg.src="../assets/kabo-face.png";
 function allLearned(){return cards.length>0&&cards.every(function(c){return c.learned;});}
 /* ---- views ---- */
 function showView(name){
-  ["home","study","quiz","end","cert"].forEach(function(v){$(v).classList.toggle("hidden",v!==name);});
+  ["home","study","quiz","spell","end","cert"].forEach(function(v){$(v).classList.toggle("hidden",v!==name);});
   window.scrollTo(0,0);
 }
 /* ---- add / list ---- */
@@ -338,6 +368,9 @@ function addCard(){
   renderList();
 }
 function renderList(){
+  if($("reviewBtn"))renderReviewBtn();
+  if($("weakBtn"))renderWeakBtn();
+  if($("listenBtn")&&!listening)$("listenBtn").textContent=t("listen_btn");
   var list=$("cardList");list.innerHTML="";
   $("listH").textContent=t("list_h",{n:cards.length});
   $("listEmpty").classList.toggle("hidden",cards.length>0);
@@ -348,7 +381,7 @@ function renderList(){
     var w=document.createElement("div");w.className="cw";w.textContent=c.w;
     var m=document.createElement("div");m.className="cm";m.textContent=c.m;
     txt.appendChild(w);txt.appendChild(m);
-    if(c.learned){var mk=document.createElement("span");mk.className="lmark";mk.textContent=" "+t("learned_mark");m.appendChild(mk);}
+    {var mk=document.createElement("span");mk.className="lmark";mk.innerHTML=" "+memBadge(c);m.appendChild(mk);}
     txt.addEventListener("click",function(){openEdit(i,row);});
     var btns=document.createElement("div");btns.className="rowbtns";
     var tg=document.createElement("button");tg.type="button";tg.className="mini"+(c.learned?"":" done");tg.textContent=t(c.learned?"unlearned_btn":"learned_btn");
@@ -466,11 +499,11 @@ async function makeQR(){
   try{
     var param=await packToParam(exportText());
     var url=location.origin+location.pathname+"?pack="+param;
-    if(url.length>2000){msg.textContent="単語が多すぎてQRに入りません（"+cards.length+"語）。30〜50語に分けてください。";return;}
+    if(url.length>2000){msg.textContent=t("qr_too_many",{n:cards.length});return;}
     var qr=qrcode(0,"M");qr.addData(url);qr.make();
     box.innerHTML=qr.createImgTag(4,8);box.querySelector("img").style.cssText="width:100%;max-width:340px;height:auto;image-rendering:pixelated";
-    lastQRUrl=url;$("qrSaveBtn").classList.remove("hidden");$("qrShareBtn").classList.remove("hidden");msg.textContent="QRコードができたよ！読み取ると、この単語帳（"+cards.length+"語）が開くよ。";
-  }catch(e){msg.textContent="QRコードを作れなかったよ。";}
+    lastQRUrl=url;$("qrSaveBtn").classList.remove("hidden");$("qrShareBtn").classList.remove("hidden");msg.textContent=t("qr_done",{n:cards.length});
+  }catch(e){msg.textContent=t("qr_fail");}
 }
 
 var lastQRUrl="";
@@ -530,6 +563,32 @@ function renderSpeechSettings(){
   $("speechLang").value=speech.lang;
   $("speedBtn").textContent=t(speech.speed==="slow"?"speed_slow":"speed_normal");
 }
+
+
+function memLevel(c){
+  if(c.learned&&(c.lv||0)>=3)return "strong";
+  if(c.learned||(c.lv||0)>=1)return "mid";
+  return "weak";
+}
+function memBadge(c){
+  var lv=memLevel(c);
+  var col=lv==="strong"?"#2e9e4f":(lv==="mid"?"#f39c12":"#e74c3c");
+  return '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+col+';margin-right:6px;vertical-align:middle"></span>'+t("mem_"+lv);
+}
+/* ---- spaced review (forgetting curve) ---- */
+var SRS_DAYS=[1,3,7,14,30];
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function isDue(c){return c.learned&&c.due&&c.due<=todayStr();}
+function dueCards(){var a=[];cards.forEach(function(c,i){if(isDue(c))a.push(i);});return a;}
+function scheduleReview(c){
+  c.lv=Math.min((c.lv||0)+1,SRS_DAYS.length);
+  c.due=addDays(SRS_DAYS[c.lv-1]);
+}
+function renderReviewBtn(){
+  var n=dueCards().length;
+  $("reviewBtn").textContent=t("review_btn",{n:n});
+}
 /* ---- study ---- */
 var filter="new"; /* all | new | learned */
 var deck=[];
@@ -538,7 +597,7 @@ function deckFor(f){
   var d=[];
   for(var i=0;i<cards.length;i++){
     var c=cards[i];
-    if(f==="all"||(f==="new"&&!c.learned)||(f==="learned"&&c.learned))d.push(i);
+    if(f==="all"||(f==="new"&&!c.learned)||(f==="learned"&&c.learned)||(f==="review"&&isDue(c)))d.push(i);
   }
   return d;
 }
@@ -554,7 +613,7 @@ function renderStudy(){
   document.querySelectorAll(".filters button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-filter")===filter);});
   $("certBtnStudy").classList.toggle("hidden",!allLearned());
   var empty=$("studyEmpty"),body=$("studyBody");
-  var msgKey=filter==="new"?"filter_empty_new":(filter==="learned"?"filter_empty_learned":"filter_empty_all");
+  var msgKey=filter==="new"?"filter_empty_new":(filter==="learned"?"filter_empty_learned":(filter==="review"?"review_none":"filter_empty_all"));
   if(deck.length===0){
     var allDone=cards.length>0&&cards.every(function(c){return c.learned;});
     if(filter==="new"&&allDone){
@@ -589,12 +648,12 @@ function showCheer(txt){
 function markCurrent(){
   if(deck.length===0)return;
   var c=cards[deck[pos]];
-  if(c.learned){
-    c.learned=false;saveCards();renderList();
+  if(c.learned&&filter!=="review"){
+    c.learned=false;c.lv=0;c.due=null;saveCards();renderList();renderReviewBtn();
     buildDeck(false);
   }else{
-    c.learned=true;saveCards();renderList();
-    showCheer(pickCheer("learned"));
+    c.learned=true;scheduleReview(c);saveCards();renderList();renderReviewBtn();
+    showCheer(pickCheer("learned")+" "+t("next_review",{d:SRS_DAYS[c.lv-1]}));
     buildDeck(false);
   }
 }
@@ -647,13 +706,13 @@ function pickQuiz(btn,txt,answer){
   btns.forEach(function(b){b.disabled=true;});
   var fb=$("qFb");
   if(txt===answer){
-    qCorrect++;
+    qCorrect++;if(cards[qOrder[qPos]].wrong)cards[qOrder[qPos]].wrong=Math.max(0,cards[qOrder[qPos]].wrong-1);saveCards();
     btn.classList.add("right");
     fb.innerHTML='<span class="good">'+t("correct_fb")+'</span>';
     $("qScore").textContent=t("report_correct")+" "+qCorrect;
     setTimeout(function(){qPos++;nextQuizQ();},450);
   }else{
-    qMistakes++;
+    qMistakes++;cards[qOrder[qPos]].wrong=(cards[qOrder[qPos]].wrong||0)+1;saveCards();
     btn.classList.add("wrong");
     btns.forEach(function(b){if(b._isAnswer)b.classList.add("right");});
     fb.innerHTML='<span class="cheerline">'+pickCheer("wrong")+'</span><br><span class="bad">'+t("wrong_fb",{a:answer})+'</span>';
@@ -666,6 +725,113 @@ function finishQuiz(){
   $("endScore").textContent=t("report_correct")+" "+qCorrect+" / "+qTotal;
   $("endDetail").innerHTML=t("report_correct")+"："+qCorrect+"<br>"+t("report_mistakes")+"："+qMistakes;
   var pct=qTotal>0?qCorrect/qTotal:0;
+  $("endTier").textContent=pct===1?t("finish_perfect"):(pct>=0.7?t("finish_good"):t("finish_keep"));
+  endQuoteIdx=pickQuoteIdx();
+  renderQuoteBox("endQuote",endQuoteIdx);
+  renderReport();
+}
+
+
+/* ---- weak-only quiz + listen loop ---- */
+function weakCards(){var a=[];cards.forEach(function(c,i){if(memLevel(c)==="weak")a.push(i);});return a;}
+function renderWeakBtn(){$("weakBtn").textContent=t("weak_btn",{n:weakCards().length});}
+function startWeakQuiz(){
+  var pool=weakCards();
+  if(pool.length<4){$("quizMsg").textContent=t("quiz_need_more");return;}
+  $("quizMsg").textContent="";
+  qPool=pool;qOrder=shuffle(pool.slice());
+  qTotal=Math.min(10,qOrder.length);
+  qPos=0;qCorrect=0;qMistakes=0;
+  showView("quiz");nextQuizQ();
+}
+var listening=false,listenIdx=0,listenTimer=null;
+function listenStep(){
+  if(!listening)return;
+  if(cards.length===0){stopListen();return;}
+  var c=cards[listenIdx%cards.length];
+  $("listenMsg").textContent=t("listen_now",{w:c.w});
+  speak(c.w);
+  listenTimer=setTimeout(function(){
+    if(!listening)return;
+    speak(c.m);
+    listenTimer=setTimeout(function(){listenIdx++;listenStep();},2200);
+  },1800);
+}
+function startListen(){
+  if(cards.length===0)return;
+  listening=true;listenIdx=0;
+  $("listenBtn").textContent=t("listen_stop");
+  listenStep();
+}
+function stopListen(){
+  listening=false;
+  if(listenTimer)clearTimeout(listenTimer);
+  try{window.speechSynthesis.cancel();}catch(e){}
+  $("listenBtn").textContent=t("listen_btn");
+  $("listenMsg").textContent="";
+}
+/* ---- spelling test ---- */
+var sOrder=[],sPos=0,sCorrect=0,sMistakes=0,sTotal=0,sAnswered=false,sHintN=0,sMode="spell";
+function startSpell(mode){
+  sMode=mode||"spell";
+  var pool=[];for(var i=0;i<cards.length;i++)if(!cards[i].learned)pool.push(i);
+  if(pool.length<1){$("quizMsg").textContent=t("quiz_need_more");return;}
+  $("quizMsg").textContent="";
+  sOrder=shuffle(pool.slice());sTotal=Math.min(10,sOrder.length);
+  sPos=0;sCorrect=0;sMistakes=0;
+  showView("spell");nextSpellQ();
+}
+function nextSpellQ(){
+  if(sPos>=sTotal){finishSpell();return;}
+  sAnswered=false;sHintN=0;
+  var card=cards[sOrder[sPos]];
+  if(sMode==="dict"){
+    $("sMean").textContent="🎤";
+    $("sAsk").textContent=t("dict_ask");
+    setTimeout(function(){speak(card.w);},300);
+  }else{
+    $("sMean").textContent=card.m;
+    $("sAsk").textContent=t("spell_ask",{m:card.m});
+  }
+  $("sHint").textContent="";
+  $("sFb").innerHTML="";
+  $("sInput").value="";
+  $("sProg").textContent=t("quiz_progress",{a:sPos+1,b:sTotal});
+  $("sScore").textContent=t("report_correct")+" "+sCorrect;
+  setTimeout(function(){$("sInput").focus();},50);
+}
+function checkSpell(){
+  if(sAnswered)return;
+  var card=cards[sOrder[sPos]];
+  var ans=$("sInput").value.trim().toLowerCase().replace(/\s+/g," ");
+  if(!ans)return;
+  sAnswered=true;
+  var fb=$("sFb");
+  if(ans===card.w.toLowerCase()){
+    sCorrect++;
+    fb.innerHTML='<span class="good">'+t("correct_fb")+'</span>';
+    $("sScore").textContent=t("report_correct")+" "+sCorrect;
+    setTimeout(function(){sPos++;nextSpellQ();},600);
+  }else{
+    sMistakes++;card.wrong=(card.wrong||0)+1;saveCards();
+    fb.innerHTML='<span class="cheerline">'+pickCheer("wrong")+'</span><br><span class="bad">'+t("wrong_fb",{a:card.w})+'</span>';
+    setTimeout(function(){sPos++;nextSpellQ();},1600);
+  }
+}
+function spellHint(){
+  var card=cards[sOrder[sPos]];
+  sHintN=Math.min(sHintN+1,card.w.length);
+  var out="";
+  for(var i=0;i<card.w.length;i++){out+=(i<sHintN||card.w[i]===" ")?card.w[i]:"_";}
+  $("sHint").textContent=out;
+}
+function finishSpell(){
+  qCorrect=sCorrect;qMistakes=sMistakes;qTotal=sTotal;
+  reportKind="quiz";
+  showView("end");
+  $("endScore").textContent=t("report_correct")+" "+sCorrect+" / "+sTotal;
+  $("endDetail").innerHTML=t("report_correct")+"："+sCorrect+"<br>"+t("report_mistakes")+"："+sMistakes;
+  var pct=sTotal>0?sCorrect/sTotal:0;
   $("endTier").textContent=pct===1?t("finish_perfect"):(pct>=0.7?t("finish_good"):t("finish_keep"));
   endQuoteIdx=pickQuoteIdx();
   renderQuoteBox("endQuote",endQuoteIdx);
@@ -880,7 +1046,17 @@ $("addBtn").addEventListener("click",function(){addCard();});
 $("inWord").addEventListener("keydown",function(e){if(e.key==="Enter"){$("inMean").focus();}});
 $("inMean").addEventListener("keydown",function(e){if(e.key==="Enter"){addCard();}});
 $("studyBtn").addEventListener("click",function(){buildDeck(true);showView("study");});
+$("reviewBtn").addEventListener("click",function(){filter="review";buildDeck(true);showView("study");});
 $("quizBtn").addEventListener("click",function(){startQuiz();});
+$("spellBtn").addEventListener("click",function(){startSpell();});
+$("weakBtn").addEventListener("click",function(){startWeakQuiz();});
+$("listenBtn").addEventListener("click",function(){listening?stopListen():startListen();});
+$("spellHomeBtn").addEventListener("click",function(){renderList();showView("home");});
+$("sCheckBtn").addEventListener("click",function(){checkSpell();});
+$("sHintBtn").addEventListener("click",function(){spellHint();});
+$("sReplayBtn").addEventListener("click",function(){speak(cards[sOrder[sPos]].w);});
+$("dictBtn").addEventListener("click",function(){startSpell("dict");});
+$("sInput").addEventListener("keydown",function(e){if(e.key==="Enter")checkSpell();});
 $("studyHomeBtn").addEventListener("click",function(){renderList();showView("home");});
 $("quizHomeBtn").addEventListener("click",function(){renderList();showView("home");});
 $("endHomeBtn").addEventListener("click",function(){renderList();showView("home");});
