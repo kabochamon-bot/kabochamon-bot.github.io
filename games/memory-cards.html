@@ -141,50 +141,50 @@ max-width: 92vw; text-align: center;
 </div>
 <h2 data-ja="テスト">テスト</h2>
 <div class="btn-row test-btn-row">
-<button class="btn-green" id="btnTestPicture">🖼️ 絵だけテスト</button>
-<button class="btn-blue" id="btnTestFill">🧩 穴埋めテスト</button>
-<button class="btn-sub" id="btnTestOrder">🔢 順序テスト</button>
+<button class="btn-green" id="btnTestPicture" data-ja="🖼️ 絵だけテスト">🖼️ 絵だけテスト</button>
+<button class="btn-blue" id="btnTestFill" data-ja="🧩 穴埋めテスト">🧩 穴埋めテスト</button>
+<button class="btn-sub" id="btnTestOrder" data-ja="🔢 順序テスト">🔢 順序テスト</button>
 </div>
-<p class="hint-text" style="margin:-4px 0 10px;">絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。</p>
+<p class="hint-text" style="margin:-4px 0 10px;" data-ja="絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。">絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。</p>
 <h2 data-ja="AIに絵を作ってもらう">AIに絵を作ってもらう</h2>
 <div class="panel">
-<p class="hint-text" style="margin-bottom:10px;">覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。</p>
+<p class="hint-text" style="margin-bottom:10px;" data-ja="覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。">覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。</p>
 <p class="summary-line" style="font-size:.95rem;">
 1. 下のボタンでプロンプトをコピー<br>
 2. AIに写真とプロンプトを貼る（複数枚は覚えたい順番に）<br>
 3. 自分の絵のアイデアがあれば、一番下の「My idea:」に書く<br>
 4. できた絵を「新しいカードを作る」で取り込む
 </p>
-<p class="hint-text" style="margin:8px 0 10px;">写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。</p>
+<p class="hint-text" style="margin:8px 0 10px;" data-ja="写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。">写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。</p>
 <div class="btn-row">
 <button class="btn-main" id="btnCopyPrompt" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;" data-ja="プロンプトをコピー">プロンプトをコピー</button>
 <p id="copyStatus" style="margin-top:10px;font-weight:bold;color:#2e7d32;min-height:1.4em;"></p>
 </div>
 <details id="promptDetails" style="margin-top:10px;">
-<summary style="font-weight:bold;color:#b56a12;cursor:pointer;">プロンプトの中身を見る</summary>
+<summary style="font-weight:bold;color:#b56a12;cursor:pointer;" data-ja="プロンプトの中身を見る">プロンプトの中身を見る</summary>
 <pre id="promptView" style="white-space:pre-wrap;word-break:break-word;font-size:.8rem;line-height:1.6;margin-top:8px;background:#fffdf6;border:2px dashed #e8cf9e;border-radius:12px;padding:12px;"></pre>
 </details>
 </div>
 <h2 data-ja="パックのやり取り">パックのやり取り</h2>
 <div class="panel">
-<p class="hint-text" style="margin-bottom:10px;">先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。</p>
+<p class="hint-text" style="margin-bottom:10px;" data-ja="先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。">先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。</p>
 <div class="btn-row">
-<button class="btn-main" id="btnSharePack">📤 友達に送る</button>
+<button class="btn-main" id="btnSharePack" data-ja="📤 友達に送る">📤 友達に送る</button>
 </div>
 <div class="btn-row">
 <button class="btn-green" id="btnImportPack" data-ja="パックを取り込む">パックを取り込む</button>
 <button class="btn-blue" id="btnExportPack" data-ja="自分のカードを書き出す">自分のカードを書き出す</button>
 </div>
 <div class="btn-row">
-<button class="btn-sub" id="btnCopyShareGuide">友達への説明文をコピー</button>
+<button class="btn-sub" id="btnCopyShareGuide" data-ja="友達への説明文をコピー">友達への説明文をコピー</button>
 </div>
 <details style="margin-top:10px;">
-<summary style="font-weight:bold;color:#b56a12;cursor:pointer;">友達に送るとき・もらったとき</summary>
+<summary style="font-weight:bold;color:#b56a12;cursor:pointer;" data-ja="友達に送るとき・もらったとき">友達に送るとき・もらったとき</summary>
 <p class="summary-line" style="font-size:.95rem;margin-top:8px;">
-<b>送る側</b><br>
+<b data-ja="送る側">送る側</b><br>
 1. 「📤 友達に送る」を押して、送りたい相手を選ぶ（テレグラムが一番確実だよ）<br>
 2. 「友達への説明文をコピー」で説明文も一緒に送ると、相手が迷わないよ<br><br>
-<b>もらった側</b><br>
+<b data-ja="もらった側">もらった側</b><br>
 1. ファイル（memory-cards-pack…）を<b>軽く1回タップ</b>してダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）<br>
 2. このページを開く<br>
 3. 「パックを取り込む」を押して、ダウンロードしたファイルを選ぶ
@@ -199,8 +199,8 @@ max-width: 92vw; text-align: center;
 </div>
 <h2 data-ja="QRコードを作る">QRコードを作る</h2>
 <div class="panel">
-<p class="hint-text" style="margin-bottom:10px;">このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。</p>
-<label for="qrPackUrl">パックのURL（空欄ならこのページのQR）</label>
+<p class="hint-text" style="margin-bottom:10px;" data-ja="このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。">このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。</p>
+<label for="qrPackUrl" data-ja="パックのURL（空欄ならこのページのQR）">パックのURL（空欄ならこのページのQR）</label>
 <input type="text" id="qrPackUrl" placeholder="https://kabochamon.com/packs/xxx.json">
 <div class="btn-row" style="margin-top:12px;">
 <button class="btn-main" id="btnMakeQr">QRコードを作る</button>
@@ -231,7 +231,7 @@ max-width: 92vw; text-align: center;
 <button class="btn-sub" id="btnMoreHint" data-ja="まだ…ヒントを見る">まだ…ヒントを見る</button>
 </div>
 <div class="btn-row">
-<button class="btn-sub" id="btnEditCard">✏️ このカードを編集</button>
+<button class="btn-sub" id="btnEditCard" data-ja="✏️ このカードを編集">✏️ このカードを編集</button>
 </div>
 <div class="btn-row">
 <button class="btn-sub" id="btnBackHome" data-ja="← 一覧に戻る">← 一覧に戻る</button>
@@ -255,7 +255,7 @@ max-width: 92vw; text-align: center;
 
 <!-- カードメーカー -->
 <div id="viewMaker" class="hidden">
-<h2 id="makerHeading">新しいカードを作る</h2>
+<h2 id="makerHeading" data-ja="新しいカードを作る">新しいカードを作る</h2>
 <div class="panel">
 <label for="mkTitle" data-ja="タイトル">タイトル</label>
 <input type="text" id="mkTitle" placeholder="例：歴史 第3章 まとめ">
@@ -266,7 +266,7 @@ max-width: 92vw; text-align: center;
 <textarea id="mkHint" placeholder="例：4つの鍵＝人・心・時・所に応じる"></textarea>
 <label for="mkSummary" data-ja="3. 要約（自分の言葉で書こう）">3. 要約（自分の言葉で書こう）</label>
 <textarea id="mkSummary" placeholder="コピペではなく、自分の言葉で短く書いてね"></textarea>
-<p class="hint-text">書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。</p>
+<p class="hint-text" data-ja="書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。">書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。</p>
 <div class="btn-row">
 <button class="btn-sub" id="btnSummarySelf" data-ja="✏️ 自分で書く">✏️ 自分で書く</button>
 <button class="btn-sub" id="btnSummaryFill" data-ja="🧩 穴埋めで選ぶ">🧩 穴埋めで選ぶ</button>
@@ -275,7 +275,7 @@ max-width: 92vw; text-align: center;
 <div class="fill-box hidden" id="summaryFillBox"></div>
 <label for="mkFull" data-ja="4. 全文（ペーストOK）">4. 全文（ペーストOK）</label>
 <textarea id="mkFull" placeholder="覚えたい文章を貼ってね" style="min-height:130px;"></textarea>
-<p class="hint-text">長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。</p>
+<p class="hint-text" data-ja="長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。">長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。</p>
 <div class="btn-row" style="margin-top:14px;">
 <button class="btn-main" id="btnSaveCard" data-ja="カードを保存">カードを保存</button>
 <button class="btn-sub" id="btnSplitSave" data-ja="段落ごとに分けて作る">段落ごとに分けて作る</button>
@@ -383,7 +383,7 @@ return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g
 function levelBadge(c) {
 if (isMastered(c)) return '<span class="badge mastered">🌟 定着</span>';
 if (c.interval >= 30 && c.level === 3) return '<span class="badge lv3">長期定着に挑戦中</span>';
-if (c.level === null) return '<span class="badge">未学習</span>';
+if (c.level === null) return '<span class="badge" data-ja="未学習">未学習</span>';
 const names = ["Lv.0 全文を見た", "Lv.1 要約で", "Lv.2 ヒントで", "Lv.3 絵だけで"];
 return '<span class="badge lv' + c.level + '">' + names[c.level] + "</span>";
 }
@@ -472,9 +472,9 @@ function renderStage() {
 const c = cards[studyIndex];
 $("stageLabel").textContent = STAGE_NAMES[stage];
 let html = "";
-if (stage >= 2) html += '<div class="reveal-box"><span class="tag">絵のヒント</span>' + esc(c.hint || "（ヒントなし）") + "</div>";
-if (stage >= 3) html += '<div class="reveal-box"><span class="tag">要約</span>' + esc(c.summary || "（要約なし）") + "</div>";
-if (stage >= 4) html += '<div class="reveal-box"><span class="tag">全文</span>' + esc(c.full || "") + "</div>";
+if (stage >= 2) html += '<div class="reveal-box"><span class="tag" data-ja="絵のヒント">絵のヒント</span>' + esc(c.hint || "（ヒントなし）") + "</div>";
+if (stage >= 3) html += '<div class="reveal-box"><span class="tag" data-ja="要約">要約</span>' + esc(c.summary || "（要約なし）") + "</div>";
+if (stage >= 4) html += '<div class="reveal-box"><span class="tag" data-ja="全文">全文</span>' + esc(c.full || "") + "</div>";
 $("revealArea").innerHTML = html;
 $("btnMoreHint").disabled = stage >= 4;
 $("btnMoreHint").textContent = stage >= 4? "全文まで開いたよ": "まだ…ヒントを見る";
@@ -789,7 +789,7 @@ $("btnMakeQr").addEventListener("click", () => {
   $("qrArea").innerHTML =
     '<canvas id="qrCanvas" width="' + size + '" height="' + size + '" style="width:240px;height:240px;margin:8px auto;display:block;background:#fff;"></canvas>' +
     '<p class="hint-text">' + esc(target) + "</p>" +
-    '<div class="btn-row" style="margin-top:10px;"><button class="btn-blue" id="btnQrDownload">QR画像を保存</button></div>';
+    '<div class="btn-row" style="margin-top:10px;"><button class="btn-blue" id="btnQrDownload" data-ja="QR画像を保存">QR画像を保存</button></div>';
   const ctx = $("qrCanvas").getContext("2d");
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
   ctx.fillStyle = "#000000";
@@ -1250,7 +1250,7 @@ $("btnTestPicture").addEventListener("click",()=>startTest("picture"));
 $("btnTestFill").addEventListener("click",()=>startTest("fill"));
 $("btnTestOrder").addEventListener("click",()=>startTest("order"));
 
-const I18N={"記憶絵カード": {"en": "Memory Picture Cards", "km": "កាតរូបភាពជំនួយការចងចាំ", "zh": "图像记忆卡"}, "絵を見て思い出そう。ヒントは少しずつ開くよ。": {"en": "Look at the picture and remember. Hints open little by little.", "km": "តោះ មើលរូបភាព ហើយព្យាយាមនឹកឃើញឡើងវិញ។ ពាក្យគន្លឹះនឹងបង្ហាញបន្តិចម្តងៗ។", "zh": "看看图片，试着回忆吧！提示会一点一点地显示出来。"}, "今日の復習": {"en": "Today's review", "km": "ការរំឭកមេរៀនថ្ងៃនេះ", "zh": "今日复习"}, "カード一覧": {"en": "Card list", "km": "បញ្ជីកាត", "zh": "卡片列表"}, "＋ 新しいカードを作る": {"en": "+ Make a new card", "km": "+ បង្កើតកាតថ្មី", "zh": "+ 新建卡片"}, "テスト": {"en": "Test", "km": "តេស្ត", "zh": "测试"}, "AIに絵を作ってもらう": {"en": "Let AI make the picture", "km": "ឱ្យ AI បង្កើតរូបភាព", "zh": "让 AI 生成图片"}, "プロンプトをコピー": {"en": "Copy the prompt", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ AI", "zh": "复制提示词"}, "パックのやり取り": {"en": "Sharing packs", "km": "ការចែករំលែកកញ្ចប់កាត", "zh": "卡包共享"}, "パックを取り込む": {"en": "Import a pack", "km": "នាំចូលកញ្ចប់កាត", "zh": "导入卡包"}, "自分のカードを書き出す": {"en": "Export my cards", "km": "នាំចេញកាតរបស់ខ្ញុំ", "zh": "导出我的卡片"}, "記録ごとバックアップ": {"en": "Back up with records", "km": "បម្រុងទុកទាំងកាត និងកំណត់ត្រាការសិក្សា", "zh": "备份卡片及学习记录"}, "バックアップから復元": {"en": "Restore from backup", "km": "ស្ដារទិន្នន័យពីឯកសារបម្រុងទុក", "zh": "从备份恢复"}, "QRコードを作る": {"en": "Make a QR code", "km": "បង្កើតកូដ QR", "zh": "生成二维码"}, "先生に送る せいせきカード": {"en": "Report card for teacher", "km": "កាតលទ្ធផលសិក្សាសម្រាប់ផ្ញើជូនគ្រូ", "zh": "发送给老师的学习成绩卡"}, "なまえ": {"en": "Name", "km": "ឈ្មោះ", "zh": "姓名"}, "コピーする": {"en": "Copy", "km": "ចម្លង", "zh": "复制"}, "画像で保存": {"en": "Save as image", "km": "រក្សាទុកជារូបភាព", "zh": "保存为图片"}, "思い出せた！": {"en": "I remembered!", "km": "ខ្ញុំនឹកឃើញហើយ!", "zh": "我想起来啦！"}, "まだ…ヒントを見る": {"en": "Not yet... see a hint", "km": "មិនទាន់នឹកឃើញទេ… មើលពាក្យគន្លឹះ", "zh": "还没想起来……看看提示"}, "← 一覧に戻る": {"en": "Back to list", "km": "← ត្រឡប់ទៅបញ្ជីកាត", "zh": "← 返回卡片列表"}, "タイトル": {"en": "Title", "km": "ចំណងជើង", "zh": "标题"}, "1. 絵を取り込む": {"en": "1. Import the picture", "km": "1. នាំចូលរូបភាព", "zh": "1. 导入图片"}, "2. 絵のヒント（シンボルの意味・キーワード）": {"en": "2. Picture hint (symbol meanings, keywords)", "km": "2. ពាក្យគន្លឹះក្នុងរូបភាព (អត្ថន័យនៃនិមិត្តសញ្ញា និងពាក្យសំខាន់ៗ)", "zh": "2. 图片提示（符号含义及关键词）"}, "3. 要約（自分の言葉で書こう）": {"en": "3. Summary (in your own words)", "km": "3. សេចក្តីសង្ខេប (សរសេរដោយប្រើពាក្យសម្ដីផ្ទាល់ខ្លួន)", "zh": "3. 内容摘要（试着用自己的话来写）"}, "✏️ 自分で書く": {"en": "✏️ Write it myself", "km": "✏️ សរសេរដោយខ្លួនឯង", "zh": "✏️ 自己写"}, "🧩 穴埋めで選ぶ": {"en": "🧩 Choose to fill blanks", "km": "🧩 ជ្រើសរើសចម្លើយបំពេញចន្លោះ", "zh": "🧩 选择答案填空"}, "4. 全文（ペーストOK）": {"en": "4. Full text (paste OK)", "km": "4. អត្ថបទទាំងស្រុង (អាចបិទភ្ជាប់បាន)", "zh": "4. 全文（支持粘贴）"}, "カードを保存": {"en": "Save the card", "km": "រក្សាទុកកាត", "zh": "保存卡片"}, "段落ごとに分けて作る": {"en": "Make by paragraph", "km": "បង្កើតកាតដាច់ដោយឡែកតាមកថាខណ្ឌនីមួយៗ", "zh": "按段落分别创建卡片"}, "このカードを削除": {"en": "Delete this card", "km": "លុបកាតនេះ", "zh": "删除此卡片"}, "つぎへ": {"en": "Next", "km": "បន្ទាប់", "zh": "下一题"}, "パスワードを入れてね": {"en": "Enter the password", "km": "សូមបញ្ចូលពាក្យសម្ងាត់", "zh": "请输入密码"}, "開く": {"en": "Open", "km": "បើក", "zh": "打开"}, "記録はこの端末の中だけに残るよ。": {"en": "Records stay only on this device.", "km": "កំណត់ត្រាការសិក្សារបស់អ្នកត្រូវបានរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។", "zh": "你的学习记录只会保存在这台设备上哦。"}};
+const I18N={"記憶絵カード": {"en": "Memory Picture Cards", "km": "កាតរូបភាពជំនួយការចងចាំ", "zh": "图像记忆卡"}, "絵を見て思い出そう。ヒントは少しずつ開くよ。": {"en": "Look at the picture and remember. Hints open little by little.", "km": "តោះ មើលរូបភាព ហើយព្យាយាមនឹកឃើញឡើងវិញ។ ពាក្យគន្លឹះនឹងបង្ហាញបន្តិចម្តងៗ។", "zh": "看看图片，试着回忆吧！提示会一点一点地显示出来。"}, "今日の復習": {"en": "Today's review", "km": "ការរំឭកមេរៀនថ្ងៃនេះ", "zh": "今日复习"}, "カード一覧": {"en": "Card list", "km": "បញ្ជីកាត", "zh": "卡片列表"}, "＋ 新しいカードを作る": {"en": "+ Make a new card", "km": "+ បង្កើតកាតថ្មី", "zh": "+ 新建卡片"}, "テスト": {"en": "Test", "km": "តេស្ត", "zh": "测试"}, "AIに絵を作ってもらう": {"en": "Let AI make the picture", "km": "ឱ្យ AI បង្កើតរូបភាព", "zh": "让 AI 生成图片"}, "プロンプトをコピー": {"en": "Copy the prompt", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ AI", "zh": "复制提示词"}, "パックのやり取り": {"en": "Sharing packs", "km": "ការចែករំលែកកញ្ចប់កាត", "zh": "卡包共享"}, "パックを取り込む": {"en": "Import a pack", "km": "នាំចូលកញ្ចប់កាត", "zh": "导入卡包"}, "自分のカードを書き出す": {"en": "Export my cards", "km": "នាំចេញកាតរបស់ខ្ញុំ", "zh": "导出我的卡片"}, "記録ごとバックアップ": {"en": "Back up with records", "km": "បម្រុងទុកទាំងកាត និងកំណត់ត្រាការសិក្សា", "zh": "备份卡片及学习记录"}, "バックアップから復元": {"en": "Restore from backup", "km": "ស្ដារទិន្នន័យពីឯកសារបម្រុងទុក", "zh": "从备份恢复"}, "QRコードを作る": {"en": "Make a QR code", "km": "បង្កើតកូដ QR", "zh": "生成二维码"}, "先生に送る せいせきカード": {"en": "Report card for teacher", "km": "កាតលទ្ធផលសិក្សាសម្រាប់ផ្ញើជូនគ្រូ", "zh": "发送给老师的学习成绩卡"}, "なまえ": {"en": "Name", "km": "ឈ្មោះ", "zh": "姓名"}, "コピーする": {"en": "Copy", "km": "ចម្លង", "zh": "复制"}, "画像で保存": {"en": "Save as image", "km": "រក្សាទុកជារូបភាព", "zh": "保存为图片"}, "思い出せた！": {"en": "I remembered!", "km": "ខ្ញុំនឹកឃើញហើយ!", "zh": "我想起来啦！"}, "まだ…ヒントを見る": {"en": "Not yet... see a hint", "km": "មិនទាន់នឹកឃើញទេ… មើលពាក្យគន្លឹះ", "zh": "还没想起来……看看提示"}, "← 一覧に戻る": {"en": "Back to list", "km": "← ត្រឡប់ទៅបញ្ជីកាត", "zh": "← 返回卡片列表"}, "タイトル": {"en": "Title", "km": "ចំណងជើង", "zh": "标题"}, "1. 絵を取り込む": {"en": "1. Import the picture", "km": "1. នាំចូលរូបភាព", "zh": "1. 导入图片"}, "2. 絵のヒント（シンボルの意味・キーワード）": {"en": "2. Picture hint (symbol meanings, keywords)", "km": "2. ពាក្យគន្លឹះក្នុងរូបភាព (អត្ថន័យនៃនិមិត្តសញ្ញា និងពាក្យសំខាន់ៗ)", "zh": "2. 图片提示（符号含义及关键词）"}, "3. 要約（自分の言葉で書こう）": {"en": "3. Summary (in your own words)", "km": "3. សេចក្តីសង្ខេប (សរសេរដោយប្រើពាក្យសម្ដីផ្ទាល់ខ្លួន)", "zh": "3. 内容摘要（试着用自己的话来写）"}, "✏️ 自分で書く": {"en": "✏️ Write it myself", "km": "✏️ សរសេរដោយខ្លួនឯង", "zh": "✏️ 自己写"}, "🧩 穴埋めで選ぶ": {"en": "🧩 Choose to fill blanks", "km": "🧩 ជ្រើសរើសចម្លើយបំពេញចន្លោះ", "zh": "🧩 选择答案填空"}, "4. 全文（ペーストOK）": {"en": "4. Full text (paste OK)", "km": "4. អត្ថបទទាំងស្រុង (អាចបិទភ្ជាប់បាន)", "zh": "4. 全文（支持粘贴）"}, "カードを保存": {"en": "Save the card", "km": "រក្សាទុកកាត", "zh": "保存卡片"}, "段落ごとに分けて作る": {"en": "Make by paragraph", "km": "បង្កើតកាតដាច់ដោយឡែកតាមកថាខណ្ឌនីមួយៗ", "zh": "按段落分别创建卡片"}, "このカードを削除": {"en": "Delete this card", "km": "លុបកាតនេះ", "zh": "删除此卡片"}, "つぎへ": {"en": "Next", "km": "បន្ទាប់", "zh": "下一题"}, "パスワードを入れてね": {"en": "Enter the password", "km": "សូមបញ្ចូលពាក្យសម្ងាត់", "zh": "请输入密码"}, "開く": {"en": "Open", "km": "បើក", "zh": "打开"}, "記録はこの端末の中だけに残るよ。": {"en": "Records stay only on this device.", "km": "កំណត់ត្រាការសិក្សារបស់អ្នកត្រូវបានរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។", "zh": "你的学习记录只会保存在这台设备上哦。"}, "🖼️ 絵だけテスト": {"en": "🖼️ Picture-only test", "km": "🖼️ តេស្តដោយមើលតែរូបភាព", "zh": "🖼️ 看图回忆测试"}, "🧩 穴埋めテスト": {"en": "🧩 Fill-in test", "km": "🧩 តេស្តបំពេញចន្លោះ", "zh": "🧩 填空测试"}, "🔢 順序テスト": {"en": "🔢 Order test", "km": "🔢 តេស្តរៀបតាមលំដាប់", "zh": "🔢 排序测试"}, "絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。": {"en": "Picture-only test results also go into your review schedule. The order test works on cards with 3 or more hint lines.", "km": "លទ្ធផលនៃតេស្តដោយមើលតែរូបភាព ក៏ត្រូវបានយកមកគិតក្នុងការកំណត់កាលវិភាគរំឭកមេរៀន (ផ្អែកលើខ្សែកោងនៃការភ្លេច) ផងដែរ។ អ្នកអាចធ្វើតេស្តរៀបតាមលំដាប់លើកាតដែលមានពាក្យគន្លឹះចាប់ពី ៣ បន្ទាត់ឡើងទៅ។", "zh": "看图回忆测试的结果也会计入基于遗忘曲线制定的复习计划。有3行或更多提示的卡片可以进行排序测试。"}, "覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。": {"en": "Take a photo of the page you want to learn, give it to AI with the prompt, and it makes a memory picture.", "km": "ថតរូបទំព័រដែលអ្នកចង់ចងចាំ រួចផ្ញើទៅ AI ជាមួយសេចក្តីណែនាំ។ AI នឹងបង្កើតរូបភាពជំនួយការចងចាំឱ្យអ្នក។", "zh": "把想记住的那一页拍下来，连同提示词一起发给 AI，它就会帮你生成记忆图。"}, "1. 下のボタンでプロンプトをコピー": {"en": "1. Copy the prompt with the button below", "km": "1. ចុចប៊ូតុងខាងក្រោមដើម្បីចម្លងសេចក្តីណែនាំ", "zh": "1. 点击下方按钮，复制提示词"}, "2. AIに写真とプロンプトを貼る（複数枚は覚えたい順番に）": {"en": "2. Paste the photo and prompt into AI (multiple photos in learning order)", "km": "2. បញ្ចូលរូបថត និងសេចក្តីណែនាំទៅក្នុង AI (បើមានរូបថតច្រើន សូមរៀបតាមលំដាប់ដែលអ្នកចង់ចងចាំ)", "zh": "2. 将照片和提示词发送给 AI（如果有多张照片，请按想记忆的顺序排列）"}, "3. 自分の絵のアイデアがあれば、一番下の「My idea:」に書く": {"en": "3. If you have your own picture idea, write it under \"My idea:\" at the bottom", "km": "3. បើអ្នកមានគំនិតផ្ទាល់ខ្លួនអំពីរូបភាព សូមសរសេរបន្ទាប់ពី «My idea:» នៅផ្នែកខាងក្រោមបំផុត", "zh": "3. 如果你对画面有自己的想法，就写在最下方的「My idea:」后面"}, "4. できた絵を「新しいカードを作る」で取り込む": {"en": "4. Import the finished picture with \"Make a new card\"", "km": "4. ចុច «បង្កើតកាតថ្មី» ដើម្បីនាំចូលរូបភាពដែលបានបង្កើតរួច", "zh": "4. 点击「新建卡片」，导入生成的图片"}, "写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。": {"en": "Marks on the photo also work. Circle = must include, × = remove, arrow = order, underline = keyword.", "km": "AI ក៏អាចយល់សញ្ញាសម្គាល់ដែលអ្នកគូសលើរូបថតដែរ។ រង្វង់ = ត្រូវតែបញ្ចូល, × = ដកចេញ, ព្រួញ = លំដាប់, បន្ទាត់ពីក្រោម = ពាក្យសំខាន់។", "zh": "AI 也能识别你在照片上做的标记。圆圈＝必须包含，×＝去掉，箭头＝顺序，下划线＝关键词。"}, "プロンプトの中身を見る": {"en": "See the prompt", "km": "មើលខ្លឹមសារនៃសេចក្តីណែនាំ", "zh": "查看提示词内容"}, "先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。": {"en": "Import packs made by teachers or friends. You can also pack your cards and pass them on.", "km": "អ្នកអាចនាំចូលកញ្ចប់កាតដែលគ្រូ ឬមិត្តភក្តិបានបង្កើត។ អ្នកក៏អាចប្រមូលកាតរបស់ខ្លួនជាកញ្ចប់ ដើម្បីចែករំលែកជាមួយអ្នកដទៃបានដែរ។", "zh": "你可以导入老师或朋友制作的卡包，也可以把自己的卡片打包分享给别人。"}, "📤 友達に送る": {"en": "📤 Send to a friend", "km": "📤 ផ្ញើទៅមិត្តភក្តិ", "zh": "📤 发送给好友"}, "友達への説明文をコピー": {"en": "Copy explanation for friend", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ផ្ញើទៅមិត្តភក្តិ", "zh": "复制发给好友的说明"}, "友達に送るとき・もらったとき": {"en": "When sending / receiving", "km": "ពេលផ្ញើទៅមិត្តភក្តិ ឬទទួលពីមិត្តភក្តិ", "zh": "发送给好友或接收好友分享时"}, "送る側": {"en": "Sender", "km": "អ្នកផ្ញើ", "zh": "发送方"}, "もらった側": {"en": "Receiver", "km": "អ្នកទទួល", "zh": "接收方"}, "軽く1回タップしてダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）": {"en": "Tap lightly once to download (don't long-press. Outside Telegram it may not open)", "km": "ចុចតែម្តងដើម្បីទាញយក (កុំចុចឱ្យជាប់យូរ។ បើប្រើកម្មវិធីផ្សេងពី Telegram អ្នកអាចនឹងបើកមិនបាន)។", "zh": "轻点一下即可下载（不要长按。在 Telegram 以外的应用中可能无法打开）。"}, "このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。": {"en": "Make a QR that opens this page. Enter a pack URL on the site, and scanning imports it.", "km": "អ្នកអាចបង្កើតកូដ QR សម្រាប់បើកទំព័រនេះ។ បើអ្នកបញ្ចូលតំណ URL នៃកញ្ចប់កាតដែលបានដាក់នៅលើគេហទំព័រ អ្នកគ្រាន់តែស្កេនកូដ QR នោះ ក៏អាចនាំចូលកញ្ចប់កាតបានដែរ។", "zh": "你可以生成用于打开本页面的二维码。如果输入已上传到网站的卡包链接，就能生成扫码即可导入卡包的二维码。"}, "パックのURL（空欄ならこのページのQR）": {"en": "Pack URL (blank = this page's QR)", "km": "URL នៃកញ្ចប់កាត (បើទុកចន្លោះនេះឱ្យទទេ នឹងបង្កើតកូដ QR សម្រាប់ទំព័រនេះ)", "zh": "卡包链接（留空则生成本页二维码）"}, "QR画像を保存": {"en": "Save QR image", "km": "រក្សាទុករូបភាពកូដ QR", "zh": "保存二维码图片"}, "✏️ このカードを編集": {"en": "✏️ Edit this card", "km": "✏️ កែសម្រួលកាតនេះ", "zh": "✏️ 编辑这张卡片"}, "新しいカードを作る": {"en": "Make a new card", "km": "បង្កើតកាតថ្មី", "zh": "新建卡片"}, "書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。": {"en": "Writing tip: 1) Who did what 2) Why / what happened. In 1-2 sentences.", "km": "គន្លឹះក្នុងការសរសេរ៖ ① អ្នកណាបានធ្វើអ្វី? ② ហេតុអ្វី? លទ្ធផលយ៉ាងណា? សរសេរចំណុចទាំងពីរនេះក្នុង ១–២ ប្រយោគ។", "zh": "写作小技巧：① 谁做了什么？② 为什么？结果如何？用1～2句话写清楚这两点。"}, "長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。": {"en": "For long texts, separate paragraphs with blank lines to make multiple cards. One picture, one idea.", "km": "បើអត្ថបទវែង សូមទុកមួយបន្ទាត់ទទេរវាងកថាខណ្ឌ។ បន្ទាប់មក ជ្រើស «បង្កើតតាមកថាខណ្ឌ» ដើម្បីបង្កើតកាតច្រើនសន្លឹក។ ជាគោលការណ៍ រូបភាពមួយគួរបង្ហាញគំនិតសំខាន់តែមួយ។", "zh": "如果文章较长，请用空行分隔段落，再选择「按段落创建」，就能生成多张卡片。原则上，一张图只表达一个核心观点。"}, "絵のヒント": {"en": "Picture hint", "km": "ពាក្យគន្លឹះសម្រាប់រូបភាព", "zh": "图片提示"}, "要約": {"en": "Summary", "km": "សេចក្តីសង្ខេប", "zh": "摘要"}, "全文": {"en": "Full text", "km": "អត្ថបទទាំងស្រុង", "zh": "全文"}, "（ヒントなし）": {"en": "(no hint)", "km": "(គ្មានពាក្យគន្លឹះ)", "zh": "（没有提示）"}, "（要約なし）": {"en": "(no summary)", "km": "(គ្មានសេចក្តីសង្ខេប)", "zh": "（没有摘要）"}, "未学習": {"en": "Not learned yet", "km": "មិនទាន់បានរៀន", "zh": "尚未学习"}, "今日の復習が○枚あるよ。いっしょにやろう！負けんばい！": {"en": "You have ○ cards to review today. Let's do it together! Overcome!", "km": "ថ្ងៃនេះមានកាតចំនួន ○ សន្លឹកដែលត្រូវរំឭកឡើងវិញ។ តោះរំឭកជាមួយគ្នា! តស៊ូតស៊ូ!", "zh": "今天还有○张卡片要复习。我们一起加油吧！绝不认输！"}, "今日の復習は終わり！よくがんばったね。": {"en": "Today's review is done! Great job.", "km": "ការរំឭកមេរៀនថ្ងៃនេះចប់ហើយ! អ្នកធ្វើបានល្អណាស់!", "zh": "今天的复习完成啦！你真棒！"}, "🌰 種をまこう": {"en": "🌰 Let's plant a seed", "km": "🌰 តោះសាបព្រោះគ្រាប់ពូជ!", "zh": "🌰 一起来播种吧！"}, "🌱 芽が出たよ": {"en": "🌱 A sprout came out", "km": "🌱 ចេញពន្លកហើយ!", "zh": "🌱 发芽啦！"}, "🌿 葉が増えたよ": {"en": "🌿 Leaves grew", "km": "🌿 មានស្លឹកកាន់តែច្រើនហើយ!", "zh": "🌿 长出更多叶子啦！"}, "🌸 花が咲いたよ": {"en": "🌸 A flower bloomed", "km": "🌸 ចេញផ្កាហើយ!", "zh": "🌸 开花啦！"}, "🌟 実がなったよ！": {"en": "🌟 It bore fruit!", "km": "🌟 ចេញផ្លែហើយ!", "zh": "🌟 结果啦！"}};
 function setLang(l){
   localStorage.setItem("memcards_lang",l);
   document.querySelectorAll("[data-ja]").forEach(el=>{
