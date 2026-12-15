@@ -129,6 +129,7 @@ max-width: 92vw; text-align: center;
 <p class="hint-text" style="margin:8px 0 10px;">写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。</p>
 <div class="btn-row">
 <button class="btn-main" id="btnCopyPrompt">プロンプトをコピー</button>
+<p id="copyStatus" style="margin-top:10px;font-weight:bold;color:#2e7d32;min-height:1.4em;"></p>
 </div>
 <details id="promptDetails" style="margin-top:10px;">
 <summary style="font-weight:bold;color:#b56a12;cursor:pointer;">プロンプトの中身を見る</summary>
@@ -897,6 +898,7 @@ $("btnCopyPrompt").addEventListener("click", async () => {
     ta.remove();
   }
   if (copied) {
+    $("copyStatus").textContent = "✓ コピーできたよ！AIに写真と一緒に貼ってね";
     toast("プロンプトをコピーしたよ。AIに写真と一緒に貼ってね");
   } else {
     // Fallback: open the prompt, select it all, and try the older copy path.
@@ -908,9 +910,8 @@ $("btnCopyPrompt").addEventListener("click", async () => {
     sel.addRange(range);
     let copied = false;
     try { copied = document.execCommand("copy"); } catch (err) {}
-    toast(copied
-      ? "プロンプトをコピーしたよ。AIに写真と一緒に貼ってね"
-      : "下のプロンプトを全部選択したよ。長押しでコピーしてね");
+    $("copyStatus").textContent = "下のプロンプトを全部選択したよ。長押しでコピーしてね";
+    toast("下のプロンプトを全部選択したよ。長押しでコピーしてね");
     $("promptView").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
