@@ -83,15 +83,22 @@ font-size:.95rem; opacity: 0; pointer-events: none; transition: opacity.3s; z-in
 max-width: 92vw; text-align: center;
 }
 .toast.show { opacity: 1;}
+
+.test-btn-row{flex-wrap:wrap;}
+.test-btn-row button{flex:1 1 30%;font-size:.95rem;line-height:1.35;}
+.choice-col{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+.choice-col button{width:100%;text-align:left;}
+.choice-col button.correct{background:#7fc96b;color:#fff;box-shadow:0 4px 0 #5aa348;opacity:1;}
+.choice-col button.wrong{background:#f6d9d4;color:#a33b2a;box-shadow:0 4px 0 #d9a89f;opacity:1;}
 </style>
 </head>
 <body>
 <div id="pwGate" style="position:fixed;inset:0;background:#fff8ec;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">
 <div style="font-size:2rem;">🌱</div>
-<h1 style="margin:0;">記憶絵カード</h1>
-<p style="margin:0;color:#8a6d3b;">パスワードを入れてね</p>
+<h1 style="margin:0;" data-ja="記憶絵カード">記憶絵カード</h1>
+<p style="margin:0;color:#8a6d3b;" data-ja="パスワードを入れてね">パスワードを入れてね</p>
 <input id="pwInput" type="password" autocomplete="off" style="font-size:1.2rem;padding:12px 16px;border:2px solid #e8cf9e;border-radius:12px;text-align:center;width:220px;">
-<button id="pwBtn" style="font-size:1.1rem;padding:12px 32px;border:none;border-radius:999px;background:#f59e0b;color:#fff;font-weight:bold;">開く</button>
+<button id="pwBtn" style="font-size:1.1rem;padding:12px 32px;border:none;border-radius:999px;background:#f59e0b;color:#fff;font-weight:bold;" data-ja="開く">開く</button>
 <p id="pwErr" style="margin:0;color:#c0392b;min-height:1.2em;"></p>
 </div>
 <script>
@@ -111,17 +118,35 @@ max-width: 92vw; text-align: center;
 </script>
 <div class="wrap">
 <h1>記憶絵カード</h1>
-<p class="subtitle">絵を見て思い出そう。ヒントは少しずつ開くよ。</p>
+<div style="text-align:center;margin:8px 0;">
+<button class="btn-sub" onclick="setLang('ja')">日本語</button>
+<button class="btn-sub" onclick="setLang('en')">English</button>
+<button class="btn-sub" onclick="setLang('km')">ភាសាខ្មែរ</button>
+<button class="btn-sub" onclick="setLang('zh')">中文</button>
+</div>
+<p class="subtitle" data-ja="絵を見て思い出そう。ヒントは少しずつ開くよ。">絵を見て思い出そう。ヒントは少しずつ開くよ。</p>
 
 <!-- ホーム -->
 <div id="viewHome">
 <div class="panel today" id="todayBox"></div>
-<h2>カード一覧</h2>
+<div class="panel" id="kaboPanel" style="text-align:center;">
+<div style="font-size:2.2rem;">🎃</div>
+<p id="kaboGuide" style="font-weight:bold;margin:6px 0;"></p>
+<p id="kaboGrowth" style="margin:6px 0;color:#8a6d3b;"></p>
+</div>
+<h2 data-ja="カード一覧">カード一覧</h2>
 <div class="card-list" id="cardList"></div>
 <div class="btn-row" style="margin-top:14px;">
-<button class="btn-main" id="btnOpenMaker">＋ 新しいカードを作る</button>
+<button class="btn-main" id="btnOpenMaker" data-ja="＋ 新しいカードを作る">＋ 新しいカードを作る</button>
 </div>
-<h2>AIに絵を作ってもらう</h2>
+<h2 data-ja="テスト">テスト</h2>
+<div class="btn-row test-btn-row">
+<button class="btn-green" id="btnTestPicture">🖼️ 絵だけテスト</button>
+<button class="btn-blue" id="btnTestFill">🧩 穴埋めテスト</button>
+<button class="btn-sub" id="btnTestOrder">🔢 順序テスト</button>
+</div>
+<p class="hint-text" style="margin:-4px 0 10px;">絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。</p>
+<h2 data-ja="AIに絵を作ってもらう">AIに絵を作ってもらう</h2>
 <div class="panel">
 <p class="hint-text" style="margin-bottom:10px;">覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。</p>
 <p class="summary-line" style="font-size:.95rem;">
@@ -132,7 +157,7 @@ max-width: 92vw; text-align: center;
 </p>
 <p class="hint-text" style="margin:8px 0 10px;">写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。</p>
 <div class="btn-row">
-<button class="btn-main" id="btnCopyPrompt" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;">プロンプトをコピー</button>
+<button class="btn-main" id="btnCopyPrompt" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;" data-ja="プロンプトをコピー">プロンプトをコピー</button>
 <p id="copyStatus" style="margin-top:10px;font-weight:bold;color:#2e7d32;min-height:1.4em;"></p>
 </div>
 <details id="promptDetails" style="margin-top:10px;">
@@ -140,15 +165,15 @@ max-width: 92vw; text-align: center;
 <pre id="promptView" style="white-space:pre-wrap;word-break:break-word;font-size:.8rem;line-height:1.6;margin-top:8px;background:#fffdf6;border:2px dashed #e8cf9e;border-radius:12px;padding:12px;"></pre>
 </details>
 </div>
-<h2>パックのやり取り</h2>
+<h2 data-ja="パックのやり取り">パックのやり取り</h2>
 <div class="panel">
 <p class="hint-text" style="margin-bottom:10px;">先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。</p>
 <div class="btn-row">
 <button class="btn-main" id="btnSharePack">📤 友達に送る</button>
 </div>
 <div class="btn-row">
-<button class="btn-green" id="btnImportPack">パックを取り込む</button>
-<button class="btn-blue" id="btnExportPack">自分のカードを書き出す</button>
+<button class="btn-green" id="btnImportPack" data-ja="パックを取り込む">パックを取り込む</button>
+<button class="btn-blue" id="btnExportPack" data-ja="自分のカードを書き出す">自分のカードを書き出す</button>
 </div>
 <div class="btn-row">
 <button class="btn-sub" id="btnCopyShareGuide">友達への説明文をコピー</button>
@@ -166,13 +191,13 @@ max-width: 92vw; text-align: center;
 </p>
 </details>
 <div class="btn-row">
-<button class="btn-sub" id="btnBackup">記録ごとバックアップ</button>
-<button class="btn-sub" id="btnRestore">バックアップから復元</button>
+<button class="btn-sub" id="btnBackup" data-ja="記録ごとバックアップ">記録ごとバックアップ</button>
+<button class="btn-sub" id="btnRestore" data-ja="バックアップから復元">バックアップから復元</button>
 </div>
 <input type="file" id="packFile" accept=".json,.txt,application/json,text/plain" class="hidden">
 <input type="file" id="backupFile" accept=".json,.txt,application/json,text/plain" class="hidden">
 </div>
-<h2>QRコードを作る</h2>
+<h2 data-ja="QRコードを作る">QRコードを作る</h2>
 <div class="panel">
 <p class="hint-text" style="margin-bottom:10px;">このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。</p>
 <label for="qrPackUrl">パックのURL（空欄ならこのページのQR）</label>
@@ -183,14 +208,14 @@ max-width: 92vw; text-align: center;
 <div id="qrArea" style="text-align:center;"></div>
 </div>
 
-<h2>先生に送る せいせきカード</h2>
+<h2 data-ja="先生に送る せいせきカード">先生に送る せいせきカード</h2>
 <div class="panel">
-<label for="nameInput">なまえ</label>
+<label for="nameInput" data-ja="なまえ">なまえ</label>
 <input type="text" id="nameInput" placeholder="なまえを書いてね" autocomplete="off">
 <p class="summary-line" id="reportSummary" style="margin-top:10px;"></p>
 <div class="btn-row" style="margin-top:10px;">
-<button class="btn-green" id="btnCopy">コピーする</button>
-<button class="btn-blue" id="btnSave">画像で保存</button>
+<button class="btn-green" id="btnCopy" data-ja="コピーする">コピーする</button>
+<button class="btn-blue" id="btnSave" data-ja="画像で保存">画像で保存</button>
 </div>
 </div>
 </div>
@@ -202,14 +227,29 @@ max-width: 92vw; text-align: center;
 <p class="stage-label" id="stageLabel"></p>
 <div id="revealArea"></div>
 <div class="btn-row">
-<button class="btn-main" id="btnRemembered">思い出せた！</button>
-<button class="btn-sub" id="btnMoreHint">まだ…ヒントを見る</button>
+<button class="btn-main" id="btnRemembered" data-ja="思い出せた！">思い出せた！</button>
+<button class="btn-sub" id="btnMoreHint" data-ja="まだ…ヒントを見る">まだ…ヒントを見る</button>
 </div>
 <div class="btn-row">
 <button class="btn-sub" id="btnEditCard">✏️ このカードを編集</button>
 </div>
 <div class="btn-row">
-<button class="btn-sub" id="btnBackHome">← 一覧に戻る</button>
+<button class="btn-sub" id="btnBackHome" data-ja="← 一覧に戻る">← 一覧に戻る</button>
+</div>
+</div>
+
+<!-- テスト -->
+<div id="viewTest" class="hidden">
+<h2 id="testTitle"></h2>
+<div class="panel">
+<img class="study-img" id="testImg" alt="テストの絵">
+<p class="stage-label" id="testQuestion"></p>
+<div id="testArea"></div>
+<p id="testResult" style="font-weight:bold;min-height:1.4em;"></p>
+<div class="btn-row">
+<button class="btn-main hidden" id="btnTestNext" data-ja="つぎへ">つぎへ</button>
+<button class="btn-sub" id="btnTestBack">← 一覧に戻る</button>
+</div>
 </div>
 </div>
 
@@ -217,31 +257,31 @@ max-width: 92vw; text-align: center;
 <div id="viewMaker" class="hidden">
 <h2 id="makerHeading">新しいカードを作る</h2>
 <div class="panel">
-<label for="mkTitle">タイトル</label>
+<label for="mkTitle" data-ja="タイトル">タイトル</label>
 <input type="text" id="mkTitle" placeholder="例：歴史 第3章 まとめ">
-<label for="mkImgFile">1. 絵を取り込む</label>
+<label for="mkImgFile" data-ja="1. 絵を取り込む">1. 絵を取り込む</label>
 <input type="file" id="mkImgFile" accept="image/*">
 <img class="maker-preview" id="mkPreview" alt="取り込んだ絵">
-<label for="mkHint">2. 絵のヒント（シンボルの意味・キーワード）</label>
+<label for="mkHint" data-ja="2. 絵のヒント（シンボルの意味・キーワード）">2. 絵のヒント（シンボルの意味・キーワード）</label>
 <textarea id="mkHint" placeholder="例：4つの鍵＝人・心・時・所に応じる"></textarea>
-<label for="mkSummary">3. 要約（自分の言葉で書こう）</label>
+<label for="mkSummary" data-ja="3. 要約（自分の言葉で書こう）">3. 要約（自分の言葉で書こう）</label>
 <textarea id="mkSummary" placeholder="コピペではなく、自分の言葉で短く書いてね"></textarea>
 <p class="hint-text">書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。</p>
 <div class="btn-row">
-<button class="btn-sub" id="btnSummarySelf">✏️ 自分で書く</button>
-<button class="btn-sub" id="btnSummaryFill">🧩 穴埋めで選ぶ</button>
+<button class="btn-sub" id="btnSummarySelf" data-ja="✏️ 自分で書く">✏️ 自分で書く</button>
+<button class="btn-sub" id="btnSummaryFill" data-ja="🧩 穴埋めで選ぶ">🧩 穴埋めで選ぶ</button>
 </div>
 <p class="hint-text" id="summaryModeNote"></p>
 <div class="fill-box hidden" id="summaryFillBox"></div>
-<label for="mkFull">4. 全文（ペーストOK）</label>
+<label for="mkFull" data-ja="4. 全文（ペーストOK）">4. 全文（ペーストOK）</label>
 <textarea id="mkFull" placeholder="覚えたい文章を貼ってね" style="min-height:130px;"></textarea>
 <p class="hint-text">長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。</p>
 <div class="btn-row" style="margin-top:14px;">
-<button class="btn-main" id="btnSaveCard">カードを保存</button>
-<button class="btn-sub" id="btnSplitSave">段落ごとに分けて作る</button>
+<button class="btn-main" id="btnSaveCard" data-ja="カードを保存">カードを保存</button>
+<button class="btn-sub" id="btnSplitSave" data-ja="段落ごとに分けて作る">段落ごとに分けて作る</button>
 </div>
 <div class="btn-row">
-<button class="btn-sub hidden" id="btnDeleteCard" style="background:#f6d9d4;color:#a33b2a;box-shadow:0 4px 0 #d9a89f;">このカードを削除</button>
+<button class="btn-sub hidden" id="btnDeleteCard" style="background:#f6d9d4;color:#a33b2a;box-shadow:0 4px 0 #d9a89f;" data-ja="このカードを削除">このカードを削除</button>
 </div>
 <div class="btn-row">
 <button class="btn-sub" id="btnMakerBack">← 一覧に戻る</button>
@@ -249,7 +289,7 @@ max-width: 92vw; text-align: center;
 </div>
 </div>
 
-<p class="note">記録はこの端末の中だけに残るよ。<br>kabochamon.com</p>
+<p class="note" data-ja="記録はこの端末の中だけに残るよ。">記録はこの端末の中だけに残るよ。<br>kabochamon.com</p>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -328,7 +368,7 @@ function isMastered(c) { return !!c.mastered;}
 
 const $ = id => document.getElementById(id);
 function show(view) {
-["viewHome", "viewStudy", "viewMaker"].forEach(v => $(v).classList.toggle("hidden", v!== view));
+["viewHome", "viewStudy", "viewMaker", "viewTest"].forEach(v => $(v).classList.toggle("hidden", v!== view));
 window.scrollTo(0, 0);
 }
 function toast(msg) {
@@ -357,7 +397,7 @@ $("cardList").innerHTML = cards.map((c, i) =>
 '<img src="' + c.img + '" alt="">' +
 '<div class="meta"><div class="title">' + esc(c.title) + "</div>" +
 '<div class="sub">' + levelBadge(c) +
-(isDue(c)? ' <span class="badge due">今日の復習</span>': " 次回 " + c.nextReview) +
+(isDue(c)? ' <span class="badge due" data-ja="今日の復習">今日の復習</span>': " 次回 " + c.nextReview) +
 "　復習 " + c.reviews + " 回</div></div></div>"
 ).join("");
 document.querySelectorAll(".card-item").forEach(el => {
@@ -1058,7 +1098,180 @@ function renderFillChoices() {
   box.classList.remove("hidden");
 }
 $("mkSummary").addEventListener("input", renderFillChoices);
-loadCards();
+
+/* ---------- テスト ---------- */
+let testQueue=[], testIdx=0, testMode="", testScore=0, testAnswered=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const FILL_STOP=new Set(["こと","もの","ため","よう","これ","それ","あれ","ここ","そこ","とき","ところ","自分","今日","明日","昨日","出","中","次","上","下","前","後","時","日","年","人","方","的","性","化","する","なる","ある","いる","できる","思う","言う","見る","行く","来る"]);
+function fillCandidates(text){
+  const clean=String(text||"").replace(/【[^】]*】/g,"");
+  let parts=[];
+  try{
+    const seg=new Intl.Segmenter("ja",{granularity:"word"});
+    parts=[...seg.segment(clean)].filter(x=>x.isWordLike).map(x=>x.segment);
+  }catch(e){
+    parts=clean.match(/[一-龯]{1,4}|[ァ-ヶー]{2,}|[A-Za-z]{3,}/g)||[];
+  }
+  const out=[];
+  parts.forEach(w=>{
+    w=w.trim();
+    if(!w||w.length>6||FILL_STOP.has(w))return;
+    if(!/[一-龯ァ-ヶーA-Za-z]/.test(w))return;
+    if(/^[ぁ-ん]+$/.test(w))return;
+    if(/(ます|です|した|して|する|なる|ある|いる|れる|られる|えた|いた|った|んだ)$/.test(w)&&w.length>2)return;
+    if(/^[一-龯][ぁ-ん]$/.test(w))return;
+    if(!out.includes(w))out.push(w);
+  });
+  return out;
+}
+function fillPool(){
+  return cards.filter(c=>{
+    if(!c.img||!c.full||!c.summary||c.summary.length<=10||c.summary.includes("【"))return false;
+    const mine=fillCandidates(c.summary);
+    if(!mine.length)return false;
+    const others=new Set();
+    cards.forEach(o=>{if(o!==c)fillCandidates(o.summary||"").forEach(w=>others.add(w));});
+    return mine.some(w=>new Set([...mine,...others].filter(x=>x!==w)).size>=2);
+  });
+}
+function orderLines(c){
+  return String(c.hint||"").split("\n").map(x=>x.trim().replace(/^[0-9０-９]+[.、)）]\s*/,"").replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/,"").replace(/^[-・]\s*/,"")).filter(Boolean);
+}
+function applyPictureResult(c,remembered){
+  const level=remembered?3:0;
+  const wasDue=isDue(c);
+  const prevInterval=c.interval||0;
+  c.level=level;
+  c.reviews=(c.reviews||0)+1;
+  if(level===3&&prevInterval>=30&&wasDue)c.mastered=true;
+  if(level<3)c.mastered=false;
+  if(wasDue){
+    c.interval=level===3?(prevInterval>=30?30:prevInterval>=14?30:prevInterval>=7?14:7):1;
+    c.nextReview=todayStr(c.interval);
+  }
+  save();
+}
+function startTest(mode){
+  testMode=mode;
+  let pool=cards.filter(c=>c.img&&c.full);
+  if(mode==="fill")pool=fillPool();
+  if(mode==="order")pool=pool.filter(c=>orderLines(c).length>=3);
+  if(!pool.length){
+    toast(mode==="order"?"順序テストは、ヒントが3行以上あるカードでできるよ":mode==="fill"?"穴埋めテストは、要約があるカードでできるよ":"テストできるカードがまだないよ");
+    return;
+  }
+  testQueue=shuffle(pool.slice()).slice(0,10);testIdx=0;testScore=0;testAnswered=0;
+  show("viewTest");renderTest();
+}
+function renderTest(){
+  const c=testQueue[testIdx];
+  $("btnTestNext").classList.add("hidden");
+  $("testResult").textContent="";
+  if(!c){
+    $("testTitle").textContent="テストおわり！";
+    $("testImg").removeAttribute("src");
+    $("testImg").style.display="none";
+    $("testQuestion").textContent=testAnswered+"問中 "+testScore+"問できたよ";
+    $("testArea").innerHTML="";
+    return;
+  }
+  $("testImg").style.display="block";
+  $("testTitle").textContent=(testIdx+1)+" / "+testQueue.length+" 問目";
+  $("testImg").src=c.img;
+  const area=$("testArea");area.innerHTML="";
+  if(testMode==="picture"){
+    $("testQuestion").textContent="絵だけ見て、内容を思い出そう。思い出したら答えを見てね。";
+    const b=document.createElement("button");b.className="btn-main";b.textContent="答えを見る";
+    b.onclick=()=>{
+      area.innerHTML=(c.summary?'<div class="reveal-box"><span class="tag">要約</span>'+esc(c.summary)+'</div>':"")+'<div class="reveal-box"><span class="tag">全文</span>'+esc(c.full)+'</div>';
+      const ok=document.createElement("button");ok.className="btn-green";ok.textContent="思い出せた！";
+      const ng=document.createElement("button");ng.className="btn-sub";ng.textContent="まだだった";
+      ok.onclick=()=>{testScore++;testAnswered++;applyPictureResult(c,true);nextTest();};
+      ng.onclick=()=>{testAnswered++;applyPictureResult(c,false);nextTest();};
+      const row=document.createElement("div");row.className="btn-row";row.append(ok,ng);area.appendChild(row);
+    };
+    area.appendChild(b);
+  }else if(testMode==="fill"){
+    const mine=fillCandidates(c.summary);
+    const others=[];
+    cards.forEach(o=>{if(o!==c)fillCandidates(o.summary||"").forEach(w=>{if(!others.includes(w))others.push(w);});});
+    const usable=mine.filter(w=>new Set([...mine,...others].filter(x=>x!==w)).size>=2);
+    if(!usable.length){testIdx++;renderTest();return;}
+    const answer=usable[Math.floor(Math.random()*usable.length)];
+    const distractors=shuffle([...new Set([...others,...mine].filter(w=>w!==answer))]).slice(0,2);
+    $("testQuestion").textContent="空欄に入る言葉はどれ？";
+    const q=document.createElement("p");q.className="summary-line";
+    q.textContent=c.summary.split(answer).join("【　】");
+    area.appendChild(q);
+    const col=document.createElement("div");col.className="choice-col";
+    shuffle([answer,...distractors]).forEach(w=>{
+      const b=document.createElement("button");b.className="btn-sub";b.textContent=w;
+      b.onclick=()=>{
+        [...col.children].forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add("correct");});
+        if(w===answer){testScore++;$("testResult").textContent="⭕ 正解！";}
+        else{b.classList.add("wrong");$("testResult").textContent="答えは「"+answer+"」だよ";}
+        testAnswered++;
+        $("btnTestNext").classList.remove("hidden");
+      };
+      col.appendChild(b);
+    });
+    area.appendChild(col);
+  }else{
+    const lines=orderLines(c);
+    $("testQuestion").textContent="絵の順序に並べよう。正しい順番にタップしてね。";
+    let picked=[];
+    const col=document.createElement("div");col.className="choice-col";
+    let order=shuffle(lines.map((t,i)=>({t,i})));
+    for(let tries=0;tries<10&&order.every((o,i)=>o.i===i);tries++)order=shuffle(lines.map((t,i)=>({t,i})));
+    order.forEach(o=>{
+      const b=document.createElement("button");b.className="btn-sub";b.textContent=o.t;
+      b.onclick=()=>{
+        picked.push(o.i);b.disabled=true;b.textContent=picked.length+". "+o.t;
+        if(picked.length===lines.length){
+          testAnswered++;
+          if(picked.every((v,i)=>v===i)){testScore++;$("testResult").textContent="⭕ 正解！順序が合ってるよ";}
+          else{$("testResult").textContent="正しい順序は："+lines.join(" → ");}
+          $("btnTestNext").classList.remove("hidden");
+          retry.remove();
+        }
+      };
+      col.appendChild(b);
+    });
+    area.appendChild(col);
+    const retry=document.createElement("button");retry.className="btn-sub";retry.textContent="やり直す";
+    retry.onclick=()=>renderTest();
+    const row=document.createElement("div");row.className="btn-row";row.appendChild(retry);area.appendChild(row);
+  }
+}
+function nextTest(){testIdx++;renderTest();}
+$("btnTestNext").addEventListener("click",nextTest);
+$("btnTestBack").addEventListener("click",()=>{renderHome();show("viewHome");});
+$("btnTestPicture").addEventListener("click",()=>startTest("picture"));
+$("btnTestFill").addEventListener("click",()=>startTest("fill"));
+$("btnTestOrder").addEventListener("click",()=>startTest("order"));
+
+const I18N={"記憶絵カード": {"en": "Memory Picture Cards", "km": "កាតរូបភាពជំនួយការចងចាំ", "zh": "图像记忆卡"}, "絵を見て思い出そう。ヒントは少しずつ開くよ。": {"en": "Look at the picture and remember. Hints open little by little.", "km": "តោះ មើលរូបភាព ហើយព្យាយាមនឹកឃើញឡើងវិញ។ ពាក្យគន្លឹះនឹងបង្ហាញបន្តិចម្តងៗ។", "zh": "看看图片，试着回忆吧！提示会一点一点地显示出来。"}, "今日の復習": {"en": "Today's review", "km": "ការរំឭកមេរៀនថ្ងៃនេះ", "zh": "今日复习"}, "カード一覧": {"en": "Card list", "km": "បញ្ជីកាត", "zh": "卡片列表"}, "＋ 新しいカードを作る": {"en": "+ Make a new card", "km": "+ បង្កើតកាតថ្មី", "zh": "+ 新建卡片"}, "テスト": {"en": "Test", "km": "តេស្ត", "zh": "测试"}, "AIに絵を作ってもらう": {"en": "Let AI make the picture", "km": "ឱ្យ AI បង្កើតរូបភាព", "zh": "让 AI 生成图片"}, "プロンプトをコピー": {"en": "Copy the prompt", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ AI", "zh": "复制提示词"}, "パックのやり取り": {"en": "Sharing packs", "km": "ការចែករំលែកកញ្ចប់កាត", "zh": "卡包共享"}, "パックを取り込む": {"en": "Import a pack", "km": "នាំចូលកញ្ចប់កាត", "zh": "导入卡包"}, "自分のカードを書き出す": {"en": "Export my cards", "km": "នាំចេញកាតរបស់ខ្ញុំ", "zh": "导出我的卡片"}, "記録ごとバックアップ": {"en": "Back up with records", "km": "បម្រុងទុកទាំងកាត និងកំណត់ត្រាការសិក្សា", "zh": "备份卡片及学习记录"}, "バックアップから復元": {"en": "Restore from backup", "km": "ស្ដារទិន្នន័យពីឯកសារបម្រុងទុក", "zh": "从备份恢复"}, "QRコードを作る": {"en": "Make a QR code", "km": "បង្កើតកូដ QR", "zh": "生成二维码"}, "先生に送る せいせきカード": {"en": "Report card for teacher", "km": "កាតលទ្ធផលសិក្សាសម្រាប់ផ្ញើជូនគ្រូ", "zh": "发送给老师的学习成绩卡"}, "なまえ": {"en": "Name", "km": "ឈ្មោះ", "zh": "姓名"}, "コピーする": {"en": "Copy", "km": "ចម្លង", "zh": "复制"}, "画像で保存": {"en": "Save as image", "km": "រក្សាទុកជារូបភាព", "zh": "保存为图片"}, "思い出せた！": {"en": "I remembered!", "km": "ខ្ញុំនឹកឃើញហើយ!", "zh": "我想起来啦！"}, "まだ…ヒントを見る": {"en": "Not yet... see a hint", "km": "មិនទាន់នឹកឃើញទេ… មើលពាក្យគន្លឹះ", "zh": "还没想起来……看看提示"}, "← 一覧に戻る": {"en": "Back to list", "km": "← ត្រឡប់ទៅបញ្ជីកាត", "zh": "← 返回卡片列表"}, "タイトル": {"en": "Title", "km": "ចំណងជើង", "zh": "标题"}, "1. 絵を取り込む": {"en": "1. Import the picture", "km": "1. នាំចូលរូបភាព", "zh": "1. 导入图片"}, "2. 絵のヒント（シンボルの意味・キーワード）": {"en": "2. Picture hint (symbol meanings, keywords)", "km": "2. ពាក្យគន្លឹះក្នុងរូបភាព (អត្ថន័យនៃនិមិត្តសញ្ញា និងពាក្យសំខាន់ៗ)", "zh": "2. 图片提示（符号含义及关键词）"}, "3. 要約（自分の言葉で書こう）": {"en": "3. Summary (in your own words)", "km": "3. សេចក្តីសង្ខេប (សរសេរដោយប្រើពាក្យសម្ដីផ្ទាល់ខ្លួន)", "zh": "3. 内容摘要（试着用自己的话来写）"}, "✏️ 自分で書く": {"en": "✏️ Write it myself", "km": "✏️ សរសេរដោយខ្លួនឯង", "zh": "✏️ 自己写"}, "🧩 穴埋めで選ぶ": {"en": "🧩 Choose to fill blanks", "km": "🧩 ជ្រើសរើសចម្លើយបំពេញចន្លោះ", "zh": "🧩 选择答案填空"}, "4. 全文（ペーストOK）": {"en": "4. Full text (paste OK)", "km": "4. អត្ថបទទាំងស្រុង (អាចបិទភ្ជាប់បាន)", "zh": "4. 全文（支持粘贴）"}, "カードを保存": {"en": "Save the card", "km": "រក្សាទុកកាត", "zh": "保存卡片"}, "段落ごとに分けて作る": {"en": "Make by paragraph", "km": "បង្កើតកាតដាច់ដោយឡែកតាមកថាខណ្ឌនីមួយៗ", "zh": "按段落分别创建卡片"}, "このカードを削除": {"en": "Delete this card", "km": "លុបកាតនេះ", "zh": "删除此卡片"}, "つぎへ": {"en": "Next", "km": "បន្ទាប់", "zh": "下一题"}, "パスワードを入れてね": {"en": "Enter the password", "km": "សូមបញ្ចូលពាក្យសម្ងាត់", "zh": "请输入密码"}, "開く": {"en": "Open", "km": "បើក", "zh": "打开"}, "記録はこの端末の中だけに残るよ。": {"en": "Records stay only on this device.", "km": "កំណត់ត្រាការសិក្សារបស់អ្នកត្រូវបានរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។", "zh": "你的学习记录只会保存在这台设备上哦。"}};
+function setLang(l){
+  localStorage.setItem("memcards_lang",l);
+  document.querySelectorAll("[data-ja]").forEach(el=>{
+    const ja=el.getAttribute("data-ja");
+    el.textContent=(l==="ja"||!I18N[ja])?ja:I18N[ja][l];
+  });
+}
+setLang(localStorage.getItem("memcards_lang")||"ja");
+
+/* ---------- カボチャモン：案内・成長・応援 ---------- */
+function renderKabo(){
+  const due=cards.filter(isDue).length;
+  const mastered=cards.filter(isMastered).length;
+  const learned=cards.filter(c=>c.level===3).length;
+  const stage=mastered>=10?"🌟 実がなったよ！":mastered>=5?"🌸 花が咲いたよ":learned>=5?"🌿 葉が増えたよ":learned>=1?"🌱 芽が出たよ":"🌰 種をまこう";
+  $("kaboGuide").textContent=due>0?("今日の復習が"+due+"枚あるよ。いっしょにやろう！負けんばい！"):"今日の復習は終わり！よくがんばったね。";
+  $("kaboGrowth").textContent=stage+"（定着 "+mastered+"枚 / 絵だけで思い出せる "+learned+"枚）";
+}
+const _renderHome=renderHome;
+renderHome=function(){_renderHome();renderKabo();};
+loadCards();renderKabo();
 </script>
 </body>
 </html>
