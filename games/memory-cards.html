@@ -72,6 +72,10 @@ textarea { min-height: 84px; line-height: 1.6;}
 .summary-line { font-size: 1rem; line-height: 1.9;}
 .note { text-align: center; font-size:.85rem; color: #8a7355; line-height: 1.6; margin-top: 18px;}
 .hidden { display: none;}
+.fill-box { background:#fff6e3; border:2px dashed #f0c36d; border-radius:16px; padding:12px; margin:8px 0 4px; }
+.fill-q { font-weight:bold; color:#b56a12; margin:6px 0 8px; }
+.fill-choices { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.fill-choice { flex:1 1 28%; background:#fff; color:#6b5a40; border:2px solid #f0c36d; box-shadow:0 3px 0 #e3b45c; padding:12px 6px; font-size:1rem; }
 .toast {
 position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
 background: #4a3a28; color: #fff; padding: 12px 22px; border-radius: 999px;
@@ -140,15 +144,33 @@ max-width: 92vw; text-align: center;
 <div class="panel">
 <p class="hint-text" style="margin-bottom:10px;">先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。</p>
 <div class="btn-row">
+<button class="btn-main" id="btnSharePack">📤 友達に送る</button>
+</div>
+<div class="btn-row">
 <button class="btn-green" id="btnImportPack">パックを取り込む</button>
 <button class="btn-blue" id="btnExportPack">自分のカードを書き出す</button>
 </div>
 <div class="btn-row">
+<button class="btn-sub" id="btnCopyShareGuide">友達への説明文をコピー</button>
+</div>
+<details style="margin-top:10px;">
+<summary style="font-weight:bold;color:#b56a12;cursor:pointer;">友達に送るとき・もらったとき</summary>
+<p class="summary-line" style="font-size:.95rem;margin-top:8px;">
+<b>送る側</b><br>
+1. 「📤 友達に送る」を押して、送りたい相手を選ぶ（テレグラムが一番確実だよ）<br>
+2. 「友達への説明文をコピー」で説明文も一緒に送ると、相手が迷わないよ<br><br>
+<b>もらった側</b><br>
+1. ファイル（memory-cards-pack…）を<b>軽く1回タップ</b>してダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）<br>
+2. このページを開く<br>
+3. 「パックを取り込む」を押して、ダウンロードしたファイルを選ぶ
+</p>
+</details>
+<div class="btn-row">
 <button class="btn-sub" id="btnBackup">記録ごとバックアップ</button>
 <button class="btn-sub" id="btnRestore">バックアップから復元</button>
 </div>
-<input type="file" id="packFile" accept=".json,application/json" class="hidden">
-<input type="file" id="backupFile" accept=".json,application/json" class="hidden">
+<input type="file" id="packFile" accept=".json,.txt,application/json,text/plain" class="hidden">
+<input type="file" id="backupFile" accept=".json,.txt,application/json,text/plain" class="hidden">
 </div>
 <h2>QRコードを作る</h2>
 <div class="panel">
@@ -210,6 +232,7 @@ max-width: 92vw; text-align: center;
 <button class="btn-sub" id="btnSummaryFill">🧩 穴埋めで選ぶ</button>
 </div>
 <p class="hint-text" id="summaryModeNote"></p>
+<div class="fill-box hidden" id="summaryFillBox"></div>
 <label for="mkFull">4. 全文（ペーストOK）</label>
 <textarea id="mkFull" placeholder="覚えたい文章を貼ってね" style="min-height:130px;"></textarea>
 <p class="hint-text">長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。</p>
@@ -521,12 +544,15 @@ level: null, interval: 0, nextReview: null, reviews: 0
 function validateMaker() {
 if (!makerImg) { toast("絵を取り込んでね"); return false;}
 if (!$("mkFull").value.trim()) { toast("全文を入れてね"); return false;}
+if (/【\s*[0-9０-９]?\s*】/.test($("mkSummary").value)) { toast("穴埋めの言葉を選んでね"); return false;}
 return true;
 }
 function clearMaker() {
 ["mkTitle", "mkHint", "mkSummary", "mkFull"].forEach(id => $(id).value = "");
 $("mkImgFile").value = ""; makerImg = "";
 $("mkPreview").style.display = "none";
+$("summaryFillBox").classList.add("hidden"); $("summaryFillBox").innerHTML = "";
+$("summaryModeNote").textContent = "";
 }
 $("btnSaveCard").addEventListener("click", () => {
 if (!validateMaker()) return;
@@ -606,25 +632,62 @@ $("packFile").addEventListener("change", e => {
   reader.readAsText(file);
   e.target.value = "";
 });
-$("btnExportPack").addEventListener("click", () => {
+function makePackFile() {
   const pack = {
     type: "kabochamon-memory-cards",
     version: 1,
     cards: cards.map(c => ({ title: c.title, img: c.img, hint: c.hint, summary: c.summary, full: c.full }))
   };
-  const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
+  const d = new Date();
+  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  return new File([JSON.stringify(pack)], "memory-cards-pack-" + stamp + ".txt", { type: "text/plain" });
+}
+function downloadPack() {
+  const file = makePackFile();
   const a = document.createElement("a");
-  a.download = "memory-cards-pack.json";
-  a.href = URL.createObjectURL(blob);
+  a.download = file.name;
+  a.href = URL.createObjectURL(file);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$("btnExportPack").addEventListener("click", () => {
+  downloadPack();
   toast("パックを書き出したよ。先生や友達に送ってね");
+});
+$("btnSharePack").addEventListener("click", async () => {
+  const file = makePackFile();
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "記憶絵カード" });
+      toast("送れたよ。説明文も一緒に送ると相手が迷わないよ");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  downloadPack();
+  toast("この端末では直接送れないので、ファイルを書き出したよ。テレグラムなどに添付して送ってね");
+});
+$("btnCopyShareGuide").addEventListener("click", async () => {
+  const text = "記憶絵カードを送るね。開き方はこの3つだよ。\n"
+    + "1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロードしてね（長押ししないでね。開けないときはテレグラムで送り直すね）\n"
+    + "2. https://kabochamon.com/games/memory-cards.html を開いてね（パスワードはSGIだよ）\n"
+    + "3. 「パックを取り込む」を押して、ダウンロードしたファイルを選んでね";
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("説明文をコピーしたよ。ファイルと一緒に送ってね");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    toast("説明文をコピーしたよ。ファイルと一緒に送ってね");
+  }
 });
 $("btnBackup").addEventListener("click", () => {
   const data = { type: "kabochamon-memory-cards-backup", version: 1, cards: cards };
-  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(data)], { type: "text/plain" });
   const a = document.createElement("a");
-  a.download = "memory-cards-backup.json";
+  a.download = "memory-cards-backup.txt";
   a.href = URL.createObjectURL(blob);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
@@ -820,10 +883,17 @@ without retyping:
 - Title: a short title for the card
 - Hint: the symbol-to-meaning correspondence, one line per symbol
 - Summary fill-in: a summary of one or two sentences in plain
-  words, but with 2-3 key words replaced by blanks like 【　】.
-  After it, list 3 candidate words for each blank (one correct,
-  two plausible but wrong), numbered to match the blanks.
-  The learner chooses the words to complete their own summary.
+  words, but with 2-3 key words replaced by numbered blanks
+  【1】, 【2】, 【3】. Right after it, write the candidates in
+  exactly this format, one line per blank:
+  Candidates:
+  1: word / word / word
+  2: word / word / word
+  Each line has 3 candidate words separated by " / " (one
+  correct, two plausible but wrong). Shuffle the position of
+  the correct word from line to line, and never mark which
+  one is correct. The learner taps a word for each blank in
+  the card page to complete their own summary.
 - Full text: the exact source text
 - Check question: one question that tests understanding, not just
   recall (for example, asking for an example from daily life)
@@ -923,13 +993,71 @@ $("btnCopyPrompt").addEventListener("click", async () => {
 $("btnSummarySelf").addEventListener("click", () => {
   $("mkSummary").placeholder = "コピペではなく、自分の言葉で短く書いてね";
   $("summaryModeNote").textContent = "自分で書くモードだよ。①誰が・何をしたか ②なぜ・どうなったか";
+  $("summaryFillBox").classList.add("hidden");
   $("mkSummary").focus();
 });
 $("btnSummaryFill").addEventListener("click", () => {
-  $("mkSummary").placeholder = "AIの穴埋め要約を貼って、【　】に候補から選んだ言葉を入れてね";
-  $("summaryModeNote").textContent = "穴埋めモードだよ。AIが出した要約の【　】に、候補から言葉を選んで入れてね";
+  $("mkSummary").placeholder = "AIの穴埋め要約と候補をそのまま貼ってね。言葉は下のボタンで選べるよ";
+  $("summaryModeNote").textContent = "穴埋めモードだよ。AIの要約と候補を貼ると、選ぶボタンが出るよ";
+  renderFillChoices();
   $("mkSummary").focus();
 });
+
+/* 穴埋め要約：貼ると候補がボタンになり、タップで【1】などに入る */
+const CIRCLED = "①②③④⑤⑥⑦⑧⑨";
+function fillCandidateLines(text) {
+  const found = {};
+  text.split("\n").forEach(line => {
+    const m = line.match(/^\s*(?:候補\s*)?(?:【([0-9]+)】|([1-9１-９①-⑨]))\s*(?:[:：.．)）]\s*)?(.+)$/);
+    if (!m) return;
+    let n = m[1] ? parseInt(m[1], 10) : CIRCLED.indexOf(m[2]) + 1;
+    if (!n) n = parseInt(m[2].replace(/[１-９]/g, c => "１２３４５６７８９".indexOf(c) + 1), 10);
+    const words = m[3].split(/\s*[/／|]\s*/).map(w => w.trim()).filter(Boolean);
+    if (n && words.length >= 2) found[n] = words;
+  });
+  return found;
+}
+function renderFillChoices() {
+  const ta = $("mkSummary"), box = $("summaryFillBox");
+  let text = ta.value;
+  let gi = 0;
+  const numbered = text.replace(/【\s*】/g, () => "【" + (++gi) + "】");
+  if (numbered !== text) { text = numbered; ta.value = text; }
+  const blanks = [...new Set([...text.matchAll(/【([0-9]+)】/g)].map(m => +m[1]))].sort((a, b) => a - b);
+  const cand = fillCandidateLines(text);
+  const usable = blanks.filter(n => cand[n]);
+  if (!usable.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.innerHTML = "";
+  usable.forEach(n => {
+    const q = document.createElement("p");
+    q.className = "fill-q";
+    q.textContent = "【" + n + "】に合う言葉は？";
+    box.appendChild(q);
+    const row = document.createElement("div");
+    row.className = "fill-choices";
+    cand[n].forEach(word => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fill-choice";
+      b.textContent = word;
+      b.addEventListener("click", () => {
+        ta.value = ta.value.replace("【" + n + "】", word);
+        if (!/【[0-9]+】/.test(ta.value)) {
+          ta.value = ta.value.split("\n").filter(line =>
+            !/^\s*(candidates?|候補)\s*[:：]?\s*$/i.test(line) &&
+            !/^\s*(?:候補\s*)?(?:【[0-9]+】|[1-9１-９①-⑨])\s*(?:[:：.．)）]\s*)?.+[/／|].+$/.test(line)
+          ).join("\n").trim();
+          $("summaryModeNote").textContent = "できたね！これが自分の要約だよ。直したいところは書き換えてね";
+        }
+        renderFillChoices();
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  box.classList.remove("hidden");
+}
+$("mkSummary").addEventListener("input", renderFillChoices);
 loadCards();
 </script>
 </body>
