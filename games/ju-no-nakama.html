@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10のなかま | カボチャモン</title>
+<style>
+body{margin:0;background:#FFF8EC;color:#5A3E2B;font-family:sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px;text-align:center}
+h1{font-size:26px;margin:8px 0 2px}
+.sub{color:#8a6a4a;margin:0 0 12px;line-height:1.6}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;margin:10px 0}
+.pill{background:#fff;border:2px solid #FFD9A8;border-radius:999px;padding:4px 14px}
+.pill.hintpill{background:#FFF3C4;border-color:#F2C230;color:#8a6400}
+.stage{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:16px 12px}
+.equation{font-size:46px;font-weight:900;color:#5A3E2B;margin:2px 0 12px;letter-spacing:2px}
+.equation .given{color:#FF8A1E}
+.equation .qbox{display:inline-block;min-width:56px;padding:0 6px;border:3px dashed #FF8A1E;border-radius:14px;color:#FF8A1E;background:#FFF8EC}
+.equation .qbox.filled{border-style:solid;background:#D8F5C8;border-color:#58A700;color:#3d7a00;animation:pop .35s}
+.tenframe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:500px;margin:0 auto}
+.slot{aspect-ratio:1;border:3px solid #FFD9A8;border-radius:16px;background:#FFF8EC;display:flex;align-items:center;justify-content:center;position:relative}
+.slot.empty{border-style:dashed;background:#fff}
+.slot.empty.pulse{animation:pulse .8s ease-in-out 3}
+.slot .slotnum{position:absolute;right:6px;bottom:2px;font-size:15px;font-weight:800;color:#E8A04C}
+.slot img{width:88%;height:auto;animation:pop .3s}
+.slot img.partner{animation:pop .45s}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{50%{background:#FFF3C4;border-color:#F2C230}}
+.q{font-size:20px;font-weight:700;margin:16px 0 8px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:30px;font-weight:800;padding:14px;border:3px solid #FF8A1E;
+  border-radius:16px;background:#fff;color:#5A3E2B;cursor:pointer}
+.choices button:disabled{opacity:.45}
+.choices button.right{background:#D8F5C8;border-color:#58A700;opacity:1}
+.choices button.wrong{background:#FBD9D3;border-color:#D64545;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{margin-top:16px;min-height:110px}
+.feedback .big{font-size:40px;font-weight:900;color:#FF8A1E}
+.feedback .words{font-size:17px;line-height:1.7}
+.feedback .words b{color:#FF8A1E}
+.nextbtn{margin-top:10px;font-size:18px;font-weight:700;padding:12px 28px;border:none;
+  border-radius:999px;background:#FF8A1E;color:#fff;cursor:pointer;font-family:inherit}
+.endcard{background:#fff;border:3px solid #FFD9A8;border-radius:20px;padding:24px 14px;margin-top:10px}
+.endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
+.endcard .endface img{width:110px;height:auto}
+.endacc{font-weight:800;color:#B25F0E;margin:4px 0}
+.guide{font-size:17px;line-height:1.7;margin:10px 4px 2px}
+.also{color:#8a6a4a;margin:16px 0 4px}
+.optrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.optbtn{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer;text-decoration:none;display:inline-block}
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
+.repbox{border-top:2px dashed #FFD9A8;margin-top:18px;padding-top:14px}
+.reptitle{font-size:20px;font-weight:900;color:#B25F0E;margin-bottom:4px}
+.hint{color:#8a6a4a;margin:4px 0}
+.repname{font:inherit;font-size:17px;padding:8px 12px;border:2px solid #FFD9A8;border-radius:12px;width:68%;text-align:center}
+.reppreview{white-space:pre-line;text-align:left;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;margin:12px 0}
+.repbtn{margin:6px 4px 0;font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer;font-family:inherit}
+.repmsg{color:#2E7DE9;font-weight:800;margin-top:8px;min-height:22px}
+.hidden{display:none}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
+</style></head>
+<body><div class="wrap">
+<h1 data-i18n="h1">🔟 10のなかま</h1>
+  <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<p class="sub" data-i18n="sub">さんすうコーナー：10になる なかまを 見つけよう！あいている へやを 数えてね。</p>
+<div class="bar"><span class="pill" id="round">ラウンド 1 / 10</span><span class="pill hintpill hidden" id="hintBadge">💡 ヒントモード</span><span class="pill" id="stars">⭐ 0</span><span class="pill" id="mist">まちがい 0</span></div>
+<div id="game">
+  <div class="stage">
+    <div class="equation" id="equation"></div>
+    <div class="tenframe" id="tenframe"></div>
+  </div>
+  <p class="q" id="q"></p>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="fb"></div>
+</div>
+<div id="end" class="endcard hidden">
+  <div class="endface"><img id="endface" src="face-stappy.webp" data-i18n-alt="alt_stappy" alt="星犬（スタッピー）"></div>
+  <div class="score" id="endscore"></div>
+  <p class="endacc" id="endacc"></p>
+  <p id="endmsg"></p>
+  <p class="guide" id="guidemsg"></p>
+  <button type="button" class="nextbtn" id="guideBtn"></button>
+  <p class="also" data-i18n="also_choose">どれを 選んでも いいよ！</p>
+  <div class="optrow">
+    <a class="optbtn" id="optNext" href="number-cards.html?mode=read" data-i18n="opt_next">📖 かずカード（よむ）</a>
+    <button type="button" class="optbtn" id="optAgain" data-i18n="opt_again">🔁 もういちど</button>
+    <button type="button" class="optbtn" id="optHint" data-i18n="opt_hint">💡 ヒントで練習</button>
+    <a class="optbtn" id="optBack" href="counting.html" data-i18n="opt_back">🔢 かずかぞえ</a>
+  </div>
+  <div class="repbox">
+    <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
+    <p class="hint" data-i18n="report_hint">TelegramやLINEで先生に送ってね！</p>
+    <label><span data-i18n="report_name">なまえ</span> <input id="repName" class="repname" type="text" data-i18n-ph="report_name_ph" placeholder="なまえを入れてね"></label>
+    <div class="reppreview" id="repPreview"></div>
+    <button type="button" class="repbtn" id="repCopy" data-i18n="report_copy">📋 コピーする</button>
+    <button type="button" class="repbtn" id="repSave" data-i18n="report_save">🖼️ 画像で保存</button>
+    <div class="repmsg" id="repMsg"></div>
+  </div>
+  <button type="button" class="nextbtn" id="againBtn" data-i18n="again">もういちど遊ぶ</button>
+</div>
+<a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
+</div>
+<script>
+/* ---- i18n (ja/en/km/zh) ---- km/zh are teacher-check drafts */
+var STR={
+"again":{"ja":"もういちど遊ぶ","en":"Play again","km":"លេងម្ដងទៀត","zh":"再玩一次"},
+"also_choose":{"ja":"どれを 選んでも いいよ！","en":"You can choose any of these!","km":"ជ្រើសរើសមួយណាក៏បាន!","zh":"选哪个都可以哦！"},
+"alt_jr":{"ja":"カボチャモンJr.","en":"Kabochamon Jr.","km":"កាបូឆាម៉ុន Jr.","zh":"南瓜萌Jr."},
+"alt_kabo":{"ja":"カボチャモン","en":"Kabochamon","km":"កាបូឆាម៉ុន","zh":"南瓜萌"},
+"alt_stappy":{"ja":"星犬（スタッピー）","en":"XINGO","km":"ផ្កាយតូច","zh":"星犬"},
+"back_world":{"ja":"← カボチャモンワールドにもどる","en":"← Back to Kabochamon World","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"},
+"correct":{"ja":"せいかい！{a}と{b}で10！すごいね！🎉","en":"Correct! {a} and {b} make 10! Great job! 🎉","km":"ត្រូវហើយ! {a} និង {b} បូកគ្នាបាន 10! ពូកែណាស់! 🎉","zh":"答对啦！{a}和{b}凑成10！你真棒！🎉"},
+"end_good":{"ja":"よくがんばったね！もういちど挑戦してみよう！","en":"Good job! Let's try again!","km":"ខំប្រឹងបានល្អណាស់! តោះសាកល្បងម្ដងទៀត!","zh":"你真努力！再挑战一次吧！"},
+"end_great":{"ja":"すごい！あと少しでパーフェクト！","en":"Amazing! Almost perfect!","km":"ពូកែណាស់! នៅសល់តែបន្តិចទៀតប៉ុណ្ណោះ នឹងត្រូវទាំងអស់ហើយ!","zh":"真厉害！差一点就满分啦！"},
+"end_perfect":{"ja":"パーフェクト！カボチャモンもびっくり！🏆","en":"Perfect! Even Kabochamon is surprised! 🏆","km":"ត្រូវទាំងអស់! សូម្បីតែកាបូឆាម៉ុនក៏ភ្ញាក់ផ្អើលដែរ! 🏆","zh":"全答对啦！连南瓜萌都惊呆啦！🏆"},
+"end_try":{"ja":"がんばったね！カボチャモンと一緒に練習しよう！","en":"Good try! Let's practice together with Kabochamon!","km":"ខំប្រឹងបានល្អណាស់! តោះហាត់ជាមួយកាបូឆាម៉ុន!","zh":"你很努力哦！和南瓜萌一起再练练吧！"},
+"game_short":{"ja":"10のなかま","en":"Friends of 10","km":"មិត្តរបស់លេខ 10","zh":"10的好朋友"},
+"guide_back":{"ja":"まずは かずかぞえで、数える 練習を しよう！","en":"First, let's practice counting in Counting 1–10!","km":"ដំបូង តោះហាត់រាប់លេខក្នុងល្បែងរាប់លេខសិន!","zh":"先去「快乐数数」里练习数一数吧！"},
+"guide_hint":{"ja":"ヒントモードで 練習しよう！あいている へやの 数字を 数えてね。","en":"Let's practice in Hint mode! Count the numbers in the empty rooms.","km":"តោះហាត់ក្នុងរបៀបជំនួយ! រាប់លេខក្នុងប្រអប់ទទេណា!","zh":"用提示模式练习吧！数一数空着的格子里的数字哦。"},
+"guide_next":{"ja":"すごい！つぎは かずカードに 挑戦しよう！","en":"Amazing! Next, let's try Number Cards!","km":"ពូកែណាស់! បន្ទាប់ តោះសាកល្បងកាតលេខ!","zh":"太棒啦！接下来挑战数字卡吧！"},
+"guide_retry":{"ja":"あと少し！もういちど 遊んで、10のなかまを おぼえよう！","en":"Almost there! Play once more and remember the friends of 10!","km":"ជិតបានហើយ! លេងម្ដងទៀត ដើម្បីចាំមិត្តរបស់លេខ 10!","zh":"就差一点啦！再玩一次，记住10的好朋友吧！"},
+"h1":{"ja":"🔟 10のなかま","en":"🔟 Friends of 10","km":"🔟 មិត្តរបស់លេខ 10","zh":"🔟 10的好朋友"},
+"hint_badge":{"ja":"💡 ヒントモード","en":"💡 Hint mode","km":"💡 របៀបជំនួយ","zh":"💡 提示模式"},
+"next":{"ja":"つぎへ →","en":"Next →","km":"បន្ទាប់ →","zh":"下一题 →"},
+"next_back":{"ja":"つぎはこれ！🔢 かずかぞえ","en":"Try this next! 🔢 Counting 1–10","km":"បន្ទាប់សាកល្បងនេះ! 🔢 រាប់លេខ","zh":"接下来试试这个！🔢 快乐数数"},
+"next_hint":{"ja":"つぎはこれ！💡 ヒントで練習","en":"Try this next! 💡 Practice with hints","km":"បន្ទាប់សាកល្បងនេះ! 💡 ហាត់ជាមួយជំនួយ","zh":"接下来试试这个！💡 用提示练习"},
+"next_next":{"ja":"つぎはこれ！📖 かずカード","en":"Try this next! 📖 Number Cards","km":"បន្ទាប់សាកល្បងនេះ! 📖 កាតលេខ","zh":"接下来试试这个！📖 数字卡"},
+"next_retry":{"ja":"つぎはこれ！🔁 もういちど","en":"Try this next! 🔁 Play again","km":"បន្ទាប់សាកល្បងនេះ! 🔁 លេងម្ដងទៀត","zh":"接下来试试这个！🔁 再玩一次"},
+"opt_again":{"ja":"🔁 もういちど","en":"🔁 Play again","km":"🔁 លេងម្ដងទៀត","zh":"🔁 再玩一次"},
+"opt_back":{"ja":"🔢 かずかぞえ","en":"🔢 Counting 1–10","km":"🔢 រាប់លេខ","zh":"🔢 快乐数数"},
+"opt_hint":{"ja":"💡 ヒントで練習","en":"💡 Practice with hints","km":"💡 ហាត់ជាមួយជំនួយ","zh":"💡 用提示练习"},
+"opt_next":{"ja":"📖 かずカード（よむ）","en":"📖 Number Cards (Read)","km":"📖 កាតលេខ (អាន)","zh":"📖 数字卡（看图认数）"},
+"q":{"ja":"{n} の なかまは どれかな？","en":"Which number is {n}'s friend to make 10?","km":"តើលេខណាជាមិត្តរបស់ {n} ដើម្បីបាន 10?","zh":"哪个数和 {n} 凑成 10 呢？"},
+"report_accuracy":{"ja":"正解率","en":"Accuracy","km":"ភាពត្រឹមត្រូវ","zh":"正确率"},
+"report_copied":{"ja":"コピーしたよ！先生に送ってね！","en":"Copied! Send it to your teacher!","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},
+"report_copy":{"ja":"📋 コピーする","en":"📋 Copy","km":"📋 ចម្លង","zh":"📋 复制"},
+"report_date":{"ja":"日付","en":"Date","km":"កាលបរិច្ឆេទ","zh":"日期"},
+"report_from":{"ja":"カボチャモンワールド","en":"Kabochamon World","km":"ពិភពកាបូឆាម៉ុន","zh":"南瓜萌世界"},
+"report_game":{"ja":"ゲーム","en":"Game","km":"ល្បែង","zh":"游戏"},
+"report_head":{"ja":"🎃 カボチャモン せいせきカード","en":"🎃 Kabochamon Report Card","km":"🎃 កាតរបាយការណ៍ កាបូឆាម៉ុន","zh":"🎃 南瓜萌成绩卡"},
+"report_hint":{"ja":"TelegramやLINEで先生に送ってね！","en":"Send it to your teacher on Telegram or LINE!","km":"ផ្ញើទៅគ្រូរបស់អ្នកតាម Telegram ឬ LINE!","zh":"通过 Telegram 或 LINE 发给老师吧！"},
+"report_mistakes":{"ja":"まちがい","en":"Mistakes","km":"ខុស","zh":"答错次数"},
+"report_name":{"ja":"なまえ","en":"Name","km":"ឈ្មោះ","zh":"姓名"},
+"report_name_ph":{"ja":"なまえを入れてね","en":"Type your name","km":"សូមបញ្ចូលឈ្មោះរបស់អ្នក","zh":"请填上你的名字"},
+"report_save":{"ja":"🖼️ 画像で保存","en":"🖼️ Save as image","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},
+"report_saved":{"ja":"保存したよ！先生に送ってね！","en":"Saved! Send it to your teacher!","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},
+"report_score":{"ja":"スコア","en":"Score","km":"ពិន្ទុ","zh":"得分"},
+"report_title":{"ja":"📋 せいせきカード","en":"📋 Report Card","km":"📋 កាតរបាយការណ៍","zh":"📋 成绩卡"},
+"round":{"ja":"ラウンド {n} / 10","en":"Round {n} / 10","km":"ជុំទី {n} / 10","zh":"第 {n} / 10 轮"},
+"sub":{"ja":"さんすうコーナー：10になる なかまを 見つけよう！あいている へやを 数えてね。","en":"Math Corner: Find the friend that makes 10! Count the empty rooms.","km":"ជ្រុងគណិតវិទ្យា៖ រកមិត្តដែលបូកជាមួយគ្នាបាន 10! រាប់ប្រអប់ទទេណា!","zh":"数学乐园：找到能凑成10的好朋友吧！数一数空着的格子哦。"},
+"title":{"ja":"10のなかま | カボチャモン","en":"Friends of 10 | Kabochamon","km":"មិត្តរបស់លេខ 10 | កាបូឆាម៉ុន","zh":"10的好朋友 | 南瓜萌"},
+"wrong1":{"ja":"ちがうよ。あいている へやを もういちど 数えてみてね 👀","en":"Not quite. Count the empty rooms again! 👀","km":"មិនទាន់ត្រូវទេ។ សាករាប់ប្រអប់ទទេម្ដងទៀតណា! 👀","zh":"还没答对哦，再数一数空着的格子吧！👀"},
+"wrong2":{"ja":"負けんばい！きみなら できる！あきを ゆっくり 数えよう 💪","en":"Overcome! You can do it! Count the empty rooms slowly. 💪","km":"តស៊ូ តស៊ូ! អ្នកធ្វើបាន! រាប់ប្រអប់ទទេយឺតៗណា! 💪","zh":"绝不认输！你一定可以的！慢慢数一数空格吧。💪"},
+"wrong3":{"ja":"負けんばい！負けんばい！あきの 数字が ヒントだよ。いっしょに 数えよう！🔥","en":"Overcome! Overcome! The numbers in the empty rooms are your hint. Let's count together! 🔥","km":"តស៊ូ តស៊ូ! តស៊ូ តស៊ូ! លេខក្នុងប្រអប់ទទេគឺជាជំនួយ។ តោះរាប់ជាមួយគ្នា! 🔥","zh":"绝不认输！绝不认输！空格里的数字是提示哦，我们一起数吧！🔥"}
+};
+var LANG="ja";
+function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
+function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
+function applyLang(){
+document.documentElement.lang=(LANG==="km")?"km":(LANG==="en"?"en":(LANG==="zh"?"zh-CN":"ja"));
+document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(STR[k])el.innerHTML=t(k);});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
+document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
+document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+document.getElementById("optNext").href=withLang("number-cards.html?mode=read");
+document.getElementById("optBack").href=withLang("counting.html");
+if(STR.title)document.title=t("title");
+if(window.onLangChange)onLangChange();
+renderReport();
+}
+function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();}
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
+
+/* ---- game ---- */
+var order=[],round=0,score=0,mistakes=0;
+var given=0,partner=0,answered=false,wrongThis=0,hintMode=false,started=false,ended=false;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function accuracy(){return score*10;}
+function startGame(hint){
+  hintMode=!!hint;started=true;ended=false;
+  order=shuffle([1,2,3,4,5,6,7,8,9]);
+  var extra=1+Math.floor(Math.random()*9);
+  order.splice(Math.floor(Math.random()*10),0,extra);
+  round=0;score=0;mistakes=0;
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  nextRound();
+}
+function renderBar(){
+  document.getElementById("round").textContent=t("round",{n:Math.min(round+1,10)});
+  document.getElementById("stars").textContent="⭐ "+score;
+  document.getElementById("mist").textContent=t("report_mistakes")+" "+mistakes;
+  var hb=document.getElementById("hintBadge");
+  hb.textContent=t("hint_badge");
+  hb.classList.toggle("hidden",!hintMode);
+}
+function renderEquation(){
+  var box=answered?partner:"?";
+  document.getElementById("equation").innerHTML=
+    '<span class="given">'+given+'</span> + <span class="qbox'+(answered?" filled":"")+'">'+box+'</span> = 10';
+  document.getElementById("q").textContent=t("q",{n:given});
+}
+function renderFrame(){
+  var showNums=hintMode||wrongThis>=2;
+  var tf=document.getElementById("tenframe");tf.innerHTML="";
+  var emptyCount=0;
+  for(var i=0;i<10;i++){
+    var slot=document.createElement("div");
+    if(i<given){
+      slot.className="slot";
+      slot.innerHTML='<img src="face-jr.webp" alt="'+t("alt_jr")+'">';
+    }else if(answered){
+      slot.className="slot";
+      var delay=(i-given)*0.12;
+      slot.innerHTML='<img class="partner" src="face-kabo.webp" alt="'+t("alt_kabo")+'" style="animation-delay:'+delay+'s">';
+    }else{
+      emptyCount++;
+      slot.className="slot empty"+(wrongThis>0?" pulse":"");
+      if(showNums)slot.innerHTML='<span class="slotnum">'+emptyCount+'</span>';
+    }
+    tf.appendChild(slot);
+  }
+}
+function renderFeedback(){
+  var fb=document.getElementById("fb");
+  if(answered){
+    fb.innerHTML='<div class="big">'+given+" + "+partner+" = 10</div>"+
+      '<div class="words">'+t("correct",{a:given,b:partner})+"</div>"+
+      '<button type="button" class="nextbtn" id="nextBtn">'+t("next")+"</button>";
+    document.getElementById("nextBtn").addEventListener("click",afterRound);
+  }else if(wrongThis>0){
+    var key=wrongThis===1?"wrong1":(wrongThis===2?"wrong2":"wrong3");
+    fb.innerHTML='<div class="words">'+t(key)+"</div>";
+  }else{
+    fb.innerHTML="";
+  }
+}
+function nextRound(){
+  answered=false;wrongThis=0;
+  given=order[round];partner=10-given;
+  renderBar();renderEquation();renderFrame();renderFeedback();
+  var opts=new Set([partner]);
+  [partner+1,partner-1,partner+2,partner-2,given].forEach(function(n){
+    if(opts.size<4&&n>=1&&n<=9)opts.add(n);
+  });
+  while(opts.size<4){opts.add(1+Math.floor(Math.random()*9));}
+  var ch=document.getElementById("choices");ch.innerHTML="";
+  shuffle(Array.from(opts)).forEach(function(n){
+    var b=document.createElement("button");b.type="button";b.textContent=n;
+    b.setAttribute("data-n",n);
+    b.addEventListener("click",function(){pick(b,n);});
+    ch.appendChild(b);
+  });
+}
+function pick(btn,n){
+  if(answered||btn.disabled)return;
+  if(n===partner){
+    answered=true;
+    if(wrongThis===0)score++;
+    btn.classList.add("right");
+    document.querySelectorAll("#choices button").forEach(function(b){b.disabled=true;});
+    renderBar();renderEquation();renderFrame();renderFeedback();
+  }else{
+    btn.classList.add("wrong");btn.disabled=true;
+    mistakes++;wrongThis++;
+    renderBar();renderFrame();renderFeedback();
+  }
+}
+function afterRound(){
+  round++;
+  if(round>=10){showEnd();}else{nextRound();}
+}
+function guideKind(){
+  var acc=accuracy();
+  if(acc>=90)return "next";
+  if(acc>=70)return "retry";
+  if(acc>=50)return "hint";
+  return "back";
+}
+function renderEnd(){
+  document.getElementById("endscore").textContent=score+" / 10";
+  document.getElementById("endacc").textContent=t("report_accuracy")+"："+accuracy()+"%";
+  var msg=score===10?t("end_perfect"):
+    score>=7?t("end_great"):
+    score>=4?t("end_good"):t("end_try");
+  document.getElementById("endmsg").textContent=msg;
+  document.getElementById("endface").src=score>=7?"face-stappy.webp":"face-kabo.webp";
+  document.getElementById("endface").alt=t(score>=7?"alt_stappy":"alt_kabo");
+  var kind=guideKind();
+  document.getElementById("guidemsg").textContent=t("guide_"+kind);
+  document.getElementById("guideBtn").textContent=t("next_"+kind);
+}
+function showEnd(){
+  ended=true;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+  renderBar();renderEnd();renderReport();
+}
+document.getElementById("guideBtn").addEventListener("click",function(){
+  var kind=guideKind();
+  if(kind==="next"){location.href=withLang("number-cards.html?mode=read");}
+  else if(kind==="retry"){startGame(false);}
+  else if(kind==="hint"){startGame(true);}
+  else{location.href=withLang("counting.html");}
+});
+document.getElementById("optAgain").addEventListener("click",function(){startGame(false);});
+document.getElementById("optHint").addEventListener("click",function(){startGame(true);});
+document.getElementById("againBtn").addEventListener("click",function(){startGame(false);});
+
+/* ---- report card (せいせきカード) ---- */
+function getReportName(){try{return localStorage.getItem("kabo_report_name")||"";}catch(e){return "";}}
+function saveReportName(v){try{localStorage.setItem("kabo_report_name",v);}catch(e){}}
+function repNameVal(){var el=document.getElementById("repName");return el?el.value:"";}
+function reportDateStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function reportLines(){
+  var L=[t("report_head")];
+  L.push(t("report_name")+"："+repNameVal());
+  L.push(t("report_game")+"："+t("game_short"));
+  L.push(t("report_score")+"："+score+" / 10");
+  L.push(t("report_accuracy")+"："+accuracy()+"%");
+  L.push(t("report_mistakes")+"："+mistakes);
+  L.push(t("report_date")+"："+reportDateStr());
+  L.push("kabochamon.com");
+  return L;
+}
+function renderReport(){
+  var el=document.getElementById("repName");
+  if(el&&!el.value){el.value=getReportName();}
+  var pv=document.getElementById("repPreview");
+  if(pv)pv.textContent=reportLines().join("\n");
+  var m=document.getElementById("repMsg");if(m)m.textContent="";
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyReport(){
+  var txt=reportLines().join("\n");
+  var done=function(){var m=document.getElementById("repMsg");if(m)m.textContent=t("report_copied");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}
+}
+function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function saveReportImage(){
+  var lines=reportLines();
+  var cv=document.createElement("canvas");
+  var ctx=cv.getContext("2d");
+  var W=640,rowH=48,top=110;
+  var H=top+(lines.length-1)*rowH+44;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#FFF8EC";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#FF8A1E";ctx.lineWidth=6;
+  roundRectPath(ctx,12,12,W-24,H-24,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle="#FF8A1E";ctx.font="900 34px sans-serif";
+  ctx.fillText(lines[0],W/2,74);
+  ctx.textAlign="left";ctx.fillStyle="#5A3E2B";ctx.font="800 26px sans-serif";
+  var y=top;
+  for(var i=1;i<lines.length;i++){ctx.fillText(lines[i],44,y);y+=rowH;}
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="kabochamon-report-"+reportDateStr()+".png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  var m=document.getElementById("repMsg");if(m)m.textContent=t("report_saved");
+}
+document.getElementById("repName").addEventListener("input",function(){saveReportName(this.value);renderReport();});
+document.getElementById("repCopy").addEventListener("click",function(){copyReport();});
+document.getElementById("repSave").addEventListener("click",function(){saveReportImage();});
+window.onLangChange=function(){
+  if(!started)return;
+  renderBar();
+  if(ended){renderEnd();}
+  else{renderEquation();renderFrame();renderFeedback();}
+};
+(function(){
+  var p=new URLSearchParams(location.search);
+  var q=p.get("lang");
+  if(q&&(q==="en"||q==="km"||q==="zh"))LANG=q;
+  applyLang();
+  startGame(p.get("hint")==="1");
+})();
+</script></body></html>
