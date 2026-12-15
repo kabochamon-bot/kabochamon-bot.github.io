@@ -466,7 +466,7 @@ async function makeQR(){
     var url=location.origin+location.pathname+"?pack="+param;
     if(url.length>2000){msg.textContent="単語が多すぎてQRに入りません（"+cards.length+"語）。30〜50語に分けてください。";return;}
     var qr=qrcode(0,"M");qr.addData(url);qr.make();
-    box.innerHTML=qr.createImgTag(6,12);
+    box.innerHTML=qr.createImgTag(4,8);box.querySelector("img").style.cssText="width:100%;max-width:340px;height:auto;image-rendering:pixelated";
     msg.textContent="QRコードができたよ！読み取ると、この単語帳（"+cards.length+"語）が開くよ。";
   }catch(e){msg.textContent="QRコードを作れなかったよ。";}
 }
