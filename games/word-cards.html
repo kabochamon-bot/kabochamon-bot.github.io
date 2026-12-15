@@ -16,8 +16,6 @@ h1{font-size:24px;margin:8px 0 2px}
 .nextbtn.primary{width:96%;margin-top:16px;font-size:26px;padding:22px 28px;background:linear-gradient(180deg,#FFB03A,#FF7A00);border:3px solid #E86A00;box-shadow:0 6px 0 #C85A00,0 10px 18px rgba(232,106,0,.35);letter-spacing:.02em}
 .nextbtn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #C85A00,0 6px 12px rgba(232,106,0,.35)}
 .nextbtn.sub{width:92%;font-size:16px;padding:10px 20px;background:#FFF3E2;color:#B35A00;border:2px solid #FFCF9E;box-shadow:none}
-.actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:96%;margin:12px auto 2px}
-.actiongrid .nextbtn.big.sub{width:100%;margin-top:0;min-height:64px;font-size:17px;line-height:1.35;padding:10px 8px}
 .back{display:inline-block;margin-top:18px;color:#8a6a4a}
 .hidden{display:none}
 .langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
@@ -118,16 +116,6 @@ h1{font-size:24px;margin:8px 0 2px}
   <div class="startcard">
     <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
     <button type="button" class="nextbtn big primary" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
-    <div class="actiongrid">
-      <button type="button" class="nextbtn big sub" id="reviewBtn">🔁 今日の復習</button>
-      <button type="button" class="nextbtn big sub" id="quizBtn" data-i18n="quiz_btn">📝 テストする</button>
-      <button type="button" class="nextbtn big sub" id="listenBtn">🎧 聞き流し</button>
-      <button type="button" class="nextbtn big sub" id="spellBtn" data-i18n="spell_btn">✏️ 書き込みテスト</button>
-      <button type="button" class="nextbtn big sub" id="dictBtn" data-i18n="dict_btn">🎤 音声書き込みテスト</button>
-      <button type="button" class="nextbtn big sub" id="weakBtn">🎯 弱点だけテスト</button>
-    </div>
-    <div class="addmsg" id="listenMsg"></div>
-    <p class="hint" data-i18n="srs_help">覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。</p>
     <p class="how" data-i18n="how1">単語と意味を入れて、「追加」を押してね！</p>
     <p class="how" data-i18n="how2">カードをタップしてめくって、覚えよう！</p>
     <p class="how" data-i18n="how3">「覚えた！」を押すと、その単語はよけておけるよ。</p>
@@ -158,6 +146,14 @@ h1{font-size:24px;margin:8px 0 2px}
       </div>
       <div class="addmsg" id="streakMsg"></div>
     </div>
+    <button type="button" class="nextbtn big sub" id="reviewBtn">🔁 今日の復習</button>
+    <p class="hint" data-i18n="srs_help">覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。</p>
+    <button type="button" class="nextbtn big sub" id="quizBtn" data-i18n="quiz_btn">📝 テストする</button>
+    <button type="button" class="nextbtn big sub" id="weakBtn">🎯 弱点だけテスト</button>
+    <button type="button" class="nextbtn big sub" id="listenBtn">🎧 聞き流し</button>
+    <div class="addmsg" id="listenMsg"></div>
+    <button type="button" class="nextbtn big sub" id="spellBtn" data-i18n="spell_btn">✏️ 書き込みテスト</button>
+    <button type="button" class="nextbtn big sub" id="dictBtn" data-i18n="dict_btn">🎤 音声書き込みテスト</button>
     <button type="button" class="nextbtn big sub" id="reportStudyBtn" data-i18n="report_study_btn">📋 先生に報告</button>
     <div class="quizmsg" id="quizMsg"></div>
     <div class="listbox">
@@ -538,7 +534,7 @@ async function shareQR(){
   var blob=await qrImageBlob();if(!blob)return;
   var file=new File([blob],"kabochamon-word-qr.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:"カボチャモン単語帳",text:lastQRUrl});return;}catch(e){}
+    try{await navigator.share({files:[file],title:"カボチャモン単語帳"});return;}catch(e){}
   }
   saveQR();
 }
