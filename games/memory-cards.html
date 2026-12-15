@@ -880,10 +880,25 @@ My idea:
 Correction:`;
 $("promptView").textContent = AI_PROMPT;
 $("btnCopyPrompt").addEventListener("click", async () => {
+  let copied = false;
   try {
     await navigator.clipboard.writeText(AI_PROMPT);
+    copied = true;
+  } catch (e) {}
+  if (!copied) {
+    const ta = document.createElement("textarea");
+    ta.value = AI_PROMPT;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { copied = document.execCommand("copy"); } catch (err) {}
+    ta.remove();
+  }
+  if (copied) {
     toast("プロンプトをコピーしたよ。AIに写真と一緒に貼ってね");
-  } catch (e) {
+  } else {
     // Fallback: open the prompt, select it all, and try the older copy path.
     $("promptDetails").open = true;
     const range = document.createRange();
