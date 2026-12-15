@@ -161,6 +161,8 @@ h1{font-size:24px;margin:8px 0 2px}
       <button type="button" class="mini" id="qrBtn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
+      <button type="button" class="mini hidden" id="qrSaveBtn">💾 QR画像を保存</button>
+      <button type="button" class="mini hidden" id="qrShareBtn">📤 QR画像を送る</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -467,8 +469,30 @@ async function makeQR(){
     if(url.length>2000){msg.textContent="単語が多すぎてQRに入りません（"+cards.length+"語）。30〜50語に分けてください。";return;}
     var qr=qrcode(0,"M");qr.addData(url);qr.make();
     box.innerHTML=qr.createImgTag(4,8);box.querySelector("img").style.cssText="width:100%;max-width:340px;height:auto;image-rendering:pixelated";
-    msg.textContent="QRコードができたよ！読み取ると、この単語帳（"+cards.length+"語）が開くよ。";
+    lastQRUrl=url;$("qrSaveBtn").classList.remove("hidden");$("qrShareBtn").classList.remove("hidden");msg.textContent="QRコードができたよ！読み取ると、この単語帳（"+cards.length+"語）が開くよ。";
   }catch(e){msg.textContent="QRコードを作れなかったよ。";}
+}
+
+var lastQRUrl="";
+async function qrImageBlob(){
+  var img=$("qrBox").querySelector("img");if(!img)return null;
+  var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+  c.getContext("2d").drawImage(img,0,0);
+  return await new Promise(function(r){c.toBlob(r,"image/png");});
+}
+async function saveQR(){
+  var blob=await qrImageBlob();if(!blob)return;
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kabochamon-word-qr.png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+async function shareQR(){
+  var blob=await qrImageBlob();if(!blob)return;
+  var file=new File([blob],"kabochamon-word-qr.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"カボチャモン単語帳",text:lastQRUrl});return;}catch(e){}
+  }
+  saveQR();
 }
 async function loadPackFromURL(){
   var param=new URLSearchParams(location.search).get("pack");
@@ -874,6 +898,8 @@ $("exportBtn").addEventListener("click",function(){doExport();});
 $("exportDlBtn").addEventListener("click",function(){downloadExport();});
 $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
+$("qrSaveBtn").addEventListener("click",function(){saveQR();});
+$("qrShareBtn").addEventListener("click",function(){shareQR();});
 $("reportStudyBtn").addEventListener("click",function(){showStudyReport();});
 $("studyRepClose").addEventListener("click",function(){hideStudyReport();});
 $("studyRepCopy").addEventListener("click",function(){copyReport("studyRepMsg");});
