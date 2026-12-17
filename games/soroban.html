@@ -80,6 +80,7 @@ h1{font-size:25px;margin:8px 0 2px;line-height:1.35}
 .endcard .score{font-size:44px;font-weight:900;color:#FF8A1E}
 .endcard .endface img{width:110px;height:auto}
 .endacc{font-weight:800;color:#B25F0E;margin:4px 0}
+.endretry{font-weight:800;color:#3d7a00;margin:6px 0;line-height:1.8}
 .guide{font-size:17px;line-height:1.7;margin:10px 4px 2px}
 .also{color:#8a6a4a;margin:16px 0 4px}
 .optrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
@@ -148,6 +149,7 @@ h1{font-size:25px;margin:8px 0 2px;line-height:1.35}
   <div class="endface"><img id="endface" src="face-kabo.webp" alt="カボチャモン"></div>
   <div class="score" id="endscore"></div>
   <p class="endacc" id="endacc"></p>
+  <p class="endretry" id="endretry"></p>
   <p id="endmsg"></p>
   <p class="guide" id="guidemsg"></p>
   <button type="button" class="nextbtn" id="guideBtn"></button>
@@ -261,6 +263,10 @@ var STR={
 "report_save":{"ja":"🖼️ 画像で保存","en":"🖼️ Save as image","km":"🖼️ រក្សាទុកជារូបភាព","zh":"🖼️ 保存为图片"},
 "report_copied":{"ja":"コピーしたよ！先生に送ってね！","en":"Copied! Send it to your teacher!","km":"បានចម្លងហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"复制好啦！发给老师吧！"},
 "report_saved":{"ja":"保存したよ！先生に送ってね！","en":"Saved! Send it to your teacher!","km":"បានរក្សាទុកហើយ! ផ្ញើទៅគ្រូរបស់អ្នក!","zh":"保存好啦！发给老师吧！"},
+"end_first_try":{"ja":"はじめからできた {n}問","en":"Right on the first try: {n}","km":"ធ្វើត្រូវតាំងពីលើកដំបូង {n} សំណួរ","zh":"一次就答对了 {n} 题"},
+"end_retry_try":{"ja":"もういちど挑戦してできた {n}問","en":"Got it after trying again: {n}","km":"សាកល្បងម្ដងទៀត រួចធ្វើបាន {n} សំណួរ","zh":"再试一次后答对了 {n} 题"},
+"end_all_done":{"ja":"ぜんぶできたね！{n} / 10","en":"You finished them all! {n} / 10","km":"ធ្វើបានទាំងអស់ហើយ! {n} / 10","zh":"全部都完成啦！{n} / 10"},
+"end_encourage":{"ja":"負けんばい！","en":"Overcome!","km":"តស៊ូតស៊ូ!","zh":"绝不认输！"},
 "back_world":{"ja":"← カボチャモンワールドにもどる","en":"← Back to Kabochamon World","km":"← ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"← 返回南瓜萌世界"}
 };
 var LANG="ja";
@@ -292,6 +298,7 @@ function tapLowerCount(count,i){return i<count?i:i+1;}
 /* ---- game state ---- */
 var mode="free",plainBeads=false;
 var round=0,score=0,mistakes=0,wrongThis=0,ended=false;
+var firstTryCorrect=0,retryCorrect=0,completedCount=0;
 var target=null,answered=false,fbState=null,choiceState=[];
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
 function randTarget(prev){
@@ -377,6 +384,7 @@ function renderLineup(){
 /* ---- modes / session ---- */
 function startSession(){
   round=0;score=0;mistakes=0;ended=false;
+  firstTryCorrect=0;retryCorrect=0;completedCount=0;
   document.getElementById("end").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
   newQuestion();
@@ -417,6 +425,11 @@ function makeChoices(){
   while(opts.length<4){var r=Math.floor(Math.random()*(maxValue()+1));if(opts.indexOf(r)<0)opts.push(r);}
   choiceState=shuffle(opts).map(function(n){return{n:n,state:""};});
 }
+function recordCorrect(){
+  completedCount++;
+  if(wrongThis===0){firstTryCorrect++;score++;}
+  else retryCorrect++;
+}
 function wrongFeedback(){
   mistakes++;wrongThis++;
   var key=wrongThis===1?"wrong1":(wrongThis===2?"wrong2":"wrong3");
@@ -427,7 +440,7 @@ function pickChoice(idx){
   var ch=choiceState[idx];
   if(ch.n===target){
     ch.state="right";answered=true;
-    if(wrongThis===0)score++;
+    recordCorrect();
     fbState={key:"correct_read",params:{n:target},good:true,next:true};
   }else{ch.state="wrong";wrongFeedback();}
   renderAll();
@@ -437,7 +450,7 @@ function checkMake(){
   var cur=totalValue();
   if(cur===target){
     answered=true;
-    if(wrongThis===0)score++;
+    recordCorrect();
     fbState={key:"correct_make",params:{n:target},good:true,next:true};
   }else{
     mistakes++;wrongThis++;
@@ -526,6 +539,11 @@ function guideKind(){
 function renderEnd(){
   document.getElementById("endscore").textContent=score+" / 10";
   document.getElementById("endacc").textContent=t("report_accuracy")+"："+accuracy()+"%";
+  document.getElementById("endretry").innerHTML=
+    t("end_first_try",{n:firstTryCorrect})+"<br>"+
+    t("end_retry_try",{n:retryCorrect})+"<br>"+
+    t("end_all_done",{n:completedCount})+"<br>"+
+    t("end_encourage");
   document.getElementById("endmsg").textContent=
     score===10?t("end_perfect"):score>=7?t("end_great"):score>=4?t("end_good"):t("end_try");
   var face=score>=7?"stappy":"kabo";
@@ -568,6 +586,10 @@ function reportLines(){
   L.push(t("report_level")+"："+t("digits"+digits));
   L.push(t("report_score")+"："+score+" / 10");
   L.push(t("report_accuracy")+"："+accuracy()+"%");
+  L.push(t("end_first_try",{n:firstTryCorrect}));
+  L.push(t("end_retry_try",{n:retryCorrect}));
+  L.push(t("end_all_done",{n:completedCount}));
+  L.push(t("end_encourage"));
   L.push(t("report_mistakes")+"："+mistakes);
   L.push(t("report_date")+"："+reportDateStr());
   L.push("kabochamon.com");

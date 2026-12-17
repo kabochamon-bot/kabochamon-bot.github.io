@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ja" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今日の学び | Kabochamon</title>
+<meta name="description" content="Today's Learning — short courses combining Kabochamon materials. Blossom — Create — Illuminate.">
+<meta name="theme-color" content="#e67e22">
+<style>
+:root{--orange:#e67e22;--orange2:#f39c2c;--green:#3d9970;--cream:#fff8ec;--ink:#3a2c1c;--muted:#7a6a55;--card:#fffdf7;--line:#f0dfc2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 44px}
+header{background:linear-gradient(160deg,var(--orange),var(--orange2));color:#fff;margin:0 -16px;padding:28px 20px 24px;text-align:center;border-bottom:4px solid var(--green)}
+h1{margin:0;font-size:2rem;line-height:1.2}
+.motto{margin-top:8px;font-weight:800;letter-spacing:.06em}
+.catch{margin:10px auto 0;max-width:34em;line-height:1.75;font-size:.98rem}
+.langs{display:flex;gap:8px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+.langs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:.95rem;cursor:pointer;min-height:44px}
+.langs button.on{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:.88rem;line-height:1.5}
+.flow b{display:block;font-size:1.15rem}
+h2{font-size:1.12rem;margin:26px 0 8px}
+.times{display:flex;gap:8px;flex-wrap:wrap}
+.times button{border:1.5px solid var(--orange);background:#fff;color:var(--orange);border-radius:999px;padding:10px 18px;font-size:1rem;cursor:pointer;min-height:48px;font-weight:700}
+.times button.on{background:var(--orange);color:#fff}
+.course{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.course h3{margin:0;font-size:1.2rem}
+.meta{color:var(--muted);font-size:.9rem;margin-top:4px;line-height:1.6}
+.tag{display:inline-block;background:#eaf6f0;color:var(--green);font-weight:800;border-radius:999px;padding:2px 10px;font-size:.76rem;letter-spacing:.05em;margin-left:6px;vertical-align:middle}
+.steps{list-style:none;margin:14px 0 0;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.steps input{width:26px;height:26px;flex:none;accent-color:var(--green)}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;text-align:center;line-height:26px;font-size:.9rem}
+.steps a{color:var(--ink);font-weight:700;text-decoration:none;flex:1;line-height:1.5}
+.steps span.lbl{flex:1;line-height:1.5}
+.steps .go{flex:none;background:var(--green);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+.steps li.done a,.steps li.done span.lbl{color:var(--muted);text-decoration:line-through}
+.word{margin-top:12px;background:#fff8ec;border:1px dashed var(--orange2);border-radius:12px;padding:10px 12px;line-height:1.7;font-size:.95rem}
+.note{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.8;margin-top:22px}
+.restbtn{display:block;width:100%;margin-top:14px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:14px;font-size:1.05rem;font-weight:800;cursor:pointer;min-height:52px}
+#restmsg{text-align:center;font-size:1.1rem;font-weight:700;color:var(--green);margin-top:12px;line-height:1.7}
+.home{display:inline-block;margin-top:18px;color:var(--orange);font-weight:700;text-decoration:none}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px;line-height:1.7}
+@media(max-width:480px){.flow{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="t-title"></h1>
+  <div class="motto">🌱 Blossom — 🌳 Create — ☀️ Illuminate</div>
+  <p class="catch" id="t-catch"></p>
+</header>
+
+<nav class="langs" id="langs" aria-label="language"></nav>
+
+<div class="flow" id="flow"></div>
+
+<h2 id="t-timeh"></h2>
+<div class="times" id="times"></div>
+
+<main id="courses"></main>
+
+<div class="note" id="t-note"></div>
+<button class="restbtn" id="restbtn"></button>
+<div id="restmsg" role="status"></div>
+
+<a class="home" id="homelink" href="https://kabochamon.com/"></a>
+<footer id="t-footer"></footer>
+</div>
+
+<script>
+"use strict";
+var LANGS=["ja","en","km","zh"];
+var LANGNAMES={ja:"日本語",en:"English",km:"ខ្មែរ",zh:"中文"};
+var BASE="https://kabochamon.com/games/";
+
+/* km / zh are teacher-check drafts */
+var T={
+ja:{title:"🌱 今日の学び",catch:"短いコースで、発見して、挑戦して、使ってみよう。できるところまでで大丈夫。休んでもいいよ。",
+flow:["🌱","今日の発見","🎯","今日のチャレンジ","💡","今日の応用","💬","今日のひとこと"],
+timeh:"⏰ 今日はどれくらい学ぶ？",all:"ぜんぶ",min:"分くらい",
+note:"🌿 アカウントはいらないよ。チェックした記録はこの端末の中だけに残るよ。毎日できなくても大丈夫。苦手なところへ戻ってもいいよ。",
+rest:"🌙 今日はここまでにする",restmsg:"おつかれさま！🌟 今日の発見を、だれかに話してみてね。",
+home:"🏠 カボチャモンのトップへ",footer:"Blossom 開花する — Create 創造する — Illuminate 照らす<br>笑顔の力で、カンボジアから世界へ！",
+go:"▶ 学ぶ",word:"💬 今日のひとこと：",done:"できた！"},
+en:{title:"🌱 Today's Learning",catch:"Discover, try, and use something new in a short course. Do as much as you can — resting is fine too.",
+flow:["🌱","Today's Discovery","🎯","Today's Challenge","💡","Today's Application","💬","Today's One Word"],
+timeh:"⏰ How long will you learn today?",all:"All",min:"min",
+note:"🌿 No account needed. Your check marks stay only on this device. Missing a day is fine, and going back to a hard part is fine too.",
+rest:"🌙 Finish for today",restmsg:"Great work! 🌟 Tell someone about today's discovery.",
+home:"🏠 Kabochamon home",footer:"Blossom — Create — Illuminate<br>With the power of smiles, from Cambodia to the world!",
+go:"▶ Learn",word:"💬 Today's one word: ",done:"Done!"},
+km:{title:"🌱 ការរៀនថ្ងៃនេះ",catch:"រកឃើញ សាកល្បង និងប្រើអ្វីថ្មីក្នុងវគ្គខ្លីមួយ។ ធ្វើតាមដែលអាចធ្វើបាន — សម្រាកក៏បានដែរ។",
+flow:["🌱","ការរកឃើញថ្ងៃនេះ","🎯","ការប្រឈមថ្ងៃនេះ","💡","ការប្រើប្រាស់ថ្ងៃនេះ","💬","ពាក្យមួយថ្ងៃនេះ"],
+timeh:"⏰ ថ្ងៃនេះអ្នកនឹងរៀនប៉ុន្មាននាទី?",all:"ទាំងអស់",min:"នាទី",
+note:"🌿 មិនត្រូវការគណនីទេ។ សញ្ញាធីករបស់អ្នកនៅតែលើឧបករណ៍នេះប៉ុណ្ណោះ។ ខកខានមួយថ្ងៃក៏មិនអី ហើយត្រឡប់ទៅផ្នែកពិបាកក៏បានដែរ។",
+rest:"🌙 បញ្ចប់សម្រាប់ថ្ងៃនេះ",restmsg:"ធ្វើបានល្អណាស់! 🌟 ប្រាប់នរណាម្នាក់អំពីការរកឃើញថ្ងៃនេះ។",
+home:"🏠 ទំព័រដើម Kabochamon",footer:"Blossom រីកស្គុះស្គាយ — Create បង្កើត — Illuminate បំភ្លឺ<br>ដោយថាមពលនៃស្នាមញញឹម ពីកម្ពុជាទៅកាន់ពិភពលោក!",
+go:"▶ រៀន",word:"💬 ពាក្យមួយថ្ងៃនេះ៖ ",done:"រួចរាល់!"},
+zh:{title:"🌱 今日学习",catch:"在短课程里发现、挑战、运用新知识。能做多少做多少，休息一下也可以。",
+flow:["🌱","今日发现","🎯","今日挑战","💡","今日运用","💬","今日一句话"],
+timeh:"⏰ 今天想学多久？",all:"全部",min:"分钟左右",
+note:"🌿 不需要账号。打勾记录只保存在这台设备里。漏掉一天没关系，回到难的地方再练也可以。",
+rest:"🌙 今天就到这里",restmsg:"辛苦啦！🌟 把今天的发现讲给一个人听吧。",
+home:"🏠 回到南瓜萌首页",footer:"Blossom 开花 — Create 创造 — Illuminate 照亮<br>用笑容的力量，从柬埔寨走向世界！",
+go:"▶ 学习",word:"💬 今日一句话：",done:"完成了！"}
+};
+
+var COURSES=[
+{icon:"🐣",min:10,tag:"Blossom",
+ name:{ja:"幼児コース",en:"Little Kids Course",km:"វគ្គកុមារតូច",zh:"幼儿课程"},
+ meta:{ja:"幼児向け・約10分",en:"For little kids · about 10 min",km:"សម្រាប់កុមារតូច · ប្រហែល ១០ នាទី",zh:"幼儿向・约10分钟"},
+ steps:[
+  {href:"counting.html",label:{ja:"かずかぞえ（1〜10）",en:"Counting (1–10)",km:"រាប់លេខ (១–១០)",zh:"数数（1〜10）"}},
+  {href:"memory-easy.html",label:{ja:"やさしいメモリーマッチ",en:"Easy Memory Match",km:"ល្បែងចងចាំងាយ",zh:"简单记忆配对"}},
+  {href:"coloring.html",label:{ja:"オンラインぬりえ",en:"Online Coloring",km:"លាបពណ៌អនឡាញ",zh:"在线涂色"}}],
+ word:{ja:"今日、なにを見つけた？",en:"What did you find today?",km:"ថ្ងៃនេះអ្នកបានរកឃើញអ្វី?",zh:"今天你发现了什么？"}},
+{icon:"🔢",min:15,tag:"Blossom → Create",
+ name:{ja:"算数入門コース",en:"Math Starter Course",km:"វគ្គគណិតវិទ្យាដំបូង",zh:"数学入门课程"},
+ meta:{ja:"幼児後半〜小1・約15分",en:"Ages 5–7 · about 15 min",km:"អាយុ ៥–៧ ឆ្នាំ · ប្រហែល ១៥ នាទី",zh:"5〜7岁・约15分钟"},
+ steps:[
+  {href:"ju-no-nakama.html",label:{ja:"5と10のなかま",en:"Friends of 5 and 10",km:"មិត្តនៃ ៥ និង ១០",zh:"5和10的好朋友"}},
+  {href:"number-cards.html",label:{ja:"かずカード（よむ・たす）",en:"Number Cards (read & add)",km:"កាតលេខ (អាន និងបូក)",zh:"数字卡（读数・加法）"}},
+  {href:"soroban.html",label:{ja:"カボチャモン式そろばん",en:"Kabochamon Soroban",km:"សូរ៉ូបាន Kabochamon",zh:"南瓜萌式算盘"}}],
+ word:{ja:"10は、なにと なにで できる？",en:"What two numbers make 10?",km:"លេខពីរណាដែលបូកបាន ១០?",zh:"哪两个数合起来是10？"}},
+{icon:"✏️",min:10,tag:"Create",
+ name:{ja:"計算コース",en:"Calculation Course",km:"វគ្គគណនា",zh:"计算课程"},
+ meta:{ja:"小1〜6・約10分",en:"Grades 1–6 · about 10 min",km:"ថ្នាក់ទី ១–៦ · ប្រហែល ១០ នាទី",zh:"小学1〜6年级・约10分钟"},
+ steps:[
+  {href:"face-masu.html",label:{ja:"えマスけいさん",en:"Picture Grid Math",km:"គណិតរូបភាព",zh:"图画格子计算"}},
+  {href:"hyaku-masu.html",label:{ja:"ひゃくマスけいさん",en:"100-Grid Math",km:"គណិត ១០០ ប្រអប់",zh:"百格计算"}}],
+ word:{ja:"昨日より、はやく・正確にできた？",en:"Were you faster or more accurate than yesterday?",km:"តើអ្នកលឿន ឬត្រឹមត្រូវជាងម្សិលមិញទេ?",zh:"比昨天更快、更准了吗？"}},
+{icon:"🗣️",min:15,tag:"Blossom → Create",
+ name:{ja:"英語コース",en:"English Course",km:"វគ្គភាសាអង់គ្លេស",zh:"英语课程"},
+ meta:{ja:"小学校〜・約15分",en:"Elementary and up · about 15 min",km:"បឋមសិក្សាឡើងទៅ · ប្រហែល ១៥ នាទី",zh:"小学以上・约15分钟"},
+ steps:[
+  {href:"word-cards.html",label:{ja:"単語カードで覚える",en:"Learn with Word Cards",km:"រៀនជាមួយកាតពាក្យ",zh:"用单词卡学习"}},
+  {href:"dragword.html",label:{ja:"ことばをドラッグ",en:"Drag the Word",km:"អូសពាក្យ",zh:"拖动单词"}},
+  {href:"word-battle.html",label:{ja:"えいごバトル",en:"English Battle",km:"ការប្រកួតភាសាអង់គ្លេស",zh:"英语对战"}}],
+ word:{ja:"今日の英単語を1つ、声に出してみよう。",en:"Say one of today's English words out loud.",km:"និយាយពាក្យអង់គ្លេសមួយថ្ងៃនេះឲ្យឮៗ។",zh:"把今天的一个英语单词大声说出来。"}},
+{icon:"🧠",min:10,tag:"Blossom → Create",
+ name:{ja:"記憶コース",en:"Memory Course",km:"វគ្គការចងចាំ",zh:"记忆课程"},
+ meta:{ja:"小学校〜成人・約10分",en:"Elementary to adults · about 10 min",km:"បឋមសិក្សាដល់មនុស្សពេញវ័យ · ប្រហែល ១០ នាទី",zh:"小学到成人・约10分钟"},
+ steps:[
+  {href:"memory-cards.html",label:{ja:"記憶絵カードで思い出す",en:"Recall with Memory Picture Cards",km:"រំលឹកជាមួយកាតរូបភាពចងចាំ",zh:"用图像记忆卡回忆"}},
+  {href:null,label:{ja:"自分の言葉で説明してみる（声に出してOK）",en:"Explain it in your own words (out loud is OK)",km:"ពន្យល់ដោយពាក្យផ្ទាល់ខ្លួន (និយាយឮៗក៏បាន)",zh:"用自己的话讲一遍（出声也可以）"}}],
+ word:{ja:"絵だけで思い出せた？",en:"Could you recall it from the picture alone?",km:"តើអ្នកអាចរំលឹកពីរូបភាពតែមួយបានទេ?",zh:"只看图能想起来吗？"}},
+{icon:"💭",min:10,tag:"Blossom → Illuminate",
+ name:{ja:"自己対話コース",en:"Self-Dialogue Course",km:"វគ្គសន្ទនាជាមួយខ្លួនឯង",zh:"自我对话课程"},
+ meta:{ja:"小学校〜・約10分",en:"Elementary and up · about 10 min",km:"បឋមសិក្សាឡើងទៅ · ប្រហែល ១០ នាទី",zh:"小学以上・约10分钟"},
+ steps:[
+  {href:"heart-questions.html",label:{ja:"心の質問365",en:"Heart Questions 365",km:"សំណួរបេះដូង ៣៦៥",zh:"心灵365问"}},
+  {href:"dream-notebook.html",label:{ja:"ゆめノートに残す",en:"Write it in your Dream Notebook",km:"សរសេរក្នុងសៀវភៅក្តីស្រមៃ",zh:"写进梦想笔记本"}}],
+ word:{ja:"今はまだ分からなくても大丈夫。最近、気になったことは？",en:"It's OK not to know yet. What caught your eye recently?",km:"មិនទាន់ដឹងក៏មិនអីដែរ។ ថ្មីៗនេះអ្វីដែលទាក់ទាញអ្នក?",zh:"现在还不知道也没关系。最近有什么让你在意的事？"}},
+{icon:"💛",min:20,tag:"Illuminate",
+ name:{ja:"思いやりコース",en:"Kindness Course",km:"វគ្គចិត្តមេត្តា",zh:"关怀课程"},
+ meta:{ja:"全年齢・約20分",en:"All ages · about 20 min",km:"គ្រប់វ័យ · ប្រហែល ២០ នាទី",zh:"全年龄・约20分钟"},
+ steps:[
+  {href:null,label:{ja:"ありがとうを伝えたい人を思い浮かべる",en:"Think of someone you want to thank",km:"គិតដល់នរណាម្នាក់ដែលអ្នកចង់អរគុណ",zh:"想一想你想感谢的人"}},
+  {href:"certificate.html",label:{ja:"感謝状メーカー",en:"Thank-You Certificate Maker",km:"អ្នកបង្កើតវិញ្ញាបនបត្រអរគុណ",zh:"感谢状制作"}},
+  {href:"postcard-maker.html",label:{ja:"ポストカードメーカー",en:"Postcard Maker",km:"អ្នកបង្កើតកាតប៉ុស្តាល់",zh:"明信片制作"}}],
+ word:{ja:"相手は、どんな気持ちになるかな？",en:"How do you think they will feel?",km:"តើអ្នកគិតថាពួកគេនឹងមានអារម្មណ៍យ៉ាងណា?",zh:"对方会有什么样的心情呢？"}}
+];
+
+var lang="ja", timeFilter=0;
+function todayKey(){var d=new Date();return "kabo_today_"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function loadDone(){try{return JSON.parse(localStorage.getItem(todayKey())||"{}");}catch(e){return{};}}
+function saveDone(o){try{localStorage.setItem(todayKey(),JSON.stringify(o));}catch(e){}}
+var done=loadDone();
+
+function initLang(){
+  var q=new URLSearchParams(location.search).get("lang");
+  var saved=null; try{saved=localStorage.getItem("kabo_today_lang");}catch(e){}
+  if(LANGS.indexOf(q)>=0) lang=q;
+  else if(LANGS.indexOf(saved)>=0) lang=saved;
+}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  document.title=t.title.replace(/^\S+\s/,"")+" | Kabochamon";
+  document.getElementById("t-title").textContent=t.title;
+  document.getElementById("t-catch").textContent=t.catch;
+  document.getElementById("t-timeh").textContent=t.timeh;
+  document.getElementById("t-note").textContent=t.note;
+  document.getElementById("restbtn").textContent=t.rest;
+  document.getElementById("t-footer").innerHTML=t.footer;
+  var home=document.getElementById("homelink");
+  home.textContent=t.home; home.href="https://kabochamon.com/?lang="+lang;
+
+  var langs=document.getElementById("langs"); langs.innerHTML="";
+  LANGS.forEach(function(l){
+    var b=el("button",l===lang?"on":"",LANGNAMES[l]);
+    b.onclick=function(){lang=l;try{localStorage.setItem("kabo_today_lang",l);}catch(e){}
+      history.replaceState(null,"","?lang="+l);render();};
+    langs.appendChild(b);
+  });
+
+  var flow=document.getElementById("flow"); flow.innerHTML="";
+  for(var i=0;i<t.flow.length;i+=2){
+    var d=el("div"); d.appendChild(el("b","",t.flow[i])); d.appendChild(document.createTextNode(t.flow[i+1]));
+    flow.appendChild(d);
+  }
+
+  var times=document.getElementById("times"); times.innerHTML="";
+  [0,10,15,20].forEach(function(m){
+    var b=el("button",m===timeFilter?"on":"",m===0?t.all:(m+" "+t.min));
+    b.onclick=function(){timeFilter=m;render();};
+    times.appendChild(b);
+  });
+
+  var main=document.getElementById("courses"); main.innerHTML="";
+  COURSES.forEach(function(c,ci){
+    if(timeFilter&&c.min>timeFilter)return;
+    var card=el("section","course");
+    var h=el("h3","",c.icon+" "+c.name[lang]);
+    h.appendChild(el("span","tag",c.tag));
+    card.appendChild(h);
+    card.appendChild(el("div","meta",c.meta[lang]));
+    var ul=el("ul","steps");
+    c.steps.forEach(function(s,si){
+      var key=ci+"-"+si;
+      var li=el("li",done[key]?"done":"");
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!done[key];
+      cb.setAttribute("aria-label",t.done);
+      cb.onchange=function(){done[key]=cb.checked;saveDone(done);li.className=cb.checked?"done":"";};
+      li.appendChild(cb);
+      li.appendChild(el("span","n",String(si+1)));
+      if(s.href){
+        var a=el("a","",s.label[lang]); a.href=BASE+s.href+"?lang="+lang;
+        li.appendChild(a);
+        var go=el("a","go",t.go); go.href=BASE+s.href+"?lang="+lang;
+        li.appendChild(go);
+      }else{
+        li.appendChild(el("span","lbl",s.label[lang]));
+      }
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    card.appendChild(el("div","word",t.word+c.word[lang]));
+    main.appendChild(card);
+  });
+}
+document.getElementById("restbtn").onclick=function(){
+  document.getElementById("restmsg").textContent=T[lang].restmsg;
+};
+initLang(); render();
+</script>
+</body>
+</html>

@@ -34,6 +34,7 @@
   #win p { font-weight:700; margin:6px 0 10px; }
   #win button, #again { border:none; background:#5FA83C; color:#fff; border-radius:999px; padding:11px 26px; font-weight:900; font-size:1rem; cursor:pointer; min-height:48px; }
   .foot { margin-top:16px; font-size:.75rem; color:#A98B5F; text-align:center; }
+.back{display:inline-block;margin-top:18px;color:#8a6a4a}
 .langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.langs button{font:inherit;font-weight:800;padding:7px 13px;border-radius:999px;border:2px solid #E8871E;background:#fff;color:#B25F0E;cursor:pointer}.langs button.on{background:#E8871E;color:#fff}
 </style>
 </head>
@@ -54,9 +55,10 @@
     <button id="again" type="button" data-i18n="again">もう一度あそぶ</button>
   </div>
   <div class="foot"><span data-i18n="foot">絵を合わせると、英語・クメール語・中国語の言葉が出るよ</span><br>KABOCHAMON — From Cambodia to the World!</div>
+  <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">🏠 カボチャモンワールドにもどる</a>
 <script>
 /* ---- i18n (ja/en/km/zh) ---- */
-var STR={"again":{"en":"Play again","ja":"もう一度あそぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"foot":{"en":"When you match a pair, the phrase appears in English, Khmer and Chinese!","ja":"絵を合わせると、英語・クメール語・中国語の言葉が出るよ","km":"ពេលផ្គូផ្គងរូបភាពបានត្រឹមត្រូវ ពាក្យជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិននឹងបង្ហាញឡើង!","zh":"图案配对成功后，就会显示对应的英语、高棉语和中文词语哦！"},"h1":{"en":"🎃 Kabochamon Memory Match","ja":"🎃 カボチャモン メモリーマッチ","km":"🎃 ល្បែងចងចាំ និងផ្គូផ្គងកាតកាបូឆាម៉ុន","zh":"🎃 南瓜萌记忆翻翻乐"},"mode6":{"en":"Easy: 6 pairs","ja":"かんたん 6ペア","km":"ងាយស្រួល 6 គូ","zh":"简单 · 6 对"},"mode8":{"en":"Normal: 8 pairs","ja":"ふつう 8ペア","km":"ធម្មតា 8 គូ","zh":"普通 · 8 对"},"moves":{"en":"Moves {n}","ja":"手数 {n}","km":"ចំនួនដង {n}","zh":"步数：{n}"},"pairs":{"en":"Pairs {n} / {m}","ja":"ペア {n} / {m}","km":"គូ {n} / {m}","zh":"已配对：{n} / {m}"},"restart":{"en":"🔀 Shuffle","ja":"🔀 まぜなおす","km":"🔀 ច្របល់កាតម្ដងទៀត","zh":"🔀 重新洗牌"},"title":{"en":"Kabochamon Memory Match","ja":"カボチャモン メモリーマッチ | Kabochamon Memory Match","km":"ល្បែងចងចាំ និងផ្គូផ្គងកាតកាបូឆាម៉ុន | Kabochamon Memory Match","zh":"南瓜萌记忆翻翻乐 | Kabochamon Memory Match"},"win_big":{"en":"Yay! 🎉","ja":"やったー！ 🎉","km":"យេ! ធ្វើបានហើយ! 🎉","zh":"耶！成功啦！🎉"},"winmsg":{"en":"You matched all {n} pairs in {m} moves — Overcome!","ja":"{n}ペア全部そろったよ！ 手数 {m} ・ 負けんばい！","km":"ផ្គូផ្គងបានគ្រប់ {n} គូហើយ! ចំនួនដង៖ {m} — តស៊ូតស៊ូ!","zh":"全部 {n} 对都配对成功啦！步数：{m} · 绝不认输！"}};
+var STR={"back_world":{"en":"🏠 Back to Kabochamon World","ja":"🏠 カボチャモンワールドにもどる","km":"🏠 ត្រឡប់ទៅកាន់ពិភពកាបូឆាម៉ុន","zh":"🏠 返回南瓜萌世界"},"again":{"en":"Play again","ja":"もう一度あそぶ","km":"លេងម្ដងទៀត","zh":"再玩一次"},"foot":{"en":"When you match a pair, the phrase appears in English, Khmer and Chinese!","ja":"絵を合わせると、英語・クメール語・中国語の言葉が出るよ","km":"ពេលផ្គូផ្គងរូបភាពបានត្រឹមត្រូវ ពាក្យជាភាសាអង់គ្លេស ភាសាខ្មែរ និងភាសាចិននឹងបង្ហាញឡើង!","zh":"图案配对成功后，就会显示对应的英语、高棉语和中文词语哦！"},"h1":{"en":"🎃 Kabochamon Memory Match","ja":"🎃 カボチャモン メモリーマッチ","km":"🎃 ល្បែងចងចាំ និងផ្គូផ្គងកាតកាបូឆាម៉ុន","zh":"🎃 南瓜萌记忆翻翻乐"},"mode6":{"en":"Easy: 6 pairs","ja":"かんたん 6ペア","km":"ងាយស្រួល 6 គូ","zh":"简单 · 6 对"},"mode8":{"en":"Normal: 8 pairs","ja":"ふつう 8ペア","km":"ធម្មតា 8 គូ","zh":"普通 · 8 对"},"moves":{"en":"Moves {n}","ja":"手数 {n}","km":"ចំនួនដង {n}","zh":"步数：{n}"},"pairs":{"en":"Pairs {n} / {m}","ja":"ペア {n} / {m}","km":"គូ {n} / {m}","zh":"已配对：{n} / {m}"},"restart":{"en":"🔀 Shuffle","ja":"🔀 まぜなおす","km":"🔀 ច្របល់កាតម្ដងទៀត","zh":"🔀 重新洗牌"},"title":{"en":"Kabochamon Memory Match","ja":"カボチャモン メモリーマッチ | Kabochamon Memory Match","km":"ល្បែងចងចាំ និងផ្គូផ្គងកាតកាបូឆាម៉ុន | Kabochamon Memory Match","zh":"南瓜萌记忆翻翻乐 | Kabochamon Memory Match"},"win_big":{"en":"Yay! 🎉","ja":"やったー！ 🎉","km":"យេ! ធ្វើបានហើយ! 🎉","zh":"耶！成功啦！🎉"},"winmsg":{"en":"You matched all {n} pairs in {m} moves — Overcome!","ja":"{n}ペア全部そろったよ！ 手数 {m} ・ 負けんばい！","km":"ផ្គូផ្គងបានគ្រប់ {n} គូហើយ! ចំនួនដង៖ {m} — តស៊ូតស៊ូ!","zh":"全部 {n} 对都配对成功啦！步数：{m} · 绝不认输！"}};
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 function withLang(u){if(LANG==="ja")return u;var h=u.split("#");return h[0]+(h[0].indexOf("?")>=0?"&":"?")+"lang="+LANG+(h[1]?"#"+h[1]:"");}
@@ -66,7 +68,7 @@ document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttrib
 document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
 document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
 document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
-document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+"?lang="+LANG+(a.getAttribute("data-hash")||"");});
 if(STR.title)document.title=t("title");
 if(window.onLangChange)onLangChange();
 }
