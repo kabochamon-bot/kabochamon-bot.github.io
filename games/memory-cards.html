@@ -96,21 +96,60 @@ max-width: 92vw; text-align: center;
 <body>
 <div id="pwGate" style="position:fixed;inset:0;background:#fff8ec;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">
 <div style="font-size:2rem;">🌱</div>
-<h1 style="margin:0;" data-ja="記憶絵カード">記憶絵カード</h1>
-<p style="margin:0;color:#8a6d3b;" data-ja="パスワードを入れてね">パスワードを入れてね</p>
+<h1 id="pwTitle" style="margin:0;" data-ja="記憶絵カード">記憶絵カード</h1>
+<div style="display:flex;gap:8px;width:min(420px,100%);">
+<button type="button" class="btn-sub" style="padding:8px 6px;font-size:.95rem;" onclick="setPwLang('ja')">日本語</button>
+<button type="button" class="btn-sub" style="padding:8px 6px;font-size:.95rem;" onclick="setPwLang('en')">English</button>
+<button type="button" class="btn-sub" style="padding:8px 6px;font-size:.95rem;" onclick="setPwLang('km')">ភាសាខ្មែរ</button>
+<button type="button" class="btn-sub" style="padding:8px 6px;font-size:.95rem;" onclick="setPwLang('zh')">中文</button>
+</div>
+<p id="pwPrompt" style="margin:0;color:#8a6d3b;" data-ja="パスワードを入れてね">パスワードを入れてね</p>
 <input id="pwInput" type="password" autocomplete="off" style="font-size:1.2rem;padding:12px 16px;border:2px solid #e8cf9e;border-radius:12px;text-align:center;width:220px;">
 <button id="pwBtn" style="font-size:1.1rem;padding:12px 32px;border:none;border-radius:999px;background:#f59e0b;color:#fff;font-weight:bold;" data-ja="開く">開く</button>
 <p id="pwErr" style="margin:0;color:#c0392b;min-height:1.2em;"></p>
 </div>
 <script>
+/* KABO-004b (2026-12-17): initial language is ?lang=, then the saved
+   choice, then Japanese. The trial password gate is 4-language too;
+   km/zh wording is a teacher-check draft. */
 (function(){
+  var LANGS=["ja","en","km","zh"];
+  var TEXT={
+    ja:{title:"記憶絵カード",prompt:"パスワードを入れてね",open:"開く",err:"パスワードが違うみたい"},
+    en:{title:"Memory Picture Cards",prompt:"Enter the password",open:"Open",err:"That password doesn't look right"},
+    km:{title:"កាតរូបភាពជំនួយការចងចាំ",prompt:"សូមបញ្ចូលពាក្យសម្ងាត់",open:"បើក",err:"ពាក្យសម្ងាត់ហាក់ដូចជាមិនត្រឹមត្រូវ"},
+    zh:{title:"图像记忆卡",prompt:"请输入密码",open:"打开",err:"密码好像不对"}
+  };
+  function valid(l){return LANGS.indexOf(l)>=0?l:null;}
+  function initialLang(){
+    try{return valid(new URLSearchParams(location.search).get("lang"))||valid(localStorage.getItem("memcards_lang"))||"ja";}
+    catch(e){return "ja";}
+  }
+  var lang=initialLang(), errShown=false;
+  function applyGate(l){
+    lang=valid(l)||"ja";
+    try{localStorage.setItem("memcards_lang",lang);}catch(e){}
+    document.documentElement.lang=(lang==="zh"?"zh-CN":lang);
+    document.title=TEXT[lang].title;
+    document.getElementById("pwTitle").textContent=TEXT[lang].title;
+    document.getElementById("pwPrompt").textContent=TEXT[lang].prompt;
+    document.getElementById("pwBtn").textContent=TEXT[lang].open;
+    if(errShown)document.getElementById("pwErr").textContent=TEXT[lang].err;
+  }
+  window.setPwLang=function(l){
+    applyGate(l);
+    if(typeof window.setLang==="function")window.setLang(lang);
+  };
+  applyGate(lang);
   var gate=document.getElementById("pwGate");
-  if(sessionStorage.getItem("memcards_pw")==="1"){gate.remove();return;}
+  try{if(sessionStorage.getItem("memcards_pw")==="1"){gate.remove();return;}}catch(e){}
   function tryOpen(){
     if(document.getElementById("pwInput").value.trim().toUpperCase()==="SGI"){
-      sessionStorage.setItem("memcards_pw","1");gate.remove();
+      try{sessionStorage.setItem("memcards_pw","1");}catch(e){}
+      gate.remove();
     }else{
-      var _l=localStorage.getItem("memcards_lang")||"ja";document.getElementById("pwErr").textContent={ja:"パスワードが違うみたい",en:"That password doesn't look right",km:"ពាក្យសម្ងាត់ហាក់ដូចជាមិនត្រឹមត្រូវ",zh:"密码好像不对"}[_l]||"パスワードが違うみたい";
+      errShown=true;
+      document.getElementById("pwErr").textContent=TEXT[lang].err;
     }
   }
   document.getElementById("pwBtn").addEventListener("click",tryOpen);
@@ -290,9 +329,11 @@ max-width: 92vw; text-align: center;
 </div>
 </div>
 
-<p class="note"><span data-ja="記録はこの端末の中だけに残るよ。">記録はこの端末の中だけに残るよ。</span><br>kabochamon.com</p>
+<p class="note"><span data-ja="記録はこの端末の中だけに残るよ。">記録はこの端末の中だけに残るよ。</span><br>kabochamon.com（004b）</p>
 </div>
 <div class="toast" id="toast"></div>
+<!-- KABO-004a (2026-12-17): save completion/failure, restore validation, plain-text rendering. New save-failure km/zh wording is a teacher-check draft. -->
+<!-- KABO-004b (2026-12-17): ?lang= initial language, 4-language password gate. km/zh wording is a teacher-check draft. -->
 
 <script>
 const SAMPLE_CARD = {
@@ -308,7 +349,8 @@ level: null, interval: 0, nextReview: null, reviews: 0
 
 function replaceOldSample(){
   const i=cards.findIndex(c=>(c.id==="sample-heart-door"||c.id==="sample-water-cycle") && !c.reviews && !c.level);
-  if(i>=0){ cards[i]=JSON.parse(JSON.stringify(SAMPLE_CARD)); save(); }
+  if(i>=0){ cards[i]=JSON.parse(JSON.stringify(SAMPLE_CARD)); return true; }
+  return false;
 }
 const STORE_KEY = "memory_cards_v2";
 let cards = [];
@@ -329,34 +371,60 @@ function idbOpen() {
     } catch (e) { resolve(null); }
   });
 }
+/* KABO-004a: resolve only after the IndexedDB transaction completes.
+   Callers show their success message only when this resolves true;
+   failure/abort is shown explicitly here (once). No silent fallback to
+   localStorage when IndexedDB exists: loadCards() prefers IndexedDB, so a
+   localStorage copy would be ignored on reload and look like data loss. */
 function save() {
+  const payload = JSON.stringify(cards);
   if (idb) {
-    try { idb.transaction("kv", "readwrite").objectStore("kv").put(JSON.stringify(cards), "cards"); return; }
-    catch (e) {}
+    return new Promise(resolve => {
+      let settled = false;
+      const fail = () => {
+        if (settled) return; settled = true;
+        toast(tr("保存できなかったよ。空き容量を確かめて、バックアップを取ってね"));
+        resolve(false);
+      };
+      let tx;
+      try {
+        tx = idb.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(payload, "cards");
+      } catch (e) { fail(); return; }
+      tx.oncomplete = () => { if (!settled) { settled = true; resolve(true); } };
+      tx.onerror = fail;
+      tx.onabort = fail;
+    });
   }
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(cards)); }
-  catch (e) { toast(tr("保存容量がいっぱいみたい。バックアップを取ってね")); }
+  try { localStorage.setItem(STORE_KEY, payload); return Promise.resolve(true); }
+  catch (e) {
+    toast(tr("保存できなかったよ。空き容量を確かめて、バックアップを取ってね"));
+    return Promise.resolve(false);
+  }
 }
 async function loadCards() {
-  replaceOldSample();
+  const replacedLocal = replaceOldSample();
   idb = await idbOpen();
   if (idb) {
+    // undefined = read error (do not overwrite), null = nothing stored yet
     const stored = await new Promise(resolve => {
       try {
         const req = idb.transaction("kv", "readonly").objectStore("kv").get("cards");
         req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      } catch (e) { resolve(null); }
+        req.onerror = () => resolve(undefined);
+      } catch (e) { resolve(undefined); }
     });
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length) cards = parsed;
-        replaceOldSample();
+        if (replaceOldSample()) await save();
       } catch (e) {}
-    } else {
-      save();
+    } else if (stored === null) {
+      await save();
     }
+  } else if (replacedLocal) {
+    await save();
   }
   renderHome();
 }
@@ -376,28 +444,30 @@ function toast(msg) {
 const t = $("toast"); t.textContent = msg; t.classList.add("show");
 setTimeout(() => t.classList.remove("show"), 2400);
 }
+/* KABO-004a: escape quotes too, so user values are safe in attributes. */
 function esc(s) {
-return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 /* ---------- ホーム ---------- */
 function levelBadge(c) {
-if (isMastered(c)) return '<span class="badge mastered">' + tr("🌟 定着") + '</span>';
-if (c.interval >= 30 && c.level === 3) return '<span class="badge lv3">' + tr("長期定着に挑戦中") + '</span>';
-if (c.level === null) return '<span class="badge" data-ja="未学習">未学習</span>';
+if (isMastered(c)) return '<span class="badge mastered">' + esc(tr("🌟 定着")) + '</span>';
+const lv = (Number.isInteger(c.level) && c.level >= 0 && c.level <= 3) ? c.level : null;
+if (lv === 3 && Number.isInteger(c.interval) && c.interval >= 30) return '<span class="badge lv3">' + esc(tr("長期定着に挑戦中")) + '</span>';
+if (lv === null) return '<span class="badge">' + esc(tr("未学習")) + '</span>';
 const names = [tr("Lv.0 全文を見た"), tr("Lv.1 要約で"), tr("Lv.2 ヒントで"), tr("Lv.3 絵だけで")];
-return '<span class="badge lv' + c.level + '">' + names[c.level] + "</span>";
+return '<span class="badge lv' + lv + '">' + esc(names[lv]) + "</span>";
 }
 function renderHome() {
 const due = cards.filter(isDue).length;
 $("todayBox").textContent = due > 0? tr("今日の復習 {0} 枚", due): tr("今日の復習は終わり！よく頑張ったね 🎉");
 $("cardList").innerHTML = cards.map((c, i) =>
 '<div class="card-item" data-i="' + i + '">' +
-'<img src="' + c.img + '" alt="">' +
+'<img src="' + esc(c.img || "") + '" alt="">' +
 '<div class="meta"><div class="title">' + esc(c.title) + "</div>" +
 '<div class="sub">' + levelBadge(c) +
-(isDue(c)? ' <span class="badge due">' + tr("今日の復習") + '</span>': " " + tr("次回 {0}", c.nextReview)) +
-"　" + tr("復習 {0} 回", c.reviews) + "</div></div></div>"
+(isDue(c)? ' <span class="badge due">' + esc(tr("今日の復習")) + '</span>': " " + esc(tr("次回 {0}", c.nextReview))) +
+"　" + esc(tr("復習 {0} 回", Number.isInteger(c.reviews) ? c.reviews : 0)) + "</div></div></div>"
 ).join("");
 document.querySelectorAll(".card-item").forEach(el => {
 el.addEventListener("click", () => startStudy(Number(el.dataset.i)));
@@ -480,7 +550,7 @@ dyn($("btnMoreHint"), stage >= 4? "全文まで開いたよ": "まだ…ヒン�
 dyn($("btnRemembered"), stage >= 4? "読んだ。明日また挑戦": "思い出せた！");
 }
 $("btnMoreHint").addEventListener("click", () => { if (stage < 4) { stage++; renderStage();}});
-$("btnRemembered").addEventListener("click", () => {
+$("btnRemembered").addEventListener("click", async () => {
 const c = cards[studyIndex];
 const level = 4 - stage; // stage1→Lv3, 2→Lv2, 3→Lv1, 4→Lv0
 const wasDue = isDue(c);
@@ -495,7 +565,7 @@ if (wasDue) {
   else c.interval = 1;
   c.nextReview = todayStr(c.interval);
 }
-save();
+const saved = await save();
 const msgs = wasDue? [
 tr("全文を確認したね。明日また挑戦しよう"),
 tr("要約で思い出せたね。次は明日"),
@@ -507,7 +577,7 @@ tr("復習したね。次の予定は {0} だよ", c.nextReview),
 tr("復習したね。次の予定は {0} だよ", c.nextReview),
 tr("絵だけで思い出せたね！次の予定は {0} だよ", c.nextReview)
 ];
-toast(msgs[level]);
+if (saved) toast(msgs[level]);
 renderHome(); show("viewHome");
 });
 $("btnBackHome").addEventListener("click", () => { renderHome(); show("viewHome");});
@@ -541,12 +611,12 @@ function openMaker(idx) {
 }
 $("btnOpenMaker").addEventListener("click", () => openMaker(-1));
 $("btnEditCard").addEventListener("click", () => openMaker(studyIndex));
-$("btnDeleteCard").addEventListener("click", () => {
+$("btnDeleteCard").addEventListener("click", async () => {
   if (editIndex < 0) return;
   if (!confirm(tr("このカードを削除する？記録も消えるよ"))) return;
   cards.splice(editIndex, 1);
-  save(); clearMaker(); renderHome(); show("viewHome");
-  toast(tr("カードを削除したよ"));
+  const saved = await save(); clearMaker(); renderHome(); show("viewHome");
+  if (saved) toast(tr("カードを削除したよ"));
 });
 $("btnMakerBack").addEventListener("click", () => { renderHome(); show("viewHome");});
 $("mkImgFile").addEventListener("change", e => {
@@ -593,7 +663,7 @@ $("mkPreview").style.display = "none";
 $("summaryFillBox").classList.add("hidden"); $("summaryFillBox").innerHTML = "";
 $("summaryModeNote").textContent = "";
 }
-$("btnSaveCard").addEventListener("click", () => {
+$("btnSaveCard").addEventListener("click", async () => {
 if (!validateMaker()) return;
 if (editIndex >= 0) {
   const c = cards[editIndex];
@@ -605,15 +675,15 @@ if (editIndex >= 0) {
   const fullChanged = newFull !== c.full;
   c.full = newFull;
   if (fullChanged) { c.level = null; c.interval = 0; c.nextReview = null; c.mastered = false; }
-  save(); clearMaker(); renderHome(); show("viewHome");
-  toast(tr(fullChanged ? "全文が変わったので、学習記録は最初からにしたよ" : "カードを直したよ！記録はそのまま残っているよ"));
+  const saved = await save(); clearMaker(); renderHome(); show("viewHome");
+  if (saved) toast(tr(fullChanged ? "全文が変わったので、学習記録は最初からにしたよ" : "カードを直したよ！記録はそのまま残っているよ"));
 } else {
   cards.push(newCard($("mkTitle").value.trim() || tr("無題のカード"), $("mkFull").value.trim()));
-  save(); clearMaker(); renderHome(); show("viewHome");
-  toast(tr("カードを作ったよ！"));
+  const saved = await save(); clearMaker(); renderHome(); show("viewHome");
+  if (saved) toast(tr("カードを作ったよ！"));
 }
 });
-$("btnSplitSave").addEventListener("click", () => {
+$("btnSplitSave").addEventListener("click", async () => {
 if (!validateMaker()) return;
 const parts = $("mkFull").value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
 if (parts.length < 2) { toast(tr("空行で段落を分けてね")); return;}
@@ -623,23 +693,71 @@ parts.forEach((p, i) => {
   if (i > 0) { card.hint = ""; card.summary = ""; }
   cards.push(card);
 });
-save(); clearMaker(); renderHome(); show("viewHome");
-toast(tr("{0} 枚のカードに分けたよ。絵とヒントは各カードで足してね", parts.length));
+const saved = await save(); clearMaker(); renderHome(); show("viewHome");
+if (saved) toast(tr("{0} 枚のカードに分けたよ。絵とヒントは各カードで足してね", parts.length));
 });
 
 /* ---------- パックの取り込み・書き出し ---------- */
 const IMG_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+/* KABO-004a: type/range/total-size validation for import and restore.
+   Existing pack/backup formats and limits per card are unchanged;
+   absent optional fields keep their old defaults, wrong types are rejected. */
+const MAX_PACK_CARDS = 200;        // existing pack limit
+const MAX_BACKUP_CARDS = 1000;
+const MAX_TOTAL_CHARS = 100000000; // sum of image+text characters, import/restore
+const MAX_FILE_BYTES = 110 * 1024 * 1024;
+function optStr(c, k, max) { return c[k] === undefined || (typeof c[k] === "string" && c[k].length <= max); }
 function validPackCard(c) {
-  return c && typeof c.img === "string" && IMG_RE.test(c.img) && c.img.length < 3000000
-    && typeof c.full === "string" && c.full.trim() && c.full.length < 20000;
+  return !!c && typeof c === "object" && !Array.isArray(c)
+    && typeof c.img === "string" && IMG_RE.test(c.img) && c.img.length < 3000000
+    && typeof c.full === "string" && !!c.full.trim() && c.full.length < 20000
+    && optStr(c, "title", 10000) && optStr(c, "hint", 50000) && optStr(c, "summary", 50000);
 }
-function importPackData(data, sourceName) {
+function totalChars(list) {
+  return list.reduce((n, c) => n + (c.img || "").length + (c.title || "").length
+    + (c.hint || "").length + (c.summary || "").length + (c.full || "").length, 0);
+}
+function validDateStr(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+function validBackupCard(c) {
+  if (!validPackCard(c)) return false;
+  if (c.id !== undefined && (typeof c.id !== "string" || !c.id || c.id.length > 200)) return false;
+  if (c.level !== undefined && c.level !== null
+      && !(Number.isInteger(c.level) && c.level >= 0 && c.level <= 3)) return false;
+  if (c.interval !== undefined
+      && !(Number.isInteger(c.interval) && c.interval >= 0 && c.interval <= 3650)) return false;
+  if (c.reviews !== undefined
+      && !(Number.isInteger(c.reviews) && c.reviews >= 0 && c.reviews <= 1000000)) return false;
+  if (c.nextReview !== undefined && c.nextReview !== null
+      && !(typeof c.nextReview === "string" && validDateStr(c.nextReview))) return false;
+  if (c.mastered !== undefined && typeof c.mastered !== "boolean") return false;
+  return true;
+}
+function normalizeBackupCard(c) {
+  return {
+    id: c.id || ("card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7)),
+    title: c.title || tr("無題のカード"), img: c.img,
+    hint: c.hint || "", summary: c.summary || "", full: c.full,
+    level: c.level === undefined ? null : c.level,
+    interval: c.interval || 0, nextReview: c.nextReview || null,
+    reviews: c.reviews || 0, mastered: !!c.mastered
+  };
+}
+async function importPackData(data, sourceName) {
   const list = Array.isArray(data) ? data : (data && data.cards);
-  if (!Array.isArray(list) || !list.length || list.length > 200) { toast(tr("パックの形式が違うみたい")); return; }
-  let added = 0, skipped = 0;
+  if (!Array.isArray(list) || !list.length || list.length > MAX_PACK_CARDS) { toast(tr("パックの形式が違うみたい")); return; }
+  const validList = list.filter(validPackCard);
+  if (totalChars(validList) > MAX_TOTAL_CHARS) { toast(tr("パックの形式が違うみたい")); return; }
+  let added = 0, skipped = list.length - validList.length;
+  const beforeCount = cards.length;
   const seen = new Set(cards.map(c => c.title + "\n" + c.full));
-  list.forEach(c => {
-    if (!validPackCard(c)) { skipped++; return; }
+  validList.forEach(c => {
     const title = String(c.title || tr("無題のカード")).slice(0, 200);
     const full = String(c.full);
     if (seen.has(title + "\n" + full)) { skipped++; return; }
@@ -656,18 +774,22 @@ function importPackData(data, sourceName) {
     added++;
   });
   if (!added) { toast(tr(skipped ? "取り込める新しいカードがなかったよ（重複か形式違い）" : "取り込めるカードがなかったよ")); return; }
-  save(); renderHome();
+  const saved = await save();
+  if (!saved) { cards.length = beforeCount; renderHome(); return; }
+  renderHome();
   toast((sourceName? sourceName + " ": "") + tr("{0} 枚のカードを取り込んだよ！", added) + (skipped? tr("（{0} 枚は重複などで除いたよ）", skipped): ""));
 }
 $("btnImportPack").addEventListener("click", () => $("packFile").click());
 $("packFile").addEventListener("change", e => {
   const file = e.target.files[0];
   if (!file) return;
+  if (file.size > MAX_FILE_BYTES) { toast(tr("パックの形式が違うみたい")); e.target.value = ""; return; }
   const reader = new FileReader();
-  reader.onload = () => {
-    try { importPackData(JSON.parse(reader.result), ""); }
+  reader.onload = async () => {
+    try { await importPackData(JSON.parse(reader.result), ""); }
     catch (err) { toast(tr("ファイルを読めなかったよ")); }
   };
+  reader.onerror = () => toast(tr("ファイルを読めなかったよ"));
   reader.readAsText(file);
   e.target.value = "";
 });
@@ -710,7 +832,7 @@ $("btnSharePack").addEventListener("click", async () => {
 $("btnCopyShareGuide").addEventListener("click", async () => {
 const text = tr("記憶絵カードを送るね。開き方はこの3つだよ。") + "\n"
 + tr("1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロードしてね（長押ししないでね。開けないときはテレグラムで送り直すね）") + "\n"
-+ tr("2. https://kabochamon.com/games/memory-cards.html を開いてね（パスワードはSGIだよ）") + "\n"
++ tr("2. https://kabochamon.com/games/memory-cards.html を開いてね（パスワードはSGIだよ）").replace("https://kabochamon.com/games/memory-cards.html","https://kabochamon.com/games/memory-cards.html?lang="+CUR_LANG) + "\n"
 + tr("3. 「パックを取り込む」を押して、ダウンロードしたファイルを選んでね");
   try {
     await navigator.clipboard.writeText(text);
@@ -736,18 +858,33 @@ $("btnRestore").addEventListener("click", () => $("backupFile").click());
 $("backupFile").addEventListener("change", e => {
   const file = e.target.files[0];
   if (!file) return;
+  if (file.size > MAX_FILE_BYTES) { toast(tr("バックアップの形式が違うみたい")); e.target.value = ""; return; }
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const data = JSON.parse(reader.result);
       const list = data && data.cards;
-      if (!Array.isArray(list) || !list.length || !list.every(validPackCard)) { toast(tr("バックアップの形式が違うみたい")); return; }
+      // Validate everything (incl. learning-history types) before touching
+      // current data; a pack file or a future-format backup is rejected.
+      if (!data || typeof data !== "object" || Array.isArray(data)
+          || (data.type !== undefined && data.type !== "kabochamon-memory-cards-backup")
+          || (data.version !== undefined && data.version !== 1)
+          || !Array.isArray(list) || !list.length || list.length > MAX_BACKUP_CARDS
+          || !list.every(validBackupCard) || totalChars(list) > MAX_TOTAL_CHARS) {
+        toast(tr("バックアップの形式が違うみたい")); return;
+      }
+      const ids = list.map(c => c.id).filter(Boolean);
+      if (new Set(ids).size !== ids.length) { toast(tr("バックアップの形式が違うみたい")); return; }
       if (!confirm(tr("今のカードと記録を、バックアップの内容で置き換える？"))) return;
-      cards = list;
-      save(); renderHome();
+      const prevCards = cards;
+      cards = list.map(normalizeBackupCard);
+      const saved = await save();
+      if (!saved) { cards = prevCards; renderHome(); return; }
+      renderHome();
       toast(tr("{0} 枚のカードと記録を復元したよ", list.length));
     } catch (err) { toast(tr("ファイルを読めなかったよ")); }
   };
+  reader.onerror = () => toast(tr("ファイルを読めなかったよ"));
   reader.readAsText(file);
   e.target.value = "";
 });
@@ -757,11 +894,11 @@ $("backupFile").addEventListener("change", e => {
   if (!packUrl) return;
   fetch(packUrl)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(data => {
+    .then(async data => {
       const list = Array.isArray(data) ? data : data.cards;
       const n = Array.isArray(list) ? list.length : 0;
       if (n && confirm(tr("{0} 枚のカードパックを取り込む？", n))) {
-        importPackData(data, "");
+        await importPackData(data, "");
         history.replaceState(null, "", location.pathname);
       }
     })
@@ -776,7 +913,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 $("btnMakeQr").addEventListener("click", () => {
   const packUrl = $("qrPackUrl").value.trim();
   const base = location.origin + location.pathname;
-  const target = packUrl ? base + "?pack=" + encodeURIComponent(packUrl) : base;
+  const target = base + "?lang=" + encodeURIComponent(CUR_LANG) + (packUrl ? "&pack=" + encodeURIComponent(packUrl) : "");
   let qr;
   try {
     qr = qrcode(0, "M");
@@ -1136,7 +1273,7 @@ function fillPool(){
 function orderLines(c){
   return String(c.hint||"").split("\n").map(x=>x.trim().replace(/^[0-9０-９]+[.、)）]\s*/,"").replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/,"").replace(/^[-・]\s*/,"")).filter(Boolean);
 }
-function applyPictureResult(c,remembered){
+async function applyPictureResult(c,remembered){
   const level=remembered?3:0;
   const wasDue=isDue(c);
   const prevInterval=c.interval||0;
@@ -1148,7 +1285,7 @@ function applyPictureResult(c,remembered){
     c.interval=level===3?(prevInterval>=30?30:prevInterval>=14?30:prevInterval>=7?14:7):1;
     c.nextReview=todayStr(c.interval);
   }
-  save();
+  await save();
 }
 function startTest(mode){
   testMode=mode;
@@ -1185,8 +1322,8 @@ function renderTest(){
       area.innerHTML=(c.summary?'<div class="reveal-box"><span class="tag">'+tr("要約")+'</span>'+esc(c.summary)+'</div>':"")+'<div class="reveal-box"><span class="tag">'+tr("全文")+'</span>'+esc(c.full)+'</div>';
       const ok=document.createElement("button");ok.className="btn-green";dyn(ok, "思い出せた！");
       const ng=document.createElement("button");ng.className="btn-sub";dyn(ng, "まだだった");
-      ok.onclick=()=>{testScore++;testAnswered++;applyPictureResult(c,true);nextTest();};
-      ng.onclick=()=>{testAnswered++;applyPictureResult(c,false);nextTest();};
+      ok.onclick=async()=>{testScore++;testAnswered++;await applyPictureResult(c,true);nextTest();};
+      ng.onclick=async()=>{testAnswered++;await applyPictureResult(c,false);nextTest();};
       const row=document.createElement("div");row.className="btn-row";row.append(ok,ng);area.appendChild(row);
     };
     area.appendChild(b);
@@ -1249,14 +1386,21 @@ $("btnTestPicture").addEventListener("click",()=>startTest("picture"));
 $("btnTestFill").addEventListener("click",()=>startTest("fill"));
 $("btnTestOrder").addEventListener("click",()=>startTest("order"));
 
-const I18N={"記憶絵カード": {"en": "Memory Picture Cards", "km": "កាតរូបភាពជំនួយការចងចាំ", "zh": "图像记忆卡"}, "絵を見て思い出そう。ヒントは少しずつ開くよ。": {"en": "Look at the picture and remember. Hints open little by little.", "km": "តោះមើលរូបភាព ហើយនឹកឃើញអ្វីដែលបានរៀន! ពាក្យគន្លឹះនឹងបង្ហាញម្តងបន្តិចៗ។", "zh": "看图想一想，试着回忆学过的内容吧！提示会逐步显示。"}, "今日の復習": {"en": "Today's review", "km": "រំឭកមេរៀនថ្ងៃនេះ", "zh": "今日复习"}, "カード一覧": {"en": "Card list", "km": "បញ្ជីកាត", "zh": "卡片列表"}, "＋ 新しいカードを作る": {"en": "+ Make a new card", "km": "+ បង្កើតកាតថ្មី", "zh": "+ 新建卡片"}, "テスト": {"en": "Test", "km": "តេស្ត", "zh": "测试"}, "AIに絵を作ってもらう": {"en": "Let AI make the picture", "km": "ឱ្យ AI បង្កើតរូបភាព", "zh": "让 AI 生成图片"}, "プロンプトをコピー": {"en": "Copy the prompt", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ AI", "zh": "复制提示词"}, "パックのやり取り": {"en": "Sharing packs", "km": "ការចែករំលែកកញ្ចប់កាត", "zh": "卡包共享"}, "パックを取り込む": {"en": "Import a pack", "km": "នាំចូលកញ្ចប់កាត", "zh": "导入卡包"}, "自分のカードを書き出す": {"en": "Export my cards", "km": "នាំចេញកាតរបស់ខ្ញុំ", "zh": "导出我的卡片"}, "記録ごとバックアップ": {"en": "Back up with records", "km": "បម្រុងទុកទាំងកាត និងកំណត់ត្រាការសិក្សា", "zh": "备份卡片及学习记录"}, "バックアップから復元": {"en": "Restore from backup", "km": "ស្ដារទិន្នន័យពីឯកសារបម្រុងទុក", "zh": "从备份恢复"}, "QRコードを作る": {"en": "Make a QR code", "km": "បង្កើតកូដ QR", "zh": "生成二维码"}, "先生に送る せいせきカード": {"en": "Report card for teacher", "km": "បណ្ណលទ្ធផលសិក្សាសម្រាប់ផ្ញើជូនគ្រូ", "zh": "学习成绩单（发给老师）"}, "なまえ": {"en": "Name", "km": "ឈ្មោះ", "zh": "姓名"}, "コピーする": {"en": "Copy", "km": "ចម្លង", "zh": "复制"}, "画像で保存": {"en": "Save as image", "km": "រក្សាទុកជារូបភាព", "zh": "保存为图片"}, "思い出せた！": {"en": "I remembered!", "km": "ខ្ញុំនឹកឃើញហើយ!", "zh": "我想起来啦！"}, "まだ…ヒントを見る": {"en": "Not yet... see a hint", "km": "មិនទាន់នឹកឃើញទេ… មើលពាក្យគន្លឹះ", "zh": "还没想起来……看提示"}, "← 一覧に戻る": {"en": "Back to list", "km": "← ត្រឡប់ទៅបញ្ជីកាត", "zh": "← 返回卡片列表"}, "タイトル": {"en": "Title", "km": "ចំណងជើង", "zh": "标题"}, "1. 絵を取り込む": {"en": "1. Import the picture", "km": "1. នាំចូលរូបភាព", "zh": "1. 导入图片"}, "2. 絵のヒント（シンボルの意味・キーワード）": {"en": "2. Picture hint (symbol meanings, keywords)", "km": "2. ពាក្យគន្លឹះពីរូបភាព (អត្ថន័យនៃនិមិត្តសញ្ញា និងពាក្យគន្លឹះ)", "zh": "2. 图片提示（图中符号的含义、关键词）"}, "3. 要約（自分の言葉で書こう）": {"en": "3. Summary (in your own words)", "km": "3. សេចក្តីសង្ខេប (សរសេរជាពាក្យរបស់ខ្លួនឯង)", "zh": "3. 摘要（用自己的话写）"}, "✏️ 自分で書く": {"en": "✏️ Write it myself", "km": "✏️ សរសេរដោយខ្លួនឯង", "zh": "✏️ 自己写"}, "🧩 穴埋めで選ぶ": {"en": "🧩 Choose to fill blanks", "km": "🧩 ជ្រើសរើសចម្លើយបំពេញចន្លោះ", "zh": "🧩 选词填空"}, "4. 全文（ペーストOK）": {"en": "4. Full text (paste OK)", "km": "4. អត្ថបទទាំងស្រុង (អាចបិទភ្ជាប់បាន)", "zh": "4. 全文（可直接粘贴）"}, "カードを保存": {"en": "Save the card", "km": "រក្សាទុកកាត", "zh": "保存卡片"}, "段落ごとに分けて作る": {"en": "Make by paragraph", "km": "បង្កើតកាតតាមកថាខណ្ឌ", "zh": "按段落创建卡片"}, "このカードを削除": {"en": "Delete this card", "km": "លុបកាតនេះ", "zh": "删除此卡片"}, "つぎへ": {"en": "Next", "km": "បន្ត", "zh": "下一步"}, "パスワードを入れてね": {"en": "Enter the password", "km": "សូមបញ្ចូលពាក្យសម្ងាត់", "zh": "请输入密码"}, "開く": {"en": "Open", "km": "បើក", "zh": "打开"}, "記録はこの端末の中だけに残るよ。": {"en": "Records stay only on this device.", "km": "កំណត់ត្រាការសិក្សារបស់អ្នកត្រូវបានរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។", "zh": "你的学习记录只会保存在这台设备上哦。"}, "🖼️ 絵だけテスト": {"en": "🖼️ Picture-only test", "km": "🖼️ តេស្តដោយមើលតែរូបភាព", "zh": "🖼️ 看图回忆测试"}, "🧩 穴埋めテスト": {"en": "🧩 Fill-in test", "km": "🧩 តេស្តបំពេញចន្លោះ", "zh": "🧩 填空测试"}, "🔢 順序テスト": {"en": "🔢 Order test", "km": "🔢 តេស្តរៀបតាមលំដាប់", "zh": "🔢 排序测试"}, "絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。": {"en": "Picture-only test results also go into your review schedule. The order test works on cards with 3 or more hint lines.", "km": "លទ្ធផលតេស្តដោយមើលតែរូបភាព ក៏ត្រូវយកមកគិតក្នុងកាលវិភាគរំឭកមេរៀន (ផ្អែកលើខ្សែកោងនៃការភ្លេច) ដែរ។ តេស្តរៀបតាមលំដាប់អាចធ្វើបានជាមួយកាតដែលមានពាក្យគន្លឹះយ៉ាងតិច ៣ បន្ទាត់។", "zh": "看图回忆测试的结果也会纳入复习计划（基于遗忘曲线）。有至少3行提示的卡片可以进行排序测试。"}, "覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。": {"en": "Take a photo of the page you want to learn, give it to AI with the prompt, and it makes a memory picture.", "km": "ថតរូបទំព័រដែលអ្នកចង់ចងចាំ រួចផ្ញើរូបថតទៅ AI ជាមួយសេចក្តីណែនាំ។ AI នឹងបង្កើតរូបភាពជំនួយការចងចាំឱ្យអ្នក។", "zh": "拍下想记住的页面，连同提示词一起发给 AI，它就会帮你生成记忆图。"}, "1. 下のボタンでプロンプトをコピー": {"en": "1. Copy the prompt with the button below", "km": "1. ចុចប៊ូតុងខាងក្រោមដើម្បីចម្លងសេចក្តីណែនាំ", "zh": "1. 点击下方按钮，复制提示词"}, "2. AIに写真とプロンプトを貼る（複数枚は覚えたい順番に）": {"en": "2. Paste the photo and prompt into AI (multiple photos in learning order)", "km": "2. បញ្ចូលរូបថត និងសេចក្តីណែនាំទៅក្នុង AI (បើមានរូបថតច្រើន សូមរៀបតាមលំដាប់ដែលអ្នកចង់ចងចាំ)", "zh": "2. 将照片和提示词一起发给 AI（有多张照片时，请按想记忆的顺序排列）"}, "3. 自分の絵のアイデアがあれば、一番下の「My idea:」に書く": {"en": "3. If you have your own picture idea, write it under \"My idea:\" at the bottom", "km": "3. បើអ្នកមានគំនិតផ្ទាល់ខ្លួនអំពីរូបភាព សូមសរសេរបន្ទាប់ពី «My idea:» នៅផ្នែកខាងក្រោមបំផុត", "zh": "3. 如果你对画面有自己的想法，就写在最下方的「My idea:」后面"}, "4. できた絵を「新しいカードを作る」で取り込む": {"en": "4. Import the finished picture with \"Make a new card\"", "km": "4. ចុច «បង្កើតកាតថ្មី» ដើម្បីនាំចូលរូបភាពដែលបានបង្កើតរួច", "zh": "4. 点击「新建卡片」，导入生成的图片"}, "写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。": {"en": "Marks on the photo also work. Circle = must include, × = remove, arrow = order, underline = keyword.", "km": "AI ក៏អាចយល់សញ្ញាដែលអ្នកគូសលើរូបថតដែរ។ រង្វង់ = ត្រូវតែបញ្ចូល, × = ដកចេញ, ព្រួញ = លំដាប់, គូសបន្ទាត់ពីក្រោម = ពាក្យគន្លឹះ។", "zh": "AI 也能识别你在照片上做的标记。圆圈＝必须包含，×＝去掉，箭头＝顺序，下划线＝关键词。"}, "プロンプトの中身を見る": {"en": "See the prompt", "km": "មើលខ្លឹមសារនៃសេចក្តីណែនាំ", "zh": "查看提示词内容"}, "先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。": {"en": "Import packs made by teachers or friends. You can also pack your cards and pass them on.", "km": "អ្នកអាចនាំចូលកញ្ចប់កាតដែលគ្រូ ឬមិត្តភក្តិបានបង្កើត។ អ្នកក៏អាចប្រមូលកាតរបស់ខ្លួនជាកញ្ចប់ ដើម្បីចែករំលែកជាមួយអ្នកដទៃបានដែរ។", "zh": "你可以导入老师或朋友制作的卡包，也可以把自己的卡片打包分享给别人。"}, "📤 友達に送る": {"en": "📤 Send to a friend", "km": "📤 ផ្ញើទៅមិត្តភក្តិ", "zh": "📤 发送给好友"}, "友達への説明文をコピー": {"en": "Copy explanation for friend", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ចែករំលែក", "zh": "复制分享说明"}, "友達に送るとき・もらったとき": {"en": "When sending / receiving", "km": "ពេលផ្ញើទៅមិត្តភក្តិ ឬទទួលពីមិត្តភក្តិ", "zh": "如何发送和接收卡包"}, "送る側": {"en": "Sender", "km": "អ្នកផ្ញើ", "zh": "发送方"}, "もらった側": {"en": "Receiver", "km": "អ្នកទទួល", "zh": "接收方"}, "軽く1回タップしてダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）": {"en": "Tap lightly once to download (don't long-press. Outside Telegram it may not open)", "km": "ចុចតែម្តងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើប្រើកម្មវិធីផ្សេងពី Telegram អ្នកអាចនឹងបើកមិនបាន)។", "zh": "轻点一下即可下载（不要长按。在 Telegram 以外的应用中可能无法打开）。"}, "このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。": {"en": "Make a QR that opens this page. Enter a pack URL on the site, and scanning imports it.", "km": "អ្នកអាចបង្កើតកូដ QR សម្រាប់បើកទំព័រនេះ។ បើអ្នកបញ្ចូលតំណ URL នៃកញ្ចប់កាតដែលបានដាក់នៅលើគេហទំព័រ អ្នកគ្រាន់តែស្កេនកូដ QR នោះ ក៏អាចនាំចូលកញ្ចប់កាតបានដែរ។", "zh": "你可以生成打开本页的二维码。输入网站上的卡包链接，还可以生成扫码即可导入卡包的二维码。"}, "パックのURL（空欄ならこのページのQR）": {"en": "Pack URL (blank = this page's QR)", "km": "URL នៃកញ្ចប់កាត (បើទុកចន្លោះនេះឱ្យទទេ នឹងបង្កើតកូដ QR សម្រាប់ទំព័រនេះ)", "zh": "卡包链接（留空则生成本页二维码）"}, "QR画像を保存": {"en": "Save QR image", "km": "រក្សាទុករូបភាពកូដ QR", "zh": "保存二维码图片"}, "✏️ このカードを編集": {"en": "✏️ Edit this card", "km": "✏️ កែសម្រួលកាតនេះ", "zh": "✏️ 编辑这张卡片"}, "新しいカードを作る": {"en": "Make a new card", "km": "បង្កើតកាតថ្មី", "zh": "新建卡片"}, "書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。": {"en": "Writing tip: 1) Who did what 2) Why / what happened. In 1-2 sentences.", "km": "គន្លឹះសរសេរ៖ ① អ្នកណាធ្វើអ្វី? ② ហេតុអ្វី? លទ្ធផលយ៉ាងណា? សរសេរចំណុចទាំងពីរនេះក្នុង ១–២ ប្រយោគ។", "zh": "写作小技巧：① 谁做了什么？② 为什么？结果如何？用1～2句话写清楚这两点。"}, "長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。": {"en": "For long texts, separate paragraphs with blank lines to make multiple cards. One picture, one idea.", "km": "បើអត្ថបទវែង សូមទុកមួយបន្ទាត់ទទេរវាងកថាខណ្ឌ។ បន្ទាប់មក ជ្រើស «បង្កើតកាតតាមកថាខណ្ឌ» ដើម្បីបង្កើតកាតច្រើនសន្លឹក។ ជាគោលការណ៍ រូបភាពមួយគួរបង្ហាញគំនិតសំខាន់តែមួយ។", "zh": "如果文章较长，请用空行分隔段落，再选择「按段落创建卡片」，就能生成多张卡片。原则上，一张图只表达一个核心观点。"}, "絵のヒント": {"en": "Picture hint", "km": "ពាក្យគន្លឹះពីរូបភាព", "zh": "图片提示"}, "要約": {"en": "Summary", "km": "សេចក្តីសង្ខេប", "zh": "摘要"}, "全文": {"en": "Full text", "km": "អត្ថបទទាំងស្រុង", "zh": "全文"}, "（ヒントなし）": {"en": "(no hint)", "km": "(គ្មានពាក្យគន្លឹះ)", "zh": "（没有提示）"}, "（要約なし）": {"en": "(no summary)", "km": "(គ្មានសេចក្តីសង្ខេប)", "zh": "（没有摘要）"}, "未学習": {"en": "Not learned yet", "km": "មិនទាន់បានរៀន", "zh": "尚未学习"}, "今日の復習が○枚あるよ。いっしょにやろう！負けんばい！": {"en": "You have ○ cards to review today. Let's do it together! Overcome!", "km": "ថ្ងៃនេះមានកាត ○ សន្លឹកត្រូវរំឭកឡើងវិញ។ តោះរំឭកជាមួយគ្នា! តស៊ូតស៊ូ!", "zh": "今天有○张卡片要复习。我们一起努力吧！绝不认输！"}, "今日の復習は終わり！よくがんばったね。": {"en": "Today's review is done! Great job.", "km": "រំឭកមេរៀនថ្ងៃនេះចប់ហើយ! ពូកែណាស់!", "zh": "今天的复习完成啦！你真棒！"}, "🌰 種をまこう": {"en": "🌰 Let's plant a seed", "km": "🌰 តោះសាបព្រោះគ្រាប់ពូជ!", "zh": "🌰 一起来播种吧！"}, "🌱 芽が出たよ": {"en": "🌱 A sprout came out", "km": "ដុះពន្លកហើយ!", "zh": "🌱 发芽啦！"}, "🌿 葉が増えたよ": {"en": "🌿 Leaves grew", "km": "🌿 មានស្លឹកកាន់តែច្រើនហើយ!", "zh": "🌿 长出更多叶子啦！"}, "🌸 花が咲いたよ": {"en": "🌸 A flower bloomed", "km": "ផ្ការីកហើយ!", "zh": "🌸 开花啦！"}, "🌟 実がなったよ！": {"en": "🌟 It bore fruit!", "km": "🌟 ចេញផ្លែហើយ!", "zh": "🌟 结出果实啦！"}, "1. 「📤 友達に送る」を押して、送りたい相手を選ぶ（テレグラムが一番確実だよ）": {"en": "1. Tap \"📤 Send to a friend\" and choose who to send to (Telegram works best)", "km": "1. ចុច «📤 ផ្ញើទៅមិត្តភក្តិ» រួចជ្រើសរើសអ្នកទទួល (ប្រើ Telegram ងាយស្រួល និងទុកចិត្តបានជាងគេ)", "zh": "1. 点击「📤 发送给好友」，选择接收人（推荐使用 Telegram，最稳妥）"}, "2. 「友達への説明文をコピー」で説明文も一緒に送ると、相手が迷わないよ": {"en": "2. Send the explanation too with \"Copy explanation for friend\" so they don't get lost", "km": "2. ចុច «ចម្លងសេចក្តីណែនាំសម្រាប់ចែករំលែក» រួចផ្ញើសេចក្តីណែនាំទៅជាមួយ ដើម្បីឱ្យអ្នកទទួលដឹងពីរបៀបប្រើប្រាស់", "zh": "2. 点击「复制分享说明」，把说明也一起发过去，方便对方操作"}, "1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）": {"en": "1. Tap the file (memory-cards-pack…) lightly once to download (don't long-press. Outside Telegram it may not open)", "km": "1. ចុចលើឯកសារ (memory-cards-pack…) មួយដងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើប្រើកម្មវិធីផ្សេងក្រៅពី Telegram ឯកសារអាចនឹងបើកមិនបាន)", "zh": "1. 轻点一下文件（memory-cards-pack…）即可下载（不要长按。在 Telegram 以外的应用中可能无法打开）"}, "2. このページを開く": {"en": "2. Open this page", "km": "2. បើកទំព័រនេះ", "zh": "2. 打开本页面"}, "3. 「パックを取り込む」を押して、ダウンロードしたファイルを選ぶ": {"en": "3. Tap \"Import a pack\" and choose the downloaded file", "km": "3. ចុច «នាំចូលកញ្ចប់កាត» ហើយជ្រើសរើសឯកសារដែលបានទាញយក", "zh": "3. 点击「导入卡包」，选择下载好的文件"}, "なまえを書いてね": {"en": "Write your name", "km": "សរសេរឈ្មោះរបស់អ្នក", "zh": "写下你的名字"}, "例：歴史 第3章 まとめ": {"en": "Example: History, Chapter 3 summary", "km": "ឧទាហរណ៍៖ សេចក្តីសង្ខេបមេរៀនប្រវត្តិសាស្ត្រ ជំពូកទី ៣", "zh": "例：历史第3章小结"}, "例：4つの鍵＝人・心・時・所に応じる": {"en": "Example: 4 keys = person, heart, time, place", "km": "ឧទាហរណ៍៖ គន្លឹះទាំង ៤ = សម្របតាមមនុស្ស ចិត្ត ពេលវេលា និងទីកន្លែង", "zh": "例：四个关键＝根据对象、心境、时间和地点灵活应对"}, "コピペではなく、自分の言葉で短く書いてね": {"en": "Write briefly in your own words, not copy-paste", "km": "កុំគ្រាន់តែចម្លងអត្ថបទ។ សរសេរខ្លីៗជាពាក្យរបស់ខ្លួនឯង។", "zh": "不要直接复制粘贴，试着用自己的话简要概括"}, "覚えたい文章を貼ってね": {"en": "Paste the text you want to remember", "km": "បិទភ្ជាប់អត្ថបទដែលអ្នកចង់ចងចាំ", "zh": "粘贴你想记住的文章"}, "AIの穴埋め要約と候補をそのまま貼ってね。言葉は下のボタンで選べるよ": {"en": "Paste the AI fill-in summary and candidates as they are. Choose words with the buttons below", "km": "សូមបិទភ្ជាប់សេចក្តីសង្ខេបបែបបំពេញចន្លោះ និងពាក្យសម្រាប់ជ្រើសរើសដែល AI បានបង្កើត ដោយមិនកែប្រែ។ អ្នកអាចជ្រើសរើសពាក្យតាមប៊ូតុងខាងក្រោម", "zh": "请原样粘贴 AI 生成的填空摘要和备选词，再点击下方按钮选词。"}, "パスワードが違うみたい": {"en": "That password doesn't look right", "km": "ពាក្យសម្ងាត់ប្រហែលជាមិនត្រូវទេ", "zh": "密码好像不对"}, "保存容量がいっぱいみたい。バックアップを取ってね": {"en": "Storage looks full. Please make a backup", "km": "ទំហំផ្ទុកទិន្នន័យប្រហែលជាពេញហើយ។ សូមបម្រុងទុកទិន្នន័យ។", "zh": "存储空间好像满了，请备份数据"}, "🌟 定着": {"en": "🌟 Mastered", "km": "🌟 ចងចាំបានយូរ", "zh": "🌟 已牢牢记住"}, "長期定着に挑戦中": {"en": "Long-term memory challenge", "km": "កំពុងហ្វឹកហាត់ដើម្បីចងចាំបានយូរ", "zh": "正在挑战长期记忆"}, "Lv.0 全文を見た": {"en": "Lv.0 Saw full text", "km": "Lv.0 បានមើលអត្ថបទទាំងស្រុង", "zh": "Lv.0 看过全文"}, "Lv.1 要約で": {"en": "Lv.1 With summary", "km": "Lv.1 នឹកឃើញដោយមានសេចក្តីសង្ខេប", "zh": "Lv.1 借助摘要回忆"}, "Lv.2 ヒントで": {"en": "Lv.2 With hint", "km": "Lv.2 នឹកឃើញដោយមានពាក្យគន្លឹះ", "zh": "Lv.2 借助提示回忆"}, "Lv.3 絵だけで": {"en": "Lv.3 Picture only", "km": "Lv.3 នឹកឃើញដោយមើលតែរូបភាព", "zh": "Lv.3 仅凭图片回忆"}, "今日の復習 {0} 枚": {"en": "Today's review: {0} cards", "km": "កាតត្រូវរំឭកថ្ងៃនេះ៖ {0} សន្លឹក", "zh": "今日待复习：{0} 张卡片"}, "今日の復習は終わり！よく頑張ったね 🎉": {"en": "Today's review is done! Great job 🎉", "km": "រំឭកមេរៀនថ្ងៃនេះចប់ហើយ! ពូកែណាស់ 🎉", "zh": "今天的复习完成啦！你真棒 🎉"}, "次回 {0}": {"en": "Next: {0}", "km": "លើកក្រោយ៖ {0}", "zh": "下次：{0}"}, "復習 {0} 回": {"en": "Reviewed {0} times", "km": "បានរំឭកមេរៀន {0} ដង", "zh": "已复习 {0} 次"}, "なまえ：{0}": {"en": "Name: {0}", "km": "ឈ្មោះ៖ {0}", "zh": "姓名：{0}"}, "（なまえ）": {"en": "(name)", "km": "(ឈ្មោះ)", "zh": "（姓名）"}, "カード全 {0} 枚（未学習 {1}）": {"en": "All cards: {0} (not learned yet: {1})", "km": "កាតសរុប៖ {0} សន្លឹក (មិនទាន់បានរៀន៖ {1})", "zh": "卡片共 {0} 张（尚未学习：{1}）"}, "絵だけで思い出せた：{0} 枚": {"en": "Remembered from picture only: {0}", "km": "នឹកឃើញដោយមើលតែរូបភាព៖ {0} សន្លឹក", "zh": "只看图片就想起来：{0} 张"}, "ヒントで思い出せた：{0} 枚": {"en": "Remembered with hint: {0}", "km": "នឹកឃើញដោយពាក្យគន្លឹះ៖ {0} សន្លឹក", "zh": "借助提示想起来：{0} 张"}, "要約で思い出せた：{0} 枚": {"en": "Remembered with summary: {0}", "km": "នឹកឃើញដោយសេចក្តីសង្ខេប៖ {0} សន្លឹក", "zh": "借助摘要想起来：{0} 张"}, "全文を見た：{0} 枚": {"en": "Saw full text: {0}", "km": "បានមើលអត្ថបទទាំងស្រុង៖ {0} សន្លឹក", "zh": "看过全文：{0} 张"}, "長期記憶に定着：{0} 枚": {"en": "In long-term memory: {0}", "km": "ចងចាំបានយូរ៖ {0} សន្លឹក", "zh": "已牢牢记住（长期记忆）：{0} 张"}, "日付：{0}": {"en": "Date: {0}", "km": "កាលបរិច្ឆេទ៖ {0}", "zh": "日期：{0}"}, "コピーしたよ。先生に送ってね": {"en": "Copied. Send it to your teacher", "km": "បានចម្លងហើយ។ ផ្ញើទៅគ្រូរបស់អ្នក", "zh": "已复制。发给老师吧"}, "コピーできなかったよ": {"en": "Couldn't copy", "km": "មិនអាចចម្លងបានទេ", "zh": "复制失败"}, "記憶絵カード せいせきカード": {"en": "Memory Picture Cards - Report Card", "km": "កាតរូបភាពជំនួយការចងចាំ — បណ្ណលទ្ធផលសិក្សា", "zh": "图像记忆卡 · 学习成绩单"}, "画像を保存したよ": {"en": "Saved the image", "km": "បានរក្សាទុករូបភាពហើយ", "zh": "已保存图片"}, "1. 絵だけ見て思い出そう": {"en": "1. Look at the picture and remember", "km": "1. មើលតែរូបភាព ហើយព្យាយាមនឹកឃើញខ្លឹមសារ", "zh": "1. 只看图片，试着回忆内容"}, "2. 絵のヒント": {"en": "2. Picture hint", "km": "2. ពាក្យគន្លឹះពីរូបភាព", "zh": "2. 图片提示"}, "3. 要約": {"en": "3. Summary", "km": "3. សេចក្តីសង្ខេប", "zh": "3. 摘要"}, "4. 全文": {"en": "4. Full text", "km": "4. អត្ថបទទាំងស្រុង", "zh": "4. 全文"}, "全文まで開いたよ": {"en": "Full text is open", "km": "បានបង្ហាញអត្ថបទទាំងស្រុងហើយ", "zh": "已显示全文"}, "読んだ。明日また挑戦": {"en": "I read it. Try again tomorrow", "km": "អានរួចហើយ។ ស្អែកសាកម្តងទៀត", "zh": "已阅读，明天再试"}, "全文を確認したね。明日また挑戦しよう": {"en": "You checked the full text. Let's try again tomorrow", "km": "អ្នកបានមើលអត្ថបទទាំងស្រុងហើយ។ ស្អែកយើងសាកល្បងម្តងទៀតណា", "zh": "你已经看过全文了，明天再试吧"}, "要約で思い出せたね。次は明日": {"en": "You remembered with the summary. Next is tomorrow", "km": "អ្នកនឹកឃើញដោយមានសេចក្តីសង្ខេបហើយ! ស្អែករំឭកម្តងទៀត។", "zh": "借助摘要想起来啦！明天再复习"}, "ヒントで思い出せたね。次は3日後": {"en": "You remembered with the hint. Next is in 3 days", "km": "អ្នកនឹកឃើញដោយមានពាក្យគន្លឹះហើយ! រំឭកម្តងទៀតនៅ ៣ ថ្ងៃទៀត។", "zh": "借助提示想起来啦！3天后再复习"}, "🌟 30日たっても思い出せた！長期記憶に定着だよ": {"en": "🌟 You remembered after 30 days! It's in long-term memory", "km": "🌟 ៣០ ថ្ងៃកន្លងផុតទៅហើយ អ្នកនៅតែនឹកឃើញ! ចងចាំបានយូរហើយ!", "zh": "🌟 过了30天还能想起来！已经牢牢记住啦！"}, "絵だけで思い出せた！次は{0}日後": {"en": "You remembered from the picture only! Next in {0} days", "km": "មើលតែរូបភាពក៏នឹកឃើញដែរ! រំឭកម្តងទៀតនៅ {0} ថ្ងៃទៀត។", "zh": "只看图片就想起来啦！{0} 天后再复习"}, "復習したね。次の予定は {0} だよ": {"en": "Reviewed. Next is on {0}", "km": "អ្នកបានរំឭកមេរៀនហើយ។ កាលបរិច្ឆេទរំឭកមេរៀនលើកក្រោយ៖ {0}", "zh": "复习完成！下次复习：{0}"}, "絵だけで思い出せたね！次の予定は {0} だよ": {"en": "You remembered from the picture only! Next is on {0}", "km": "អ្នកនឹកឃើញដោយមើលតែរូបភាព! កាលបរិច្ឆេទរំឭកមេរៀនលើកក្រោយ៖ {0}", "zh": "只看图片就想起来啦！下次复习：{0}"}, "カードを編集する": {"en": "Edit this card", "km": "កែសម្រួលកាតនេះ", "zh": "编辑这张卡片"}, "変更を保存": {"en": "Save changes", "km": "រក្សាទុកការកែប្រែ", "zh": "保存修改"}, "このカードを削除する？記録も消えるよ": {"en": "Delete this card? Its records will be deleted too", "km": "លុបកាតនេះឬ? កំណត់ត្រាក៏នឹងត្រូវលុបដែរ", "zh": "要删除这张卡片吗？学习记录也会被删除"}, "カードを削除したよ": {"en": "Deleted the card", "km": "បានលុបកាតហើយ", "zh": "已删除卡片"}, "絵を取り込んでね": {"en": "Please import a picture", "km": "សូមនាំចូលរូបភាព", "zh": "请导入图片"}, "全文を入れてね": {"en": "Please enter the full text", "km": "សូមបញ្ចូលអត្ថបទទាំងស្រុង", "zh": "请输入全文"}, "穴埋めの言葉を選んでね": {"en": "Please choose the fill-in words", "km": "សូមជ្រើសរើសពាក្យបំពេញចន្លោះ", "zh": "请选择填空的词语"}, "無題のカード": {"en": "Untitled card", "km": "កាតគ្មានចំណងជើង", "zh": "无标题卡片"}, "全文が変わったので、学習記録は最初からにしたよ": {"en": "The full text changed, so learning records start over", "km": "អត្ថបទទាំងស្រុងបានផ្លាស់ប្តូរ ដូច្នេះកំណត់ត្រាការសិក្សាត្រូវចាប់ផ្តើមពីដំបូងវិញ។", "zh": "全文已修改，学习记录已重置"}, "カードを直したよ！記録はそのまま残っているよ": {"en": "Card fixed! Your records stay as they are", "km": "បានកែសម្រួលកាតហើយ! កំណត់ត្រាការសិក្សានៅដដែល", "zh": "卡片修改成功！学习记录已保留"}, "カードを作ったよ！": {"en": "Made the card!", "km": "បានបង្កើតកាតហើយ!", "zh": "卡片做好啦！"}, "空行で段落を分けてね": {"en": "Separate paragraphs with blank lines", "km": "សូមទុកមួយបន្ទាត់ទទេរវាងកថាខណ្ឌ", "zh": "请用空行分隔段落"}, "{0} 枚のカードに分けたよ。絵とヒントは各カードで足してね": {"en": "Split into {0} cards. Add a picture and hint to each card", "km": "បានបែងចែកជាកាតចំនួន {0} សន្លឹកហើយ។ សូមបន្ថែមរូបភាព និងពាក្យគន្លឹះក្នុងកាតនីមួយៗ", "zh": "已拆分为 {0} 张卡片，请为每张卡片添加图片和提示"}, "パックの形式が違うみたい": {"en": "That pack format doesn't look right", "km": "ទម្រង់កញ្ចប់កាតប្រហែលជាមិនត្រឹមត្រូវទេ", "zh": "卡包格式好像不对"}, "取り込める新しいカードがなかったよ（重複か形式違い）": {"en": "No new cards to import (duplicates or wrong format)", "km": "គ្មានកាតថ្មីដែលអាចនាំចូលបានទេ (កាតស្ទួន ឬទម្រង់មិនត្រឹមត្រូវ)", "zh": "没有可导入的新卡片（卡片重复或格式不正确）"}, "取り込めるカードがなかったよ": {"en": "No cards to import", "km": "គ្មានកាតដែលអាចនាំចូលបានទេ", "zh": "没有可以导入的卡片"}, "{0} 枚のカードを取り込んだよ！": {"en": "Imported {0} cards!", "km": "បាននាំចូលកាត {0} សន្លឹកហើយ!", "zh": "导入了 {0} 张卡片！"}, "（{0} 枚は重複などで除いたよ）": {"en": "({0} were skipped as duplicates etc.)", "km": "(បានរំលងកាតចំនួន {0} សន្លឹក ដោយសារកាតស្ទួន ឬមូលហេតុផ្សេងទៀត)", "zh": "（因重复等原因跳过了 {0} 张卡片）"}, "ファイルを読めなかったよ": {"en": "Couldn't read the file", "km": "មិនអាចអានឯកសារបានទេ", "zh": "文件读取失败"}, "パックを書き出したよ。先生や友達に送ってね": {"en": "Exported the pack. Send it to your teacher or friend", "km": "បាននាំចេញកញ្ចប់កាតហើយ។ ផ្ញើទៅគ្រូ ឬមិត្តភក្តិ", "zh": "已导出卡包。发给老师或朋友吧"}, "送れたよ。説明文も一緒に送ると相手が迷わないよ": {"en": "Sent. Send the explanation too so they don't get lost", "km": "បានផ្ញើហើយ។ សូមផ្ញើសេចក្តីណែនាំទៅជាមួយ ដើម្បីឱ្យអ្នកទទួលដឹងពីរបៀបប្រើប្រាស់", "zh": "已发送。把说明也一起发过去，方便对方操作"}, "この端末では直接送れないので、ファイルを書き出したよ。テレグラムなどに添付して送ってね": {"en": "This device can't send directly, so I exported the file. Attach it in Telegram etc. and send it", "km": "ឧបករណ៍នេះមិនអាចផ្ញើដោយផ្ទាល់បានទេ ដូច្នេះបាននាំចេញឯកសាររួចហើយ។ សូមភ្ជាប់ឯកសារនេះ រួចផ្ញើតាម Telegram ឬកម្មវិធីផ្សេងទៀត។", "zh": "此设备不支持直接发送，文件已导出。请通过 Telegram 等应用以附件形式发送"}, "記憶絵カードを送るね。開き方はこの3つだよ。": {"en": "I'm sending you Memory Picture Cards. Here's how to open them in 3 steps.", "km": "ខ្ញុំផ្ញើកាតរូបភាពជំនួយការចងចាំឱ្យអ្នកណា។ អ្នកអាចបើកកាតតាម ៣ ជំហានខាងក្រោម៖", "zh": "我把图像记忆卡发给你啦！按下面3步就能打开："}, "1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロードしてね（長押ししないでね。開けないときはテレグラムで送り直すね）": {"en": "1. Tap the file (memory-cards-pack…) lightly once to download (don't long-press. If it won't open, I'll resend via Telegram)", "km": "1. ចុចលើឯកសារ (memory-cards-pack…) មួយដងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើបើកមិនបាន ខ្ញុំនឹងផ្ញើឱ្យម្តងទៀតតាម Telegram)", "zh": "1. 轻点一下文件（memory-cards-pack…）下载（不要长按。打不开的话，我会用 Telegram 重发）"}, "2. https://kabochamon.com/games/memory-cards.html を開いてね（パスワードはSGIだよ）": {"en": "2. Open https://kabochamon.com/games/memory-cards.html (password is SGI)", "km": "2. បើក https://kabochamon.com/games/memory-cards.html (ពាក្យសម្ងាត់គឺ SGI)", "zh": "2. 打开 https://kabochamon.com/games/memory-cards.html（密码是 SGI）"}, "3. 「パックを取り込む」を押して、ダウンロードしたファイルを選んでね": {"en": "3. Tap \"Import a pack\" and choose the downloaded file", "km": "3. ចុច «នាំចូលកញ្ចប់កាត» ហើយជ្រើសរើសឯកសារដែលបានទាញយក", "zh": "3. 点击「导入卡包」，选择下载好的文件"}, "説明文をコピーしたよ。ファイルと一緒に送ってね": {"en": "Copied the explanation. Send it with the file", "km": "បានចម្លងសេចក្តីណែនាំហើយ។ ផ្ញើជាមួយឯកសារ", "zh": "已复制说明。和文件一起发过去吧"}, "バックアップを書き出したよ。大切に保管してね": {"en": "Exported the backup. Keep it safe", "km": "បាននាំចេញឯកសារបម្រុងទុកហើយ។ សូមរក្សាទុកឱ្យបានល្អ", "zh": "已导出备份。请妥善保管"}, "バックアップの形式が違うみたい": {"en": "That backup format doesn't look right", "km": "ទម្រង់ឯកសារបម្រុងទុកប្រហែលជាមិនត្រឹមត្រូវទេ", "zh": "备份格式好像不对"}, "今のカードと記録を、バックアップの内容で置き換える？": {"en": "Replace your current cards and records with the backup?", "km": "តើអ្នកចង់ជំនួសកាត និងកំណត់ត្រាបច្ចុប្បន្នដោយទិន្នន័យក្នុងឯកសារបម្រុងទុកដែរឬទេ?", "zh": "要用备份中的数据替换当前所有卡片和学习记录吗？"}, "{0} 枚のカードと記録を復元したよ": {"en": "Restored {0} cards and records", "km": "បានស្ដារកាតចំនួន {0} សន្លឹក និងកំណត់ត្រាការសិក្សាឡើងវិញហើយ", "zh": "已恢复 {0} 张卡片及其学习记录"}, "{0} 枚のカードパックを取り込む？": {"en": "Import a pack of {0} cards?", "km": "តើអ្នកចង់នាំចូលកញ្ចប់ដែលមានកាតចំនួន {0} សន្លឹកដែរឬទេ?", "zh": "要导入包含 {0} 张卡片的卡包吗？"}, "パックを読み込めなかったよ": {"en": "Couldn't load the pack", "km": "មិនអាចអានកញ្ចប់កាតបានទេ", "zh": "卡包读取失败"}, "URLが長すぎてQRにできなかったよ": {"en": "The URL is too long to make a QR code", "km": "URL វែងពេក មិនអាចបង្កើតកូដ QR បានទេ", "zh": "链接太长，没能生成二维码"}, "QR画像を保存したよ": {"en": "Saved the QR image", "km": "បានរក្សាទុករូបភាពកូដ QR ហើយ", "zh": "已保存二维码图片"}, "✓ コピーできたよ！AIに写真と一緒に貼ってね": {"en": "✓ Copied! Paste it into AI with your photo", "km": "✓ បានចម្លងហើយ! សូមបិទភ្ជាប់អត្ថបទដែលបានចម្លងទៅក្នុង AI ហើយផ្ញើជាមួយរូបថត", "zh": "✓ 复制成功！请将复制的内容粘贴到 AI 对话框，并附上照片一起发送"}, "プロンプトをコピーしたよ。AIに写真と一緒に貼ってね": {"en": "Copied the prompt. Paste it into AI with your photo", "km": "បានចម្លងសេចក្តីណែនាំសម្រាប់ AI ហើយ។ សូមបិទភ្ជាប់សេចក្តីណែនាំនេះទៅក្នុង AI ហើយផ្ញើជាមួយរូបថត", "zh": "提示词已复制。请粘贴到 AI 对话框，并附上照片一起发送"}, "下のプロンプトを全部選択したよ。長押しでコピーしてね": {"en": "Selected the whole prompt below. Long-press to copy", "km": "បានជ្រើសរើសសេចក្តីណែនាំសម្រាប់ AI ខាងក្រោមទាំងអស់ហើយ។ សូមចុចឱ្យជាប់ដើម្បីចម្លង", "zh": "已选中下方全部提示词，请长按复制"}, "自分で書くモードだよ。①誰が・何をしたか ②なぜ・どうなったか": {"en": "Write-it-myself mode. 1) Who did what 2) Why / what happened", "km": "របៀបសរសេរដោយខ្លួនឯង៖ ① អ្នកណាធ្វើអ្វី? ② ហេតុអ្វី? លទ្ធផលយ៉ាងណា?", "zh": "自己写摘要：① 谁做了什么？② 为什么？结果怎样？"}, "穴埋めモードだよ。AIの要約と候補を貼ると、選ぶボタンが出るよ": {"en": "Fill-in mode. Paste the AI summary and candidates, and choice buttons will appear", "km": "របៀបបំពេញចន្លោះ៖ បិទភ្ជាប់សេចក្តីសង្ខេប និងពាក្យសម្រាប់ជ្រើសរើសដែល AI បានបង្កើត នោះប៊ូតុងសម្រាប់ជ្រើសរើសពាក្យនឹងបង្ហាញឡើង", "zh": "填空模式：粘贴 AI 生成的摘要和备选词，即可显示选词按钮"}, "【{0}】に合う言葉は？": {"en": "Which word fits 【{0}】?", "km": "តើពាក្យណាសមនឹង 【{0}】?", "zh": "哪个词最适合填入【{0}】？"}, "できたね！これが自分の要約だよ。直したいところは書き換えてね": {"en": "Done! This is your summary. Rewrite any part you want to fix", "km": "ធ្វើបានហើយ! នេះជាសេចក្តីសង្ខេបរបស់អ្នក។ អ្នកអាចកែសម្រួលផ្នែកណាដែលចង់កែបាន", "zh": "完成啦！这就是你自己的摘要，想修改的地方可以直接编辑"}, "順序テストは、ヒントが3行以上あるカードでできるよ": {"en": "The order test works on cards with 3 or more hint lines", "km": "អ្នកអាចធ្វើតេស្តរៀបតាមលំដាប់ដោយប្រើកាតដែលមានពាក្យគន្លឹះយ៉ាងតិច ៣ បន្ទាត់", "zh": "有至少3行提示的卡片可以进行排序测试。"}, "穴埋めテストは、要約があるカードでできるよ": {"en": "The fill-in test works on cards with a summary", "km": "អ្នកអាចធ្វើតេស្តបំពេញចន្លោះលើកាតដែលមានសេចក្តីសង្ខេប", "zh": "有摘要的卡片可以进行填空测试。"}, "テストできるカードがまだないよ": {"en": "No cards for a test yet", "km": "មិនទាន់មានកាតសម្រាប់ធ្វើតេស្តទេ", "zh": "还没有可以测试的卡片"}, "テストおわり！": {"en": "Test finished!", "km": "តេស្តចប់ហើយ!", "zh": "测试结束！"}, "{0}問中 {1}問できたよ": {"en": "You got {1} out of {0}", "km": "អ្នកឆ្លើយត្រូវ {1} សំណួរ ក្នុងចំណោម {0} សំណួរ!", "zh": "共 {0} 道题，你答对了 {1} 道！"}, "{0} / {1} 問目": {"en": "Question {0} / {1}", "km": "សំណួរទី {0} / {1}", "zh": "第 {0} 题／共 {1} 题"}, "絵だけ見て、内容を思い出そう。思い出したら答えを見てね。": {"en": "Look at the picture only and remember. When you remember, look at the answer.", "km": "មើលតែរូបភាព ហើយព្យាយាមនឹកឃើញខ្លឹមសារ។ ពេលនឹកឃើញហើយ សូមមើលចម្លើយ។", "zh": "只看图片，试着回忆内容。想起来后，看看答案。"}, "答えを見る": {"en": "See the answer", "km": "មើលចម្លើយ", "zh": "看答案"}, "まだだった": {"en": "Not yet", "km": "មិនទាន់នឹកឃើញទេ", "zh": "还没想起来"}, "空欄に入る言葉はどれ？": {"en": "Which word goes in the blank?", "km": "តើពាក្យណាត្រូវដាក់ក្នុងចន្លោះទទេ?", "zh": "哪个词应该填入空格？"}, "⭕ 正解！": {"en": "⭕ Correct!", "km": "⭕ ត្រឹមត្រូវ!", "zh": "⭕ 答对了！"}, "答えは「{0}」だよ": {"en": "The answer is \"{0}\"", "km": "ចម្លើយគឺ «{0}»", "zh": "答案是「{0}」"}, "絵の順序に並べよう。正しい順番にタップしてね。": {"en": "Put them in picture order. Tap in the correct order.", "km": "តោះរៀបតាមលំដាប់ក្នុងរូបភាព! ចុចតាមលំដាប់ត្រឹមត្រូវ។", "zh": "请按照图片所示的顺序依次点击。"}, "⭕ 正解！順序が合ってるよ": {"en": "⭕ Correct! The order is right", "km": "⭕ ត្រឹមត្រូវ! លំដាប់ត្រឹមត្រូវហើយ", "zh": "⭕ 答对啦！顺序正确"}, "正しい順序は：{0}": {"en": "The correct order is: {0}", "km": "លំដាប់ត្រឹមត្រូវគឺ៖ {0}", "zh": "正确顺序是：{0}"}, "やり直す": {"en": "Try again", "km": "សាកល្បងម្តងទៀត", "zh": "再试一次"}, "（定着 {0}枚 / 絵だけで思い出せる {1}枚）": {"en": "(mastered {0} / picture-only {1})", "km": "(ចងចាំបានយូរ {0} សន្លឹក / នឹកឃើញដោយមើលតែរូបភាព {1} សន្លឹក)", "zh": "（已牢牢记住 {0} 张／仅凭图片就能回忆 {1} 张）"}};
-let CUR_LANG = localStorage.getItem("memcards_lang") || "ja";
+const I18N={"記憶絵カード": {"en": "Memory Picture Cards", "km": "កាតរូបភាពជំនួយការចងចាំ", "zh": "图像记忆卡"}, "絵を見て思い出そう。ヒントは少しずつ開くよ。": {"en": "Look at the picture and remember. Hints open little by little.", "km": "តោះមើលរូបភាព ហើយនឹកឃើញអ្វីដែលបានរៀន! ពាក្យគន្លឹះនឹងបង្ហាញម្តងបន្តិចៗ។", "zh": "看图想一想，试着回忆学过的内容吧！提示会逐步显示。"}, "今日の復習": {"en": "Today's review", "km": "រំឭកមេរៀនថ្ងៃនេះ", "zh": "今日复习"}, "カード一覧": {"en": "Card list", "km": "បញ្ជីកាត", "zh": "卡片列表"}, "＋ 新しいカードを作る": {"en": "+ Make a new card", "km": "+ បង្កើតកាតថ្មី", "zh": "+ 新建卡片"}, "テスト": {"en": "Test", "km": "តេស្ត", "zh": "测试"}, "AIに絵を作ってもらう": {"en": "Let AI make the picture", "km": "ឱ្យ AI បង្កើតរូបភាព", "zh": "让 AI 生成图片"}, "プロンプトをコピー": {"en": "Copy the prompt", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ AI", "zh": "复制提示词"}, "パックのやり取り": {"en": "Sharing packs", "km": "ការចែករំលែកកញ្ចប់កាត", "zh": "卡包共享"}, "パックを取り込む": {"en": "Import a pack", "km": "នាំចូលកញ្ចប់កាត", "zh": "导入卡包"}, "自分のカードを書き出す": {"en": "Export my cards", "km": "នាំចេញកាតរបស់ខ្ញុំ", "zh": "导出我的卡片"}, "記録ごとバックアップ": {"en": "Back up with records", "km": "បម្រុងទុកទាំងកាត និងកំណត់ត្រាការសិក្សា", "zh": "备份卡片及学习记录"}, "バックアップから復元": {"en": "Restore from backup", "km": "ស្ដារទិន្នន័យពីឯកសារបម្រុងទុក", "zh": "从备份恢复"}, "QRコードを作る": {"en": "Make a QR code", "km": "បង្កើតកូដ QR", "zh": "生成二维码"}, "先生に送る せいせきカード": {"en": "Report card for teacher", "km": "បណ្ណលទ្ធផលសិក្សាសម្រាប់ផ្ញើជូនគ្រូ", "zh": "学习成绩单（发给老师）"}, "なまえ": {"en": "Name", "km": "ឈ្មោះ", "zh": "姓名"}, "コピーする": {"en": "Copy", "km": "ចម្លង", "zh": "复制"}, "画像で保存": {"en": "Save as image", "km": "រក្សាទុកជារូបភាព", "zh": "保存为图片"}, "思い出せた！": {"en": "I remembered!", "km": "ខ្ញុំនឹកឃើញហើយ!", "zh": "我想起来啦！"}, "まだ…ヒントを見る": {"en": "Not yet... see a hint", "km": "មិនទាន់នឹកឃើញទេ… មើលពាក្យគន្លឹះ", "zh": "还没想起来……看提示"}, "← 一覧に戻る": {"en": "Back to list", "km": "← ត្រឡប់ទៅបញ្ជីកាត", "zh": "← 返回卡片列表"}, "タイトル": {"en": "Title", "km": "ចំណងជើង", "zh": "标题"}, "1. 絵を取り込む": {"en": "1. Import the picture", "km": "1. នាំចូលរូបភាព", "zh": "1. 导入图片"}, "2. 絵のヒント（シンボルの意味・キーワード）": {"en": "2. Picture hint (symbol meanings, keywords)", "km": "2. ពាក្យគន្លឹះពីរូបភាព (អត្ថន័យនៃនិមិត្តសញ្ញា និងពាក្យគន្លឹះ)", "zh": "2. 图片提示（图中符号的含义、关键词）"}, "3. 要約（自分の言葉で書こう）": {"en": "3. Summary (in your own words)", "km": "3. សេចក្តីសង្ខេប (សរសេរជាពាក្យរបស់ខ្លួនឯង)", "zh": "3. 摘要（用自己的话写）"}, "✏️ 自分で書く": {"en": "✏️ Write it myself", "km": "✏️ សរសេរដោយខ្លួនឯង", "zh": "✏️ 自己写"}, "🧩 穴埋めで選ぶ": {"en": "🧩 Choose to fill blanks", "km": "🧩 ជ្រើសរើសចម្លើយបំពេញចន្លោះ", "zh": "🧩 选词填空"}, "4. 全文（ペーストOK）": {"en": "4. Full text (paste OK)", "km": "4. អត្ថបទទាំងស្រុង (អាចបិទភ្ជាប់បាន)", "zh": "4. 全文（可直接粘贴）"}, "カードを保存": {"en": "Save the card", "km": "រក្សាទុកកាត", "zh": "保存卡片"}, "段落ごとに分けて作る": {"en": "Make by paragraph", "km": "បង្កើតកាតតាមកថាខណ្ឌ", "zh": "按段落创建卡片"}, "このカードを削除": {"en": "Delete this card", "km": "លុបកាតនេះ", "zh": "删除此卡片"}, "つぎへ": {"en": "Next", "km": "បន្ត", "zh": "下一步"}, "パスワードを入れてね": {"en": "Enter the password", "km": "សូមបញ្ចូលពាក្យសម្ងាត់", "zh": "请输入密码"}, "開く": {"en": "Open", "km": "បើក", "zh": "打开"}, "記録はこの端末の中だけに残るよ。": {"en": "Records stay only on this device.", "km": "កំណត់ត្រាការសិក្សារបស់អ្នកត្រូវបានរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។", "zh": "你的学习记录只会保存在这台设备上哦。"}, "🖼️ 絵だけテスト": {"en": "🖼️ Picture-only test", "km": "🖼️ តេស្តដោយមើលតែរូបភាព", "zh": "🖼️ 看图回忆测试"}, "🧩 穴埋めテスト": {"en": "🧩 Fill-in test", "km": "🧩 តេស្តបំពេញចន្លោះ", "zh": "🧩 填空测试"}, "🔢 順序テスト": {"en": "🔢 Order test", "km": "🔢 តេស្តរៀបតាមលំដាប់", "zh": "🔢 排序测试"}, "絵だけテストの結果は、復習の予定（忘却曲線）にも入るよ。順序テストは、ヒントが3行以上あるカードでできるよ。": {"en": "Picture-only test results also go into your review schedule. The order test works on cards with 3 or more hint lines.", "km": "លទ្ធផលតេស្តដោយមើលតែរូបភាព ក៏ត្រូវយកមកគិតក្នុងកាលវិភាគរំឭកមេរៀន (ផ្អែកលើខ្សែកោងនៃការភ្លេច) ដែរ។ តេស្តរៀបតាមលំដាប់អាចធ្វើបានជាមួយកាតដែលមានពាក្យគន្លឹះយ៉ាងតិច ៣ បន្ទាត់។", "zh": "看图回忆测试的结果也会纳入复习计划（基于遗忘曲线）。有至少3行提示的卡片可以进行排序测试。"}, "覚えたいページを写真に撮って、AIにプロンプトと一緒に渡すと、記憶絵を作ってくれるよ。": {"en": "Take a photo of the page you want to learn, give it to AI with the prompt, and it makes a memory picture.", "km": "ថតរូបទំព័រដែលអ្នកចង់ចងចាំ រួចផ្ញើរូបថតទៅ AI ជាមួយសេចក្តីណែនាំ។ AI នឹងបង្កើតរូបភាពជំនួយការចងចាំឱ្យអ្នក។", "zh": "拍下想记住的页面，连同提示词一起发给 AI，它就会帮你生成记忆图。"}, "1. 下のボタンでプロンプトをコピー": {"en": "1. Copy the prompt with the button below", "km": "1. ចុចប៊ូតុងខាងក្រោមដើម្បីចម្លងសេចក្តីណែនាំ", "zh": "1. 点击下方按钮，复制提示词"}, "2. AIに写真とプロンプトを貼る（複数枚は覚えたい順番に）": {"en": "2. Paste the photo and prompt into AI (multiple photos in learning order)", "km": "2. បញ្ចូលរូបថត និងសេចក្តីណែនាំទៅក្នុង AI (បើមានរូបថតច្រើន សូមរៀបតាមលំដាប់ដែលអ្នកចង់ចងចាំ)", "zh": "2. 将照片和提示词一起发给 AI（有多张照片时，请按想记忆的顺序排列）"}, "3. 自分の絵のアイデアがあれば、一番下の「My idea:」に書く": {"en": "3. If you have your own picture idea, write it under \"My idea:\" at the bottom", "km": "3. បើអ្នកមានគំនិតផ្ទាល់ខ្លួនអំពីរូបភាព សូមសរសេរបន្ទាប់ពី «My idea:» នៅផ្នែកខាងក្រោមបំផុត", "zh": "3. 如果你对画面有自己的想法，就写在最下方的「My idea:」后面"}, "4. できた絵を「新しいカードを作る」で取り込む": {"en": "4. Import the finished picture with \"Make a new card\"", "km": "4. ចុច «បង្កើតកាតថ្មី» ដើម្បីនាំចូលរូបភាពដែលបានបង្កើតរួច", "zh": "4. 点击「新建卡片」，导入生成的图片"}, "写真への書き込みも伝わるよ。丸＝必ず入れる、×＝除く、矢印＝順序、下線＝キーワード。": {"en": "Marks on the photo also work. Circle = must include, × = remove, arrow = order, underline = keyword.", "km": "AI ក៏អាចយល់សញ្ញាដែលអ្នកគូសលើរូបថតដែរ។ រង្វង់ = ត្រូវតែបញ្ចូល, × = ដកចេញ, ព្រួញ = លំដាប់, គូសបន្ទាត់ពីក្រោម = ពាក្យគន្លឹះ។", "zh": "AI 也能识别你在照片上做的标记。圆圈＝必须包含，×＝去掉，箭头＝顺序，下划线＝关键词。"}, "プロンプトの中身を見る": {"en": "See the prompt", "km": "មើលខ្លឹមសារនៃសេចក្តីណែនាំ", "zh": "查看提示词内容"}, "先生や友達が作ったパックを取り込めるよ。自分のカードをパックにして渡すこともできるよ。": {"en": "Import packs made by teachers or friends. You can also pack your cards and pass them on.", "km": "អ្នកអាចនាំចូលកញ្ចប់កាតដែលគ្រូ ឬមិត្តភក្តិបានបង្កើត។ អ្នកក៏អាចប្រមូលកាតរបស់ខ្លួនជាកញ្ចប់ ដើម្បីចែករំលែកជាមួយអ្នកដទៃបានដែរ។", "zh": "你可以导入老师或朋友制作的卡包，也可以把自己的卡片打包分享给别人。"}, "📤 友達に送る": {"en": "📤 Send to a friend", "km": "📤 ផ្ញើទៅមិត្តភក្តិ", "zh": "📤 发送给好友"}, "友達への説明文をコピー": {"en": "Copy explanation for friend", "km": "ចម្លងសេចក្តីណែនាំសម្រាប់ចែករំលែក", "zh": "复制分享说明"}, "友達に送るとき・もらったとき": {"en": "When sending / receiving", "km": "ពេលផ្ញើទៅមិត្តភក្តិ ឬទទួលពីមិត្តភក្តិ", "zh": "如何发送和接收卡包"}, "送る側": {"en": "Sender", "km": "អ្នកផ្ញើ", "zh": "发送方"}, "もらった側": {"en": "Receiver", "km": "អ្នកទទួល", "zh": "接收方"}, "軽く1回タップしてダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）": {"en": "Tap lightly once to download (don't long-press. Outside Telegram it may not open)", "km": "ចុចតែម្តងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើប្រើកម្មវិធីផ្សេងពី Telegram អ្នកអាចនឹងបើកមិនបាន)។", "zh": "轻点一下即可下载（不要长按。在 Telegram 以外的应用中可能无法打开）。"}, "このページを開くQRを作れるよ。サイトに置いたパックのURLを入れると、読み取るだけで取り込めるQRになるよ。": {"en": "Make a QR that opens this page. Enter a pack URL on the site, and scanning imports it.", "km": "អ្នកអាចបង្កើតកូដ QR សម្រាប់បើកទំព័រនេះ។ បើអ្នកបញ្ចូលតំណ URL នៃកញ្ចប់កាតដែលបានដាក់នៅលើគេហទំព័រ អ្នកគ្រាន់តែស្កេនកូដ QR នោះ ក៏អាចនាំចូលកញ្ចប់កាតបានដែរ។", "zh": "你可以生成打开本页的二维码。输入网站上的卡包链接，还可以生成扫码即可导入卡包的二维码。"}, "パックのURL（空欄ならこのページのQR）": {"en": "Pack URL (blank = this page's QR)", "km": "URL នៃកញ្ចប់កាត (បើទុកចន្លោះនេះឱ្យទទេ នឹងបង្កើតកូដ QR សម្រាប់ទំព័រនេះ)", "zh": "卡包链接（留空则生成本页二维码）"}, "QR画像を保存": {"en": "Save QR image", "km": "រក្សាទុករូបភាពកូដ QR", "zh": "保存二维码图片"}, "✏️ このカードを編集": {"en": "✏️ Edit this card", "km": "✏️ កែសម្រួលកាតនេះ", "zh": "✏️ 编辑这张卡片"}, "新しいカードを作る": {"en": "Make a new card", "km": "បង្កើតកាតថ្មី", "zh": "新建卡片"}, "書き方のコツ：①誰が・何をしたか ②なぜ・どうなったか。この2つを1〜2文で。": {"en": "Writing tip: 1) Who did what 2) Why / what happened. In 1-2 sentences.", "km": "គន្លឹះសរសេរ៖ ① អ្នកណាធ្វើអ្វី? ② ហេតុអ្វី? លទ្ធផលយ៉ាងណា? សរសេរចំណុចទាំងពីរនេះក្នុង ១–២ ប្រយោគ។", "zh": "写作小技巧：① 谁做了什么？② 为什么？结果如何？用1～2句话写清楚这两点。"}, "長文は、空行で段落を分けておくと「段落ごとに分けて作る」で複数カードにできるよ。1枚の絵に1つの主張が原則だよ。": {"en": "For long texts, separate paragraphs with blank lines to make multiple cards. One picture, one idea.", "km": "បើអត្ថបទវែង សូមទុកមួយបន្ទាត់ទទេរវាងកថាខណ្ឌ។ បន្ទាប់មក ជ្រើស «បង្កើតកាតតាមកថាខណ្ឌ» ដើម្បីបង្កើតកាតច្រើនសន្លឹក។ ជាគោលការណ៍ រូបភាពមួយគួរបង្ហាញគំនិតសំខាន់តែមួយ។", "zh": "如果文章较长，请用空行分隔段落，再选择「按段落创建卡片」，就能生成多张卡片。原则上，一张图只表达一个核心观点。"}, "絵のヒント": {"en": "Picture hint", "km": "ពាក្យគន្លឹះពីរូបភាព", "zh": "图片提示"}, "要約": {"en": "Summary", "km": "សេចក្តីសង្ខេប", "zh": "摘要"}, "全文": {"en": "Full text", "km": "អត្ថបទទាំងស្រុង", "zh": "全文"}, "（ヒントなし）": {"en": "(no hint)", "km": "(គ្មានពាក្យគន្លឹះ)", "zh": "（没有提示）"}, "（要約なし）": {"en": "(no summary)", "km": "(គ្មានសេចក្តីសង្ខេប)", "zh": "（没有摘要）"}, "未学習": {"en": "Not learned yet", "km": "មិនទាន់បានរៀន", "zh": "尚未学习"}, "今日の復習が○枚あるよ。いっしょにやろう！負けんばい！": {"en": "You have ○ cards to review today. Let's do it together! Overcome!", "km": "ថ្ងៃនេះមានកាត ○ សន្លឹកត្រូវរំឭកឡើងវិញ។ តោះរំឭកជាមួយគ្នា! តស៊ូតស៊ូ!", "zh": "今天有○张卡片要复习。我们一起努力吧！绝不认输！"}, "今日の復習は終わり！よくがんばったね。": {"en": "Today's review is done! Great job.", "km": "រំឭកមេរៀនថ្ងៃនេះចប់ហើយ! ពូកែណាស់!", "zh": "今天的复习完成啦！你真棒！"}, "🌰 種をまこう": {"en": "🌰 Let's plant a seed", "km": "🌰 តោះសាបព្រោះគ្រាប់ពូជ!", "zh": "🌰 一起来播种吧！"}, "🌱 芽が出たよ": {"en": "🌱 A sprout came out", "km": "ដុះពន្លកហើយ!", "zh": "🌱 发芽啦！"}, "🌿 葉が増えたよ": {"en": "🌿 Leaves grew", "km": "🌿 មានស្លឹកកាន់តែច្រើនហើយ!", "zh": "🌿 长出更多叶子啦！"}, "🌸 花が咲いたよ": {"en": "🌸 A flower bloomed", "km": "ផ្ការីកហើយ!", "zh": "🌸 开花啦！"}, "🌟 実がなったよ！": {"en": "🌟 It bore fruit!", "km": "🌟 ចេញផ្លែហើយ!", "zh": "🌟 结出果实啦！"}, "1. 「📤 友達に送る」を押して、送りたい相手を選ぶ（テレグラムが一番確実だよ）": {"en": "1. Tap \"📤 Send to a friend\" and choose who to send to (Telegram works best)", "km": "1. ចុច «📤 ផ្ញើទៅមិត្តភក្តិ» រួចជ្រើសរើសអ្នកទទួល (ប្រើ Telegram ងាយស្រួល និងទុកចិត្តបានជាងគេ)", "zh": "1. 点击「📤 发送给好友」，选择接收人（推荐使用 Telegram，最稳妥）"}, "2. 「友達への説明文をコピー」で説明文も一緒に送ると、相手が迷わないよ": {"en": "2. Send the explanation too with \"Copy explanation for friend\" so they don't get lost", "km": "2. ចុច «ចម្លងសេចក្តីណែនាំសម្រាប់ចែករំលែក» រួចផ្ញើសេចក្តីណែនាំទៅជាមួយ ដើម្បីឱ្យអ្នកទទួលដឹងពីរបៀបប្រើប្រាស់", "zh": "2. 点击「复制分享说明」，把说明也一起发过去，方便对方操作"}, "1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロード（長押ししない。テレグラム以外は開けないことがあるよ）": {"en": "1. Tap the file (memory-cards-pack…) lightly once to download (don't long-press. Outside Telegram it may not open)", "km": "1. ចុចលើឯកសារ (memory-cards-pack…) មួយដងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើប្រើកម្មវិធីផ្សេងក្រៅពី Telegram ឯកសារអាចនឹងបើកមិនបាន)", "zh": "1. 轻点一下文件（memory-cards-pack…）即可下载（不要长按。在 Telegram 以外的应用中可能无法打开）"}, "2. このページを開く": {"en": "2. Open this page", "km": "2. បើកទំព័រនេះ", "zh": "2. 打开本页面"}, "3. 「パックを取り込む」を押して、ダウンロードしたファイルを選ぶ": {"en": "3. Tap \"Import a pack\" and choose the downloaded file", "km": "3. ចុច «នាំចូលកញ្ចប់កាត» ហើយជ្រើសរើសឯកសារដែលបានទាញយក", "zh": "3. 点击「导入卡包」，选择下载好的文件"}, "なまえを書いてね": {"en": "Write your name", "km": "សរសេរឈ្មោះរបស់អ្នក", "zh": "写下你的名字"}, "例：歴史 第3章 まとめ": {"en": "Example: History, Chapter 3 summary", "km": "ឧទាហរណ៍៖ សេចក្តីសង្ខេបមេរៀនប្រវត្តិសាស្ត្រ ជំពូកទី ៣", "zh": "例：历史第3章小结"}, "例：4つの鍵＝人・心・時・所に応じる": {"en": "Example: 4 keys = person, heart, time, place", "km": "ឧទាហរណ៍៖ គន្លឹះទាំង ៤ = សម្របតាមមនុស្ស ចិត្ត ពេលវេលា និងទីកន្លែង", "zh": "例：四个关键＝根据对象、心境、时间和地点灵活应对"}, "コピペではなく、自分の言葉で短く書いてね": {"en": "Write briefly in your own words, not copy-paste", "km": "កុំគ្រាន់តែចម្លងអត្ថបទ។ សរសេរខ្លីៗជាពាក្យរបស់ខ្លួនឯង។", "zh": "不要直接复制粘贴，试着用自己的话简要概括"}, "覚えたい文章を貼ってね": {"en": "Paste the text you want to remember", "km": "បិទភ្ជាប់អត្ថបទដែលអ្នកចង់ចងចាំ", "zh": "粘贴你想记住的文章"}, "AIの穴埋め要約と候補をそのまま貼ってね。言葉は下のボタンで選べるよ": {"en": "Paste the AI fill-in summary and candidates as they are. Choose words with the buttons below", "km": "សូមបិទភ្ជាប់សេចក្តីសង្ខេបបែបបំពេញចន្លោះ និងពាក្យសម្រាប់ជ្រើសរើសដែល AI បានបង្កើត ដោយមិនកែប្រែ។ អ្នកអាចជ្រើសរើសពាក្យតាមប៊ូតុងខាងក្រោម", "zh": "请原样粘贴 AI 生成的填空摘要和备选词，再点击下方按钮选词。"}, "パスワードが違うみたい": {"en": "That password doesn't look right", "km": "ពាក្យសម្ងាត់ប្រហែលជាមិនត្រូវទេ", "zh": "密码好像不对"}, "保存容量がいっぱいみたい。バックアップを取ってね": {"en": "Storage looks full. Please make a backup", "km": "ទំហំផ្ទុកទិន្នន័យប្រហែលជាពេញហើយ។ សូមបម្រុងទុកទិន្នន័យ។", "zh": "存储空间好像满了，请备份数据"}, "🌟 定着": {"en": "🌟 Mastered", "km": "🌟 ចងចាំបានយូរ", "zh": "🌟 已牢牢记住"}, "長期定着に挑戦中": {"en": "Long-term memory challenge", "km": "កំពុងហ្វឹកហាត់ដើម្បីចងចាំបានយូរ", "zh": "正在挑战长期记忆"}, "Lv.0 全文を見た": {"en": "Lv.0 Saw full text", "km": "Lv.0 បានមើលអត្ថបទទាំងស្រុង", "zh": "Lv.0 看过全文"}, "Lv.1 要約で": {"en": "Lv.1 With summary", "km": "Lv.1 នឹកឃើញដោយមានសេចក្តីសង្ខេប", "zh": "Lv.1 借助摘要回忆"}, "Lv.2 ヒントで": {"en": "Lv.2 With hint", "km": "Lv.2 នឹកឃើញដោយមានពាក្យគន្លឹះ", "zh": "Lv.2 借助提示回忆"}, "Lv.3 絵だけで": {"en": "Lv.3 Picture only", "km": "Lv.3 នឹកឃើញដោយមើលតែរូបភាព", "zh": "Lv.3 仅凭图片回忆"}, "今日の復習 {0} 枚": {"en": "Today's review: {0} cards", "km": "កាតត្រូវរំឭកថ្ងៃនេះ៖ {0} សន្លឹក", "zh": "今日待复习：{0} 张卡片"}, "今日の復習は終わり！よく頑張ったね 🎉": {"en": "Today's review is done! Great job 🎉", "km": "រំឭកមេរៀនថ្ងៃនេះចប់ហើយ! ពូកែណាស់ 🎉", "zh": "今天的复习完成啦！你真棒 🎉"}, "次回 {0}": {"en": "Next: {0}", "km": "លើកក្រោយ៖ {0}", "zh": "下次：{0}"}, "復習 {0} 回": {"en": "Reviewed {0} times", "km": "បានរំឭកមេរៀន {0} ដង", "zh": "已复习 {0} 次"}, "なまえ：{0}": {"en": "Name: {0}", "km": "ឈ្មោះ៖ {0}", "zh": "姓名：{0}"}, "（なまえ）": {"en": "(name)", "km": "(ឈ្មោះ)", "zh": "（姓名）"}, "カード全 {0} 枚（未学習 {1}）": {"en": "All cards: {0} (not learned yet: {1})", "km": "កាតសរុប៖ {0} សន្លឹក (មិនទាន់បានរៀន៖ {1})", "zh": "卡片共 {0} 张（尚未学习：{1}）"}, "絵だけで思い出せた：{0} 枚": {"en": "Remembered from picture only: {0}", "km": "នឹកឃើញដោយមើលតែរូបភាព៖ {0} សន្លឹក", "zh": "只看图片就想起来：{0} 张"}, "ヒントで思い出せた：{0} 枚": {"en": "Remembered with hint: {0}", "km": "នឹកឃើញដោយពាក្យគន្លឹះ៖ {0} សន្លឹក", "zh": "借助提示想起来：{0} 张"}, "要約で思い出せた：{0} 枚": {"en": "Remembered with summary: {0}", "km": "នឹកឃើញដោយសេចក្តីសង្ខេប៖ {0} សន្លឹក", "zh": "借助摘要想起来：{0} 张"}, "全文を見た：{0} 枚": {"en": "Saw full text: {0}", "km": "បានមើលអត្ថបទទាំងស្រុង៖ {0} សន្លឹក", "zh": "看过全文：{0} 张"}, "長期記憶に定着：{0} 枚": {"en": "In long-term memory: {0}", "km": "ចងចាំបានយូរ៖ {0} សន្លឹក", "zh": "已牢牢记住（长期记忆）：{0} 张"}, "日付：{0}": {"en": "Date: {0}", "km": "កាលបរិច្ឆេទ៖ {0}", "zh": "日期：{0}"}, "コピーしたよ。先生に送ってね": {"en": "Copied. Send it to your teacher", "km": "បានចម្លងហើយ។ ផ្ញើទៅគ្រូរបស់អ្នក", "zh": "已复制。发给老师吧"}, "コピーできなかったよ": {"en": "Couldn't copy", "km": "មិនអាចចម្លងបានទេ", "zh": "复制失败"}, "記憶絵カード せいせきカード": {"en": "Memory Picture Cards - Report Card", "km": "កាតរូបភាពជំនួយការចងចាំ — បណ្ណលទ្ធផលសិក្សា", "zh": "图像记忆卡 · 学习成绩单"}, "画像を保存したよ": {"en": "Saved the image", "km": "បានរក្សាទុករូបភាពហើយ", "zh": "已保存图片"}, "1. 絵だけ見て思い出そう": {"en": "1. Look at the picture and remember", "km": "1. មើលតែរូបភាព ហើយព្យាយាមនឹកឃើញខ្លឹមសារ", "zh": "1. 只看图片，试着回忆内容"}, "2. 絵のヒント": {"en": "2. Picture hint", "km": "2. ពាក្យគន្លឹះពីរូបភាព", "zh": "2. 图片提示"}, "3. 要約": {"en": "3. Summary", "km": "3. សេចក្តីសង្ខេប", "zh": "3. 摘要"}, "4. 全文": {"en": "4. Full text", "km": "4. អត្ថបទទាំងស្រុង", "zh": "4. 全文"}, "全文まで開いたよ": {"en": "Full text is open", "km": "បានបង្ហាញអត្ថបទទាំងស្រុងហើយ", "zh": "已显示全文"}, "読んだ。明日また挑戦": {"en": "I read it. Try again tomorrow", "km": "អានរួចហើយ។ ស្អែកសាកម្តងទៀត", "zh": "已阅读，明天再试"}, "全文を確認したね。明日また挑戦しよう": {"en": "You checked the full text. Let's try again tomorrow", "km": "អ្នកបានមើលអត្ថបទទាំងស្រុងហើយ។ ស្អែកយើងសាកល្បងម្តងទៀតណា", "zh": "你已经看过全文了，明天再试吧"}, "要約で思い出せたね。次は明日": {"en": "You remembered with the summary. Next is tomorrow", "km": "អ្នកនឹកឃើញដោយមានសេចក្តីសង្ខេបហើយ! ស្អែករំឭកម្តងទៀត។", "zh": "借助摘要想起来啦！明天再复习"}, "ヒントで思い出せたね。次は3日後": {"en": "You remembered with the hint. Next is in 3 days", "km": "អ្នកនឹកឃើញដោយមានពាក្យគន្លឹះហើយ! រំឭកម្តងទៀតនៅ ៣ ថ្ងៃទៀត។", "zh": "借助提示想起来啦！3天后再复习"}, "🌟 30日たっても思い出せた！長期記憶に定着だよ": {"en": "🌟 You remembered after 30 days! It's in long-term memory", "km": "🌟 ៣០ ថ្ងៃកន្លងផុតទៅហើយ អ្នកនៅតែនឹកឃើញ! ចងចាំបានយូរហើយ!", "zh": "🌟 过了30天还能想起来！已经牢牢记住啦！"}, "絵だけで思い出せた！次は{0}日後": {"en": "You remembered from the picture only! Next in {0} days", "km": "មើលតែរូបភាពក៏នឹកឃើញដែរ! រំឭកម្តងទៀតនៅ {0} ថ្ងៃទៀត។", "zh": "只看图片就想起来啦！{0} 天后再复习"}, "復習したね。次の予定は {0} だよ": {"en": "Reviewed. Next is on {0}", "km": "អ្នកបានរំឭកមេរៀនហើយ។ កាលបរិច្ឆេទរំឭកមេរៀនលើកក្រោយ៖ {0}", "zh": "复习完成！下次复习：{0}"}, "絵だけで思い出せたね！次の予定は {0} だよ": {"en": "You remembered from the picture only! Next is on {0}", "km": "អ្នកនឹកឃើញដោយមើលតែរូបភាព! កាលបរិច្ឆេទរំឭកមេរៀនលើកក្រោយ៖ {0}", "zh": "只看图片就想起来啦！下次复习：{0}"}, "カードを編集する": {"en": "Edit this card", "km": "កែសម្រួលកាតនេះ", "zh": "编辑这张卡片"}, "変更を保存": {"en": "Save changes", "km": "រក្សាទុកការកែប្រែ", "zh": "保存修改"}, "このカードを削除する？記録も消えるよ": {"en": "Delete this card? Its records will be deleted too", "km": "លុបកាតនេះឬ? កំណត់ត្រាក៏នឹងត្រូវលុបដែរ", "zh": "要删除这张卡片吗？学习记录也会被删除"}, "カードを削除したよ": {"en": "Deleted the card", "km": "បានលុបកាតហើយ", "zh": "已删除卡片"}, "絵を取り込んでね": {"en": "Please import a picture", "km": "សូមនាំចូលរូបភាព", "zh": "请导入图片"}, "全文を入れてね": {"en": "Please enter the full text", "km": "សូមបញ្ចូលអត្ថបទទាំងស្រុង", "zh": "请输入全文"}, "穴埋めの言葉を選んでね": {"en": "Please choose the fill-in words", "km": "សូមជ្រើសរើសពាក្យបំពេញចន្លោះ", "zh": "请选择填空的词语"}, "無題のカード": {"en": "Untitled card", "km": "កាតគ្មានចំណងជើង", "zh": "无标题卡片"}, "全文が変わったので、学習記録は最初からにしたよ": {"en": "The full text changed, so learning records start over", "km": "អត្ថបទទាំងស្រុងបានផ្លាស់ប្តូរ ដូច្នេះកំណត់ត្រាការសិក្សាត្រូវចាប់ផ្តើមពីដំបូងវិញ។", "zh": "全文已修改，学习记录已重置"}, "カードを直したよ！記録はそのまま残っているよ": {"en": "Card fixed! Your records stay as they are", "km": "បានកែសម្រួលកាតហើយ! កំណត់ត្រាការសិក្សានៅដដែល", "zh": "卡片修改成功！学习记录已保留"}, "カードを作ったよ！": {"en": "Made the card!", "km": "បានបង្កើតកាតហើយ!", "zh": "卡片做好啦！"}, "空行で段落を分けてね": {"en": "Separate paragraphs with blank lines", "km": "សូមទុកមួយបន្ទាត់ទទេរវាងកថាខណ្ឌ", "zh": "请用空行分隔段落"}, "{0} 枚のカードに分けたよ。絵とヒントは各カードで足してね": {"en": "Split into {0} cards. Add a picture and hint to each card", "km": "បានបែងចែកជាកាតចំនួន {0} សន្លឹកហើយ។ សូមបន្ថែមរូបភាព និងពាក្យគន្លឹះក្នុងកាតនីមួយៗ", "zh": "已拆分为 {0} 张卡片，请为每张卡片添加图片和提示"}, "パックの形式が違うみたい": {"en": "That pack format doesn't look right", "km": "ទម្រង់កញ្ចប់កាតប្រហែលជាមិនត្រឹមត្រូវទេ", "zh": "卡包格式好像不对"}, "取り込める新しいカードがなかったよ（重複か形式違い）": {"en": "No new cards to import (duplicates or wrong format)", "km": "គ្មានកាតថ្មីដែលអាចនាំចូលបានទេ (កាតស្ទួន ឬទម្រង់មិនត្រឹមត្រូវ)", "zh": "没有可导入的新卡片（卡片重复或格式不正确）"}, "取り込めるカードがなかったよ": {"en": "No cards to import", "km": "គ្មានកាតដែលអាចនាំចូលបានទេ", "zh": "没有可以导入的卡片"}, "{0} 枚のカードを取り込んだよ！": {"en": "Imported {0} cards!", "km": "បាននាំចូលកាត {0} សន្លឹកហើយ!", "zh": "导入了 {0} 张卡片！"}, "（{0} 枚は重複などで除いたよ）": {"en": "({0} were skipped as duplicates etc.)", "km": "(បានរំលងកាតចំនួន {0} សន្លឹក ដោយសារកាតស្ទួន ឬមូលហេតុផ្សេងទៀត)", "zh": "（因重复等原因跳过了 {0} 张卡片）"}, "ファイルを読めなかったよ": {"en": "Couldn't read the file", "km": "មិនអាចអានឯកសារបានទេ", "zh": "文件读取失败"}, "パックを書き出したよ。先生や友達に送ってね": {"en": "Exported the pack. Send it to your teacher or friend", "km": "បាននាំចេញកញ្ចប់កាតហើយ។ ផ្ញើទៅគ្រូ ឬមិត្តភក្តិ", "zh": "已导出卡包。发给老师或朋友吧"}, "送れたよ。説明文も一緒に送ると相手が迷わないよ": {"en": "Sent. Send the explanation too so they don't get lost", "km": "បានផ្ញើហើយ។ សូមផ្ញើសេចក្តីណែនាំទៅជាមួយ ដើម្បីឱ្យអ្នកទទួលដឹងពីរបៀបប្រើប្រាស់", "zh": "已发送。把说明也一起发过去，方便对方操作"}, "この端末では直接送れないので、ファイルを書き出したよ。テレグラムなどに添付して送ってね": {"en": "This device can't send directly, so I exported the file. Attach it in Telegram etc. and send it", "km": "ឧបករណ៍នេះមិនអាចផ្ញើដោយផ្ទាល់បានទេ ដូច្នេះបាននាំចេញឯកសាររួចហើយ។ សូមភ្ជាប់ឯកសារនេះ រួចផ្ញើតាម Telegram ឬកម្មវិធីផ្សេងទៀត។", "zh": "此设备不支持直接发送，文件已导出。请通过 Telegram 等应用以附件形式发送"}, "記憶絵カードを送るね。開き方はこの3つだよ。": {"en": "I'm sending you Memory Picture Cards. Here's how to open them in 3 steps.", "km": "ខ្ញុំផ្ញើកាតរូបភាពជំនួយការចងចាំឱ្យអ្នកណា។ អ្នកអាចបើកកាតតាម ៣ ជំហានខាងក្រោម៖", "zh": "我把图像记忆卡发给你啦！按下面3步就能打开："}, "1. ファイル（memory-cards-pack…）を軽く1回タップしてダウンロードしてね（長押ししないでね。開けないときはテレグラムで送り直すね）": {"en": "1. Tap the file (memory-cards-pack…) lightly once to download (don't long-press. If it won't open, I'll resend via Telegram)", "km": "1. ចុចលើឯកសារ (memory-cards-pack…) មួយដងដើម្បីទាញយក (កុំចុចឱ្យជាប់។ បើបើកមិនបាន ខ្ញុំនឹងផ្ញើឱ្យម្តងទៀតតាម Telegram)", "zh": "1. 轻点一下文件（memory-cards-pack…）下载（不要长按。打不开的话，我会用 Telegram 重发）"}, "2. https://kabochamon.com/games/memory-cards.html を開いてね（パスワードはSGIだよ）": {"en": "2. Open https://kabochamon.com/games/memory-cards.html (password is SGI)", "km": "2. បើក https://kabochamon.com/games/memory-cards.html (ពាក្យសម្ងាត់គឺ SGI)", "zh": "2. 打开 https://kabochamon.com/games/memory-cards.html（密码是 SGI）"}, "3. 「パックを取り込む」を押して、ダウンロードしたファイルを選んでね": {"en": "3. Tap \"Import a pack\" and choose the downloaded file", "km": "3. ចុច «នាំចូលកញ្ចប់កាត» ហើយជ្រើសរើសឯកសារដែលបានទាញយក", "zh": "3. 点击「导入卡包」，选择下载好的文件"}, "説明文をコピーしたよ。ファイルと一緒に送ってね": {"en": "Copied the explanation. Send it with the file", "km": "បានចម្លងសេចក្តីណែនាំហើយ។ ផ្ញើជាមួយឯកសារ", "zh": "已复制说明。和文件一起发过去吧"}, "バックアップを書き出したよ。大切に保管してね": {"en": "Exported the backup. Keep it safe", "km": "បាននាំចេញឯកសារបម្រុងទុកហើយ។ សូមរក្សាទុកឱ្យបានល្អ", "zh": "已导出备份。请妥善保管"}, "バックアップの形式が違うみたい": {"en": "That backup format doesn't look right", "km": "ទម្រង់ឯកសារបម្រុងទុកប្រហែលជាមិនត្រឹមត្រូវទេ", "zh": "备份格式好像不对"}, "今のカードと記録を、バックアップの内容で置き換える？": {"en": "Replace your current cards and records with the backup?", "km": "តើអ្នកចង់ជំនួសកាត និងកំណត់ត្រាបច្ចុប្បន្នដោយទិន្នន័យក្នុងឯកសារបម្រុងទុកដែរឬទេ?", "zh": "要用备份中的数据替换当前所有卡片和学习记录吗？"}, "{0} 枚のカードと記録を復元したよ": {"en": "Restored {0} cards and records", "km": "បានស្ដារកាតចំនួន {0} សន្លឹក និងកំណត់ត្រាការសិក្សាឡើងវិញហើយ", "zh": "已恢复 {0} 张卡片及其学习记录"}, "{0} 枚のカードパックを取り込む？": {"en": "Import a pack of {0} cards?", "km": "តើអ្នកចង់នាំចូលកញ្ចប់ដែលមានកាតចំនួន {0} សន្លឹកដែរឬទេ?", "zh": "要导入包含 {0} 张卡片的卡包吗？"}, "パックを読み込めなかったよ": {"en": "Couldn't load the pack", "km": "មិនអាចអានកញ្ចប់កាតបានទេ", "zh": "卡包读取失败"}, "URLが長すぎてQRにできなかったよ": {"en": "The URL is too long to make a QR code", "km": "URL វែងពេក មិនអាចបង្កើតកូដ QR បានទេ", "zh": "链接太长，没能生成二维码"}, "QR画像を保存したよ": {"en": "Saved the QR image", "km": "បានរក្សាទុករូបភាពកូដ QR ហើយ", "zh": "已保存二维码图片"}, "✓ コピーできたよ！AIに写真と一緒に貼ってね": {"en": "✓ Copied! Paste it into AI with your photo", "km": "✓ បានចម្លងហើយ! សូមបិទភ្ជាប់អត្ថបទដែលបានចម្លងទៅក្នុង AI ហើយផ្ញើជាមួយរូបថត", "zh": "✓ 复制成功！请将复制的内容粘贴到 AI 对话框，并附上照片一起发送"}, "プロンプトをコピーしたよ。AIに写真と一緒に貼ってね": {"en": "Copied the prompt. Paste it into AI with your photo", "km": "បានចម្លងសេចក្តីណែនាំសម្រាប់ AI ហើយ។ សូមបិទភ្ជាប់សេចក្តីណែនាំនេះទៅក្នុង AI ហើយផ្ញើជាមួយរូបថត", "zh": "提示词已复制。请粘贴到 AI 对话框，并附上照片一起发送"}, "下のプロンプトを全部選択したよ。長押しでコピーしてね": {"en": "Selected the whole prompt below. Long-press to copy", "km": "បានជ្រើសរើសសេចក្តីណែនាំសម្រាប់ AI ខាងក្រោមទាំងអស់ហើយ។ សូមចុចឱ្យជាប់ដើម្បីចម្លង", "zh": "已选中下方全部提示词，请长按复制"}, "自分で書くモードだよ。①誰が・何をしたか ②なぜ・どうなったか": {"en": "Write-it-myself mode. 1) Who did what 2) Why / what happened", "km": "របៀបសរសេរដោយខ្លួនឯង៖ ① អ្នកណាធ្វើអ្វី? ② ហេតុអ្វី? លទ្ធផលយ៉ាងណា?", "zh": "自己写摘要：① 谁做了什么？② 为什么？结果怎样？"}, "穴埋めモードだよ。AIの要約と候補を貼ると、選ぶボタンが出るよ": {"en": "Fill-in mode. Paste the AI summary and candidates, and choice buttons will appear", "km": "របៀបបំពេញចន្លោះ៖ បិទភ្ជាប់សេចក្តីសង្ខេប និងពាក្យសម្រាប់ជ្រើសរើសដែល AI បានបង្កើត នោះប៊ូតុងសម្រាប់ជ្រើសរើសពាក្យនឹងបង្ហាញឡើង", "zh": "填空模式：粘贴 AI 生成的摘要和备选词，即可显示选词按钮"}, "【{0}】に合う言葉は？": {"en": "Which word fits 【{0}】?", "km": "តើពាក្យណាសមនឹង 【{0}】?", "zh": "哪个词最适合填入【{0}】？"}, "できたね！これが自分の要約だよ。直したいところは書き換えてね": {"en": "Done! This is your summary. Rewrite any part you want to fix", "km": "ធ្វើបានហើយ! នេះជាសេចក្តីសង្ខេបរបស់អ្នក។ អ្នកអាចកែសម្រួលផ្នែកណាដែលចង់កែបាន", "zh": "完成啦！这就是你自己的摘要，想修改的地方可以直接编辑"}, "順序テストは、ヒントが3行以上あるカードでできるよ": {"en": "The order test works on cards with 3 or more hint lines", "km": "អ្នកអាចធ្វើតេស្តរៀបតាមលំដាប់ដោយប្រើកាតដែលមានពាក្យគន្លឹះយ៉ាងតិច ៣ បន្ទាត់", "zh": "有至少3行提示的卡片可以进行排序测试。"}, "穴埋めテストは、要約があるカードでできるよ": {"en": "The fill-in test works on cards with a summary", "km": "អ្នកអាចធ្វើតេស្តបំពេញចន្លោះលើកាតដែលមានសេចក្តីសង្ខេប", "zh": "有摘要的卡片可以进行填空测试。"}, "テストできるカードがまだないよ": {"en": "No cards for a test yet", "km": "មិនទាន់មានកាតសម្រាប់ធ្វើតេស្តទេ", "zh": "还没有可以测试的卡片"}, "テストおわり！": {"en": "Test finished!", "km": "តេស្តចប់ហើយ!", "zh": "测试结束！"}, "{0}問中 {1}問できたよ": {"en": "You got {1} out of {0}", "km": "អ្នកឆ្លើយត្រូវ {1} សំណួរ ក្នុងចំណោម {0} សំណួរ!", "zh": "共 {0} 道题，你答对了 {1} 道！"}, "{0} / {1} 問目": {"en": "Question {0} / {1}", "km": "សំណួរទី {0} / {1}", "zh": "第 {0} 题／共 {1} 题"}, "絵だけ見て、内容を思い出そう。思い出したら答えを見てね。": {"en": "Look at the picture only and remember. When you remember, look at the answer.", "km": "មើលតែរូបភាព ហើយព្យាយាមនឹកឃើញខ្លឹមសារ។ ពេលនឹកឃើញហើយ សូមមើលចម្លើយ។", "zh": "只看图片，试着回忆内容。想起来后，看看答案。"}, "答えを見る": {"en": "See the answer", "km": "មើលចម្លើយ", "zh": "看答案"}, "まだだった": {"en": "Not yet", "km": "មិនទាន់នឹកឃើញទេ", "zh": "还没想起来"}, "空欄に入る言葉はどれ？": {"en": "Which word goes in the blank?", "km": "តើពាក្យណាត្រូវដាក់ក្នុងចន្លោះទទេ?", "zh": "哪个词应该填入空格？"}, "⭕ 正解！": {"en": "⭕ Correct!", "km": "⭕ ត្រឹមត្រូវ!", "zh": "⭕ 答对了！"}, "答えは「{0}」だよ": {"en": "The answer is \"{0}\"", "km": "ចម្លើយគឺ «{0}»", "zh": "答案是「{0}」"}, "絵の順序に並べよう。正しい順番にタップしてね。": {"en": "Put them in picture order. Tap in the correct order.", "km": "តោះរៀបតាមលំដាប់ក្នុងរូបភាព! ចុចតាមលំដាប់ត្រឹមត្រូវ។", "zh": "请按照图片所示的顺序依次点击。"}, "⭕ 正解！順序が合ってるよ": {"en": "⭕ Correct! The order is right", "km": "⭕ ត្រឹមត្រូវ! លំដាប់ត្រឹមត្រូវហើយ", "zh": "⭕ 答对啦！顺序正确"}, "正しい順序は：{0}": {"en": "The correct order is: {0}", "km": "លំដាប់ត្រឹមត្រូវគឺ៖ {0}", "zh": "正确顺序是：{0}"}, "やり直す": {"en": "Try again", "km": "សាកល្បងម្តងទៀត", "zh": "再试一次"}, "（定着 {0}枚 / 絵だけで思い出せる {1}枚）": {"en": "(mastered {0} / picture-only {1})", "km": "(ចងចាំបានយូរ {0} សន្លឹក / នឹកឃើញដោយមើលតែរូបភាព {1} សន្លឹក)", "zh": "（已牢牢记住 {0} 张／仅凭图片就能回忆 {1} 张）"}, "保存できなかったよ。空き容量を確かめて、バックアップを取ってね": {"en": "Couldn't save. Please check your free space and make a backup.", "km": "មិនអាចរក្សាទុកបានទេ។ សូមពិនិត្យមើលទំហំទំនេរ ហើយធ្វើឯកសារបម្រុងទុក។", "zh": "保存失败。请检查剩余空间，并做一份备份。"}};
+function initialLang(){
+  const valid=l=>["ja","en","km","zh"].includes(l)?l:null;
+  try{return valid(new URLSearchParams(location.search).get("lang"))||valid(localStorage.getItem("memcards_lang"))||"ja";}
+  catch(e){return "ja";}
+}
+let CUR_LANG = initialLang();
 function tr(ja,...args){ let t = (CUR_LANG === "ja" ||!I18N[ja])? ja: (I18N[ja][CUR_LANG] || ja); args.forEach((a,i)=>{ t = t.split("{" + i + "}").join(a);}); return t;}
 function dyn(el, ja,...args){ el.dataset.ja = ja; el.dataset.args = JSON.stringify(args); el.textContent = tr(ja,...args);}
 function setLang(l){
+if(!["ja","en","km","zh"].includes(l))l="ja";
 CUR_LANG = l;
-localStorage.setItem("memcards_lang",l);
+try{localStorage.setItem("memcards_lang",l);}catch(e){}
 document.documentElement.lang = (l === "zh"? "zh-CN": l);
+document.title = tr("記憶絵カード");
 document.querySelectorAll("[data-ja]").forEach(el=>{
 const ja=el.getAttribute("data-ja");
 let args=[]; try{ args=JSON.parse(el.dataset.args||"[]");}catch(e){}
@@ -1265,7 +1409,7 @@ el.textContent=tr(ja,...args);
 document.querySelectorAll("[data-ja-ph]").forEach(el=>{ el.placeholder=tr(el.getAttribute("data-ja-ph"));});
 if(window.__memReady){ try{ renderHome(); renderKabo(); if(!$("viewStudy").classList.contains("hidden")) renderStage();}catch(e){}}
 }
-setLang(localStorage.getItem("memcards_lang")||"ja");
+setLang(CUR_LANG);
 
 /* ---------- カボチャモン：案内・成長・応援 ---------- */
 function renderKabo(){
