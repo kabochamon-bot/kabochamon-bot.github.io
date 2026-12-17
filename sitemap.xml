@@ -51,6 +51,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://kabochamon.com/games/ju-no-nakama.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://kabochamon.com/games/number-cards.html</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.7</priority>
@@ -58,6 +63,11 @@
   <url>
     <loc>https://kabochamon.com/games/face-masu.html</loc>
     <lastmod>2026-12-09</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kabochamon.com/games/soroban.html</loc>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

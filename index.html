@@ -1356,6 +1356,7 @@
   });
 
   function setLang(lang){
+    if (["ja", "en", "km", "zh"].indexOf(lang) < 0) { lang = "ja"; }
     document.documentElement.lang = (lang === "km") ? "km" : (lang === "en" ? "en" : (lang === "zh" ? "zh-CN" : "ja"));
     document.querySelectorAll("[data-i18n]").forEach(function(el){
       var key = el.getAttribute("data-i18n");
@@ -1369,13 +1370,37 @@
     var fsrc = FLY[lang] || FLY.ja;
     var ft = document.getElementById("flyerThumb"); if (ft) { ft.src = fsrc; }
     var ff = document.getElementById("flyerFull"); if (ff) { ff.src = fsrc; }
-    document.querySelectorAll('a[href^="games/"],a[href="zukan.html"]').forEach(function(a){var parts=a.getAttribute("href").split("?");var u=parts[0];var q=[];if(parts[1]){var md=new URLSearchParams(parts[1]).get("mode");if(md)q.push("mode="+md);}if(lang!=="ja")q.push("lang="+lang);a.href=u+(q.length?"?"+q.join("&"):"");});
+    /* Remember the chosen language across reloads. Same key as happy.html. */
+    try { localStorage.setItem("kabo-happy-lang", lang); } catch(e) {}
+    /* Update the lang parameter by base path, so links keep working after
+       repeated switching (zukan.html -> zukan.html?lang=en -> ?lang=km ...).
+       Other query parameters and any fragment are preserved. */
+    document.querySelectorAll("a[href]").forEach(function(a){
+      var href = a.getAttribute("href") || "";
+      var hashAt = href.indexOf("#");
+      var fragment = hashAt >= 0 ? href.slice(hashAt) : "";
+      var beforeHash = hashAt >= 0 ? href.slice(0, hashAt) : href;
+      var queryAt = beforeHash.indexOf("?");
+      var basePath = queryAt >= 0 ? beforeHash.slice(0, queryAt) : beforeHash;
+      var matchPath = basePath.replace(/^\.\//, "");
+      if (matchPath !== "zukan.html" && matchPath.indexOf("games/") !== 0) { return; }
+      var params = new URLSearchParams(queryAt >= 0 ? beforeHash.slice(queryAt + 1) : "");
+      if (lang === "ja") { params.delete("lang"); } else { params.set("lang", lang); }
+      var query = params.toString();
+      a.setAttribute("href", basePath + (query ? "?" + query : "") + fragment);
+    });
   }
   document.querySelectorAll(".langs button").forEach(function(b){
     b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
   });
+  /* Initial language: ?lang= first, then the saved choice, otherwise Japanese.
+     No browser-language auto-detection. */
   var qlang = new URLSearchParams(location.search).get("lang");
-  if (qlang && qlang !== "ja" && I18N[qlang]) { setLang(qlang); }
+  var savedLang = null;
+  try { savedLang = localStorage.getItem("kabo-happy-lang"); } catch(e) {}
+  if (["en", "km", "zh"].indexOf(qlang) >= 0) { setLang(qlang); }
+  else if (qlang === "ja") { try { localStorage.setItem("kabo-happy-lang", "ja"); } catch(e) {} }
+  else if (["en", "km", "zh"].indexOf(savedLang) >= 0) { setLang(savedLang); }
 
   /* ---- open the section when an anchor link is followed ---- */
   function openForHash(){
