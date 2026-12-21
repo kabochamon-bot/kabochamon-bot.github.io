@@ -97,6 +97,10 @@
   .cell .rare{position:absolute;top:6px;left:6px;background:#7b5cc9;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;}
   .setcomplete{margin:10px 0 4px;background:#ffefb0;border:2px solid #c9a227;border-radius:12px;padding:10px;font-size:14.5px;font-weight:800;color:#8a6d1f;text-align:center;}
   .complete-list{font-size:14px;font-weight:800;color:#8a6d1f;margin-top:8px;line-height:1.8;}
+.cell{transition:transform .45s;transform-style:preserve-3d;cursor:pointer;position:relative}
+.cell.flipping{transform:rotateY(180deg) scale(1.05)}
+.cell .stamp{position:absolute;right:6px;bottom:6px;font-size:26px;opacity:0;transform:scale(2) rotate(-20deg);pointer-events:none}
+.cell.flipping .stamp{opacity:1;transform:scale(1) rotate(-12deg);transition:all .3s .2s}
 </style>
 </head>
 <body>
@@ -420,7 +424,7 @@ function renderCollection(){
           +(set.retired&&n>0?'<span class="rare">★ '+T('rare')+'</span>':'')
           +(n>0?'<button class="minus" type="button">−1</button>':'');
         if(!set.retired){
-          cell.addEventListener('click',()=>{const cc=loadColl();const before=collTotals().total;cc[d.id]=(cc[d.id]||0)+1;saveColl(cc);renderCollection();const after=collTotals().total;const nt=titleFor(after);if(nt&&titleFor(before)!==nt)showAward(nt);updatePark();});
+          cell.innerHTML+='<span class="stamp">🎃</span>';cell.addEventListener('click',()=>{if(cell.classList.contains('flipping'))return;cell.classList.add('flipping');setTimeout(()=>{const cc=loadColl();const before=collTotals().total;cc[d.id]=(cc[d.id]||0)+1;saveColl(cc);renderCollection();const after=collTotals().total;const nt=titleFor(after);if(nt&&titleFor(before)!==nt)showAward(nt);updatePark();},480);});
         }
         const mm=cell.querySelector('.minus');
         if(mm)mm.addEventListener('click',ev=>{ev.stopPropagation();const cc=loadColl();if(cc[d.id]>0){cc[d.id]--;if(cc[d.id]===0)delete cc[d.id];saveColl(cc);renderCollection();updatePark();}});
