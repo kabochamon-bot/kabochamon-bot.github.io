@@ -98,9 +98,10 @@
   .setcomplete{margin:10px 0 4px;background:#ffefb0;border:2px solid #c9a227;border-radius:12px;padding:10px;font-size:14.5px;font-weight:800;color:#8a6d1f;text-align:center;}
   .complete-list{font-size:14px;font-weight:800;color:#8a6d1f;margin-top:8px;line-height:1.8;}
 .cell{transition:transform .45s;transform-style:preserve-3d;cursor:pointer;position:relative}
-.cell.flipping{transform:rotateY(180deg) scale(1.05)}
-.cell .stamp{position:absolute;right:6px;bottom:6px;font-size:26px;opacity:0;transform:scale(2) rotate(-20deg);pointer-events:none}
-.cell.flipping .stamp{opacity:1;transform:scale(1) rotate(-12deg);transition:all .3s .2s}
+.cell.flipping{animation:cellpop .48s ease both}
+@keyframes cellpop{0%{transform:scale(1)}35%{transform:rotateY(80deg) scale(1.14)}70%{transform:rotateY(160deg) scale(1.1) translateY(-6px)}100%{transform:rotateY(180deg) scale(1.05)}}
+.cell .stamp{position:absolute;left:calc(50% - 38px);top:calc(50% - 38px);width:76px;height:76px;line-height:76px;text-align:center;font-size:56px;background:rgba(255,255,255,.92);border:3px solid #ff9f1c;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transform:scale(2) rotate(-20deg);pointer-events:none;z-index:3}
+.cell.flipping .stamp{opacity:1;transform:scale(1) rotate(-12deg);transition:all .3s .15s}
 </style>
 </head>
 <body>
@@ -120,21 +121,14 @@
   <img class="face" src="assets/kabo-face.png" alt="Kabochamon">
   <h1 data-i18n="welcome">ようこそ！</h1>
   <p class="sub" data-i18n="sub">カボチャモンが待ってたよ！</p>
-  <div class="cert">
-    <h2 data-i18n="cert_h">感謝状</h2>
-    <p data-i18n="cert_p">カボチャモンの商品を手に取っていただき、ありがとうございます。カボチャモンは、2026年熊本地震で被災した熊本を応援するために、カンボジアの子どもたちといっしょに生まれました。あなたのお気持ちが、遠くの誰かの笑顔につながります。</p>
-    <p class="from" data-i18n="cert_from">カンボジアの子どもたちと、カボチャモンより<br>Sopheakmongkol Global Institute</p>
-    <p class="date" id="certDate"></p>
-  </div>
-  <div class="gift" id="gift">🎁 <span data-i18n="gift">ボーナススタンプをプレゼント！パスポートを見てね</span></div>
   <div class="langs">
     <button data-lang="ja" class="on">日本語</button><button data-lang="en">English</button><button data-lang="km">ខ្មែរ</button><button data-lang="zh">中文</button>
   </div>
 
   <div class="tiles">
+    <a class="tile" href="#play"><span class="ico">🎮</span><span class="lbl">PLAY</span></a>
     <a class="tile" href="#collection"><span class="ico">🎫</span><span class="lbl" data-i18n="tile_coll">コレクション</span></a>
     <a class="tile" href="#park"><span class="ico">㊙️</span><span class="lbl" data-i18n="tile_park">ひみつのパーク</span></a>
-    <a class="tile" href="#play"><span class="ico">🎮</span><span class="lbl">PLAY</span></a>
     <a class="tile" href="#watch"><span class="ico">🎬</span><span class="lbl">WATCH</span></a>
     <a class="tile" href="#read"><span class="ico">📖</span><span class="lbl">READ</span></a>
     <a class="tile" href="#listen"><span class="ico">🎵</span><span class="lbl">LISTEN</span></a>
@@ -142,6 +136,15 @@
     <a class="tile" href="#smile"><span class="ico">😊</span><span class="lbl">SMILE</span></a>
     <a class="tile" href="games/passport.html"><span class="ico">🛂</span><span class="lbl" data-i18n="tile_pass">パスポート</span></a>
   </div>
+
+  <section id="play"><h2>🎮 PLAY</h2>
+    <a class="btn" href="games/memory-easy.html"><span class="ico">🃏</span><span data-i18n="g_memory">メモリーゲーム（やさしい）</span></a>
+    <a class="btn" href="games/postcard-maker.html"><span class="ico">💌</span><span data-i18n="g_post">ポストカード作り</span></a>
+    <a class="btn" href="games/face-panel.html"><span class="ico">📸</span><span data-i18n="g_face">顔はめ写真</span></a>
+    <a class="btn" href="games/coloring.html"><span class="ico">🎨</span><span data-i18n="g_color">ぬりえ</span></a>
+    <a class="btn" href="games/spot-the-difference.html"><span class="ico">🔍</span><span data-i18n="g_spot">間違い探し</span></a>
+    <a class="btn" href="games/passport.html"><span class="ico">🎫</span><span data-i18n="g_pass">ワールドパスポート</span></a>
+  </section>
 
   <!-- My Collection -->
   <section id="collection" class="gold">
@@ -230,14 +233,14 @@
     </div>
   </section>
 
-  <section id="play"><h2>🎮 PLAY</h2>
-    <a class="btn" href="games/memory-easy.html"><span class="ico">🃏</span><span data-i18n="g_memory">メモリーゲーム（やさしい）</span></a>
-    <a class="btn" href="games/postcard-maker.html"><span class="ico">💌</span><span data-i18n="g_post">ポストカード作り</span></a>
-    <a class="btn" href="games/face-panel.html"><span class="ico">📸</span><span data-i18n="g_face">顔はめ写真</span></a>
-    <a class="btn" href="games/coloring.html"><span class="ico">🎨</span><span data-i18n="g_color">ぬりえ</span></a>
-    <a class="btn" href="games/spot-the-difference.html"><span class="ico">🔍</span><span data-i18n="g_spot">間違い探し</span></a>
-    <a class="btn" href="games/passport.html"><span class="ico">🎫</span><span data-i18n="g_pass">ワールドパスポート</span></a>
-  </section>
+
+  <div class="cert">
+    <h2 data-i18n="cert_h">感謝状</h2>
+    <p data-i18n="cert_p">カボチャモンの商品を手に取っていただき、ありがとうございます。カボチャモンは、2026年熊本地震で被災した熊本を応援するために、カンボジアの子どもたちといっしょに生まれました。あなたのお気持ちが、遠くの誰かの笑顔につながります。</p>
+    <p class="from" data-i18n="cert_from">カンボジアの子どもたちと、カボチャモンより<br>Sopheakmongkol Global Institute</p>
+    <p class="date" id="certDate"></p>
+  </div>
+  <div class="gift" id="gift">🎁 <span data-i18n="gift">ボーナススタンプをプレゼント！パスポートを見てね</span></div>
 
   <section id="watch"><h2>🎬 WATCH</h2>
     <a class="btn" href="https://youtu.be/ys191N10GXc" target="_blank" rel="noopener"><span class="ico">🌟</span><span data-i18n="v_birth">カボチャモンの誕生物語</span></a>
