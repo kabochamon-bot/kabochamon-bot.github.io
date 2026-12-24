@@ -330,7 +330,6 @@
           <a class="btn btn-primary" href="#stickers" data-i18n="cta_sticker">🎁 スタンプをもらう</a>
           <a class="btn btn-ghost" href="#goods" data-i18n="cta_goods">グッズを見る</a>
           <a class="btn btn-ghost" href="#world" data-i18n="cta_world">🎡 ワールドマップ</a>
-          <a class="btn btn-ghost" href="4koma.html" data-i18n="meet_4koma_btn">🎃 4コママンガを見る</a>
         </div>
       </div>
       <div class="hero-side">
@@ -1443,5 +1442,6 @@
 function kaboStamp(k){try{var s=JSON.parse(localStorage.getItem('kabo-passport')||'{}');if(!s[k]){s[k]=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(s));}}catch(e){}}
 try{var _ps=JSON.parse(localStorage.getItem('kabo-passport')||'{}');if(!_ps.welcome){_ps.welcome=new Date().toISOString().slice(0,10);localStorage.setItem('kabo-passport',JSON.stringify(_ps));}}catch(e){}
 </script>
+<script>document.querySelectorAll('#doors a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));if(t){const d=t.querySelector('details');if(d)d.open=true;}}));</script>
 </body>
 </html>
