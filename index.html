@@ -96,9 +96,9 @@
   .hero p.lead{color:var(--ink-soft);margin:0 0 18px;font-size:.98rem}
   .motto{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
   .motto span{
-    background:var(--green-soft);color:var(--green);font-weight:800;font-size:.85rem;
-    padding:7px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb, var(--green) 35%, transparent);
+    color:var(--green);font-weight:800;font-size:.95rem;letter-spacing:.04em;
   }
+  .motto span+span::before{content:"🌿 ";font-size:.8rem}
   .cta-row{display:flex;gap:10px;flex-wrap:wrap}
   .btn{
     display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;
@@ -342,6 +342,15 @@
     </div>
   </div>
 
+
+  <!-- 3 DOORS -->
+  <section id="doors"><div class="wrap">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0">
+      <a href="4koma.html" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎬</div><h2 data-i18n="door_story_h">物語・四コマ</h2><p data-i18n="door_story_p">毎日、新しい笑顔を。SNSもここ</p></a>
+      <a href="#academy" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎓</div><h2 data-i18n="door_learn_h">学ぶ・遊ぶ</h2><p data-i18n="door_learn_p">さんすう・ことば・ゲーム</p></a>
+      <a href="#goods" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎁</div><h2 data-i18n="door_goods_h">グッズ・応援</h2><p data-i18n="door_goods_p">ワールドチケットと商品</p></a>
+    </div>
+  </div></section>
 
   <!-- NEWS -->
   <section id="news">
@@ -1011,7 +1020,7 @@
   var I18N = {
     en: {
       nav_news:"News", news_h:"Latest News", news_sub:"New photos, videos and updates, newest first.", news_0:"The Birth of Kabochamon video is here!", news_1:"Six character videos are now in the plaza!", news_2:"Kabochamon World is open!", news_3:"Our Telegram stickers are out!", news_3_link:"Add the stickers", news_4:"Our official site is now kabochamon.com",news_5:"Kabochamon Cookies are now on the shelf at Chez Shige!", nav_story:"Story", nav_char:"Characters", nav_sticker:"Stickers", nav_goods:"Goods",
-      hero_h1a:"With the power of smiles,", hero_h1b:"from Cambodia to the world!",
+      door_story_h:"Story & Comics", door_story_p:"A new smile every day. SNS here too", door_learn_h:"Learn & Play", door_learn_p:"Maths, words and games", door_goods_h:"Goods & Support", door_goods_p:"World Ticket and products", hero_h1a:"With the power of smiles,", hero_h1b:"from Cambodia to the world!",
       hero_lead:"Kabochamon is a pumpkin bear created together with children at a school in Cambodia. He delivers smiles in support of everyone affected by the 2026 Kumamoto earthquake.",
       hero_note:"The original Kabochamon — his vine, leaf and leafy collar are his charms",
       cta_sticker:"🎁 Get stickers", cta_goods:"Explore our goods",
@@ -1072,7 +1081,7 @@
     },
     km: {
       nav_news:"ព័ត៌មានថ្មីៗ", news_h:"ព័ត៌មានថ្មីៗ", news_sub:"នៅទីនេះមានរូបថត វីដេអូ និងដំណឹងថ្មីៗ ដោយបង្ហាញអ្វីដែលថ្មីបំផុតមុនគេ។", news_0:"វីដេអូស្តីពីកំណើតរបស់កាបូឆាម៉ុន បានរួចរាល់ហើយ!", news_1:"វីដេអូតួអង្គចំនួន ៦ បានចេញផ្សាយនៅទីលានជួបជុំហើយ!", news_2:"ពិភពកាបូឆាម៉ុនបានបើកហើយ!", news_3:"ស្ទីកឃ័រ Telegram បានចេញផ្សាយហើយ!", news_3_link:"បន្ថែមស្ទីកឃ័រ", news_4:"គេហទំព័រផ្លូវការគឺ kabochamon.com ហើយ",news_5:"នំខូគីកាបូឆាម៉ុន មានលក់នៅហាង Chez Shige ហើយ!", nav_story:"រឿងរ៉ាវ", nav_char:"តួអង្គ", nav_sticker:"ស្ទីកឃ័រ", nav_goods:"ផលិតផល",
-      hero_h1a:"ដោយកម្លាំងនៃស្នាមញញឹម", hero_h1b:"ពីកម្ពុជាទៅកាន់ពិភពលោក!",
+      door_story_h:"រឿង និងកំប្លែង", door_story_p:"ស្នាមញញឹមថ្មីរាល់ថ្ងៃ។ SNS នៅទីនេះ", door_learn_h:"រៀន និងលេង", door_learn_p:"គណិត ពាក្យ និងហ្គេម", door_goods_h:"ផលិតផល និងការគាំទ្រ", door_goods_p:"សំបុត្រពិភពលោក និងផលិតផល", hero_h1a:"ដោយកម្លាំងនៃស្នាមញញឹម", hero_h1b:"ពីកម្ពុជាទៅកាន់ពិភពលោក!",
       hero_lead:"កាបូឆាម៉ុនជាតួអង្គខ្លាឃ្មុំល្ពៅ ដែលកើតចេញពីការច្នៃប្រឌិតរួមគ្នាជាមួយកុមារនៅសាលារៀនមួយក្នុងប្រទេសកម្ពុជា។ កាបូឆាម៉ុនបន្តនាំយកស្នាមញញឹមទៅជូនអ្នករងគ្រោះដោយសារការរញ្ជួយដីនៅគូម៉ាម៉ូតុក្នុងឆ្នាំ ២០២៦ ដើម្បីផ្តល់កម្លាំងចិត្តដល់ពួកគាត់។",
       hero_note:"រូបរាងដើមរបស់កាបូឆាម៉ុន — វល្លិ៍និងស្លឹកនៅលើក្បាល ព្រមទាំងកអាវស្លឹកឈើ ជាចំណុចដ៏គួរឱ្យស្រឡាញ់។",
       cta_sticker:"🎁 យកស្ទីកឃ័រ", cta_goods:"មើលផលិតផល",
@@ -1143,7 +1152,7 @@
         "nav_char": "角色",
         "nav_sticker": "聊天贴纸",
         "nav_goods": "周边商品",
-        "hero_h1a": "用笑容的力量，",
+        "door_story_h":"故事·四格漫画","door_story_p":"每天新的笑容，SNS也在这里","door_learn_h":"学习·玩耍","door_learn_p":"数学、词语和游戏","door_goods_h":"商品·应援","door_goods_p":"世界票和商品","hero_h1a": "用笑容的力量，",
         "hero_h1b": "从柬埔寨走向世界！",
         "hero_lead":"南瓜萌是一只由柬埔寨一所学校的孩子们共同参与创作的南瓜小熊。为了给2026年熊本地震中的受灾民众加油，南瓜萌一直在传递笑容。",
         "hero_note":"南瓜萌的基本形象——头顶的藤蔓与绿叶，还有叶子衣领，都是他的可爱之处。",
