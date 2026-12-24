@@ -1,15 +1,28 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kabochamon 4-Panel Comics</title>
-<style>body{font-family:sans-serif;background:#fff8ec;margin:0;padding:16px;text-align:center;color:#5b3a1a}img{width:100%;max-width:640px;border-radius:16px;margin:10px 0}.btn{display:inline-block;color:#fff;padding:14px 20px;border-radius:999px;text-decoration:none;margin:6px;font-weight:bold}.ig{background:#e1306c}.th{background:#000}.tt{background:#000}.fb{background:#1877f2}</style></head>
-<body><h1>🎃 Kabochamon 4-Panel Comics</h1><p>A new smile, every day!</p>
-<img src="assets/image_0.jpg" alt="A Pumpkin Smile">
-<img src="assets/image_1.jpg" alt="Cookies with a Promise">
-<img src="assets/image_2.jpg" alt="Friends Everywhere">
-<img src="assets/image_3.jpg" alt="To Be Continued Every Day">
-<p>See the latest every day!</p>
+<style>body{font-family:sans-serif;background:#fff8ec;margin:0;padding:16px;text-align:center;color:#5b3a1a}img{width:100%;max-width:640px;border-radius:16px;margin:10px 0}.btn{display:inline-block;color:#fff;padding:14px 20px;border-radius:999px;text-decoration:none;margin:6px;font-weight:bold}.ig{background:#e1306c}.th{background:#000}.tt{background:#000}.fb{background:#1877f2}.lang{margin:10px}.lang button{padding:8px 16px;border-radius:999px;border:2px solid #e07b2a;background:#fff;font-weight:bold;margin:3px;cursor:pointer}.lang button.on{background:#e07b2a;color:#fff}</style></head>
+<body>
+<div class="lang"><button data-l="ja">日本語</button><button data-l="en">EN</button><button data-l="km">ខ្មែរ</button><button data-l="zh">中文</button></div>
+<h1 id="t">🎃 Kabochamon 4-Panel Comics</h1><p id="s">A new smile, every day!</p>
+<p id="latest">See the latest every day!</p>
+<div>
 <a class="btn ig" href="https://www.instagram.com/kabochamon/">Instagram</a>
 <a class="btn th" href="https://www.threads.net/@kabochamon">Threads</a>
 <a class="btn tt" href="https://www.tiktok.com/@kabochamon">TikTok</a>
 <a class="btn fb" href="https://www.facebook.com/kabochamon">Facebook</a>
-<p><a href="index.html">Official Site</a> · <a href="happy.html">Happy</a></p>
-</body></html>
+</div>
+<img src="assets/image_0.jpg" alt="A Pumpkin Smile">
+<img src="assets/image_1.jpg" alt="Cookies with a Promise">
+<img src="assets/image_2.jpg" alt="Friends Everywhere">
+<img src="assets/image_3.jpg" alt="To Be Continued Every Day">
+<p><a href="index.html" id="site">Official Site</a> · <a href="happy.html" id="happy">Happy</a></p>
+<script>
+const T={
+ja:{t:"🎃 カボチャモン4コマ漫画",s:"毎日、新しい笑顔を！",latest:"最新情報を毎日チェック！",site:"公式サイト",happy:"ハッピー"},
+en:{t:"🎃 Kabochamon 4-Panel Comics",s:"A new smile, every day!",latest:"See the latest every day!",site:"Official Site",happy:"Happy"},
+km:{t:"🎃 រឿងកំប្លែង ៤ ផ្ទាំងរបស់ កាបូចាម៉ុន",s:"រាល់ថ្ងៃ ជាមួយស្នាមញញឹមថ្មីៗ!",latest:"តាមដានព័ត៌មានថ្មីៗជារៀងរាល់ថ្ងៃ!",site:"គេហទំព័រផ្លូវការ",happy:"Happy"},
+zh:{t:"🎃 南瓜萌四格漫画",s:"每天都有新的笑容！",latest:"每天查看最新动态！",site:"官方网站",happy:"Happy"}};
+function set(l){document.documentElement.lang=l;for(const k in T[l])document.getElementById(k).textContent=T[l][k];document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));try{localStorage.setItem('kabo-lang',l)}catch(e){}}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>set(b.dataset.l));
+set(localStorage.getItem('kabo-lang')||'en');
+</script></body></html>
