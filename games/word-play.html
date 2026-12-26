@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja" class="notranslate" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>🎃 カボチャモン単語あそび</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#FFF3E0;color:#333}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+h1{color:#E65100;text-align:center;font-size:26px;margin:8px 0}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 6px #0002}
+button{font-size:17px;padding:12px 16px;border-radius:12px;border:2px solid #FB8C00;background:#FFF8E1;cursor:pointer;min-height:52px}
+button.primary{background:#FB8C00;color:#fff;font-weight:bold}
+button:disabled{opacity:.45}
+select{font-size:17px;padding:10px;border-radius:10px;border:2px solid #1E88E5;width:100%}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.games button{min-height:76px;font-size:19px;font-weight:bold}
+.note{color:#666;font-size:14px}.msg{font-weight:bold;text-align:center;font-size:19px;margin:10px 0}
+.grid{display:grid;gap:6px;margin:10px 0}
+.cell{border:2px solid #FFB74D;border-radius:10px;padding:10px 4px;text-align:center;background:#FFFDE7;cursor:pointer;word-break:break-word;min-height:56px;display:flex;align-items:center;justify-content:center}
+.cell.hit{background:#C8E6C9;border-color:#43A047}
+.cell.open{background:#BBDEFB}.cell.done{background:#C8E6C9}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:30px;text-align:center;font-weight:bold;margin:12px 0;word-break:break-word}
+.hintpat{font-family:monospace;font-size:30px;text-align:center;font-weight:bold;letter-spacing:4px;margin:8px 0;color:#E65100;min-height:40px}
+a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
+
+.host{position:sticky;top:6px;z-index:50;display:flex;gap:10px;align-items:center;background:#FFF3E0;padding:6px 2px}
+.host img{width:56px;height:56px;object-fit:contain;flex:none}
+.host img.bounce{animation:bounce .5s}
+@keyframes bounce{0%{transform:translateY(0)}40%{transform:translateY(-10px) rotate(-3deg)}100%{transform:translateY(0)}}
+.bubble{position:relative;flex:1;background:#FFF8E1;border:3px solid #FB8C00;border-radius:16px;padding:8px 12px;box-shadow:0 2px 6px #0002}
+.bubble:before{content:"";position:absolute;left:-14px;top:20px;border:7px solid transparent;border-right-color:#FB8C00}
+.bubble .msg{margin:0;text-align:left;color:#E65100;font-size:17px}
+.bubble.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.jarWrap{display:flex;gap:12px;align-items:center;margin-top:12px}
+.jar{width:64px;height:76px;border:3px solid #8D6E63;border-top:10px solid #FB8C00;border-radius:8px 8px 18px 18px;background:#FFFDE7;position:relative;overflow:hidden;flex:none;text-align:center;font-size:20px;line-height:1.15;padding-top:8px}
+.jarFill{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,#FFCC80,#FFCC80 8px,#FFB74D 8px,#FFB74D 16px);opacity:.75}
+.jar span{position:relative;z-index:1}
+.stamps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.stampDot{width:38px;height:38px;border-radius:50%;border:2px dashed #FB8C00;display:flex;align-items:center;justify-content:center;background:#fff;font-size:20px}
+.stampDot.on{background:#FFE0B2;border-style:solid}
+.cell.back{background:radial-gradient(circle at 30% 30%,#FFCC80,#FB8C00 70%);color:#fff;font-size:30px;border-color:#E65100}
+.games button{border-color:#E65100;background:linear-gradient(#FFF8E1,#FFE0B2)}
+.caller{display:flex;gap:10px;align-items:center;justify-content:center}
+.caller img{width:72px;height:72px;object-fit:contain}
+.ws button{width:32px;height:32px;margin:1px;font-size:16px;font-weight:bold;border-radius:6px;border:1px solid #FFCC80;background:#fff}.ws button.sel{background:#BBDEFB}.ws button.found{background:#C8E6C9}.ws button.hint{background:#FFF59D;outline:3px solid #F9A825}.ws button.hint2{background:#FFCC80;outline:3px solid #E65100}.ws{font-family:monospace;font-size:20px;letter-spacing:2px;text-align:center;line-height:1.5;white-space:pre}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="word-cards.html">← 📖 単語カードに戻る</a>
+<h1>🎃 カボチャモン単語あそび</h1>
+<div class="host"><img id="kaboFace" src="../assets/kabo-face.png" alt="Kabochamon" onerror="this.style.display='none'"><div class="bubble" id="kaboBubble"><p class="msg" id="kaboMsg">いっしょにあそぼう！正解するとクッキーが集まるよ🍪</p></div></div>
+<div class="card" id="kaboCard">
+<div class="jarWrap"><div class="jar"><div class="jarFill" id="jarFill" style="height:0%"></div><span>🍪🍪<br>🍪</span></div><div><p class="note" id="cookieInfo"></p><p class="note" id="stampInfo"></p><div class="stamps" id="stampDots"></div></div></div>
+</div>
+<div class="card">
+<label><b>単語帳をえらぶ</b></label>
+<select id="deckSel"></select>
+<p class="note" id="deckInfo"></p>
+<div class="games">
+<button id="gBingo">🎯 ビンゴ</button>
+<button id="gMemory">🃏 神経衰弱</button>
+<button id="gSpeed">⚡ 早押しクイズ</button>
+<button id="gSearch">🔎 ワードサーチ</button>
+<button id="gListen">👂 聞いて選ぶ</button>
+<button id="gAnagram">🔤 文字並べ替え</button>
+<button id="gVanish">👻 消える単語</button>
+<button id="gTyping">⌨️ タイピング</button>
+</div>
+<p class="note" id="searchNote"></p>
+<p class="note" id="anagramNote"></p>
+</div>
+<div class="card" id="stage" style="display:none"></div>
+<p class="note">試作版です。単語は単語カードと同じ端末の中の単語帳を使います。</p>
+</div>
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var cards=[],decks=[],cur="";
+try{cards=JSON.parse(localStorage.getItem("kabo_word_cards")||"[]")}catch(e){cards=[]}
+try{decks=JSON.parse(localStorage.getItem("kabo_word_decks")||"[]")}catch(e){decks=[]}
+try{cur=localStorage.getItem("kabo_word_curdeck")||""}catch(e){}
+if(!decks.length){var seen={};cards.forEach(function(c){var d=c.deck||"わたしの単語";if(!seen[d]){seen[d]=1;decks.push(d)}})}
+if(!cards.length){cards=[["apple","りんご"],["book","本"],["friend","友だち"],["school","学校"],["smile","笑顔"],["cookie","クッキー"],["pumpkin","かぼちゃ"],["thank you","ありがとう"]].map(function(x){return{w:x[0],m:x[1],deck:"サンプル単語帳"}});decks=["サンプル単語帳"];cur="サンプル単語帳"}
+if(decks.indexOf(cur)<0)cur=decks[0]||"";
+var cookies=0;try{cookies=parseInt(localStorage.getItem("kabo_play_cookies")||"0")||0}catch(e){}
+function say(t){$("kaboMsg").textContent=t;var f=$("kaboFace");if(f){f.classList.remove("bounce");void f.offsetWidth;f.classList.add("bounce")}var b=$("kaboBubble");if(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
+var LINES={start:["よーし、はじめるよ！負けんばい！","いっしょにがんばろう！🎃","笑顔でいこう！Overcome!"],correct:["やったね！せいかい！🎃","すごいすごい！その調子！","笑顔がふえたね！🍪"],wrong:["だいじょうぶ、つぎがあるよ！負けんばい！","おしい！もう一度見てみよう","まちがいは宝物だよ🎃"],complete:["やったね！クッキーゲット🍪 負けんばい！","クリアだね！笑顔いっぱい！🎉","すごい！カボチャモンも大よろこび！🎃"]};
+function react(kind){var a=LINES[kind]||LINES.start;say(a[Math.floor(Math.random()*a.length)])}
+function cookie(n){cookies+=n;try{localStorage.setItem("kabo_play_cookies",String(cookies))}catch(e){}var jar=cookies>0?Math.floor((cookies-1)/10)+1:1,inJar=cookies>0?((cookies-1)%10)+1:0;$("cookieInfo").textContent="🍪 クッキー全部で"+cookies+"まい・びん"+jar+"個目（"+inJar+"/10まい"+(inJar===10?" 満タン！":"")+"）";$("jarFill").style.height=(inJar*10)+"%";if(n>0)react("complete")}
+function stamp(){var d=new Date(),key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),arr=[];try{arr=JSON.parse(localStorage.getItem("kabo_play_stamps")||"[]")}catch(e){}if(arr.indexOf(key)<0){arr.push(key);try{localStorage.setItem("kabo_play_stamps",JSON.stringify(arr))}catch(e){}}$("stampInfo").textContent="🎃 スタンプラリー："+arr.length+"日あそんだよ"+(arr.length>=7?" 🎉 7日達成！表彰状だね！":"（7日で表彰状）");var sd="";for(var i=0;i<7;i++)sd+='<div class="stampDot'+(i<Math.min(arr.length,7)?" on":"")+'">'+(i<Math.min(arr.length,7)?"🎃":"・")+"</div>";$("stampDots").innerHTML=sd}
+function speak(t){try{if(!window.speechSynthesis)return false;var u=new SpeechSynthesisUtterance(t);u.lang=/^[A-Za-z]/.test(t)?"en-US":"ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+function hintPattern(word,level){
+ var w=word.trim(),chars=w.split(""),out=chars.map(function(ch){return ch===" "?"␣": "_"});
+ var idx=[];chars.forEach(function(ch,i){if(ch!==" ")idx.push(i)});
+ if(!idx.length)return "";
+ if(level>=1)out[idx[0]]=chars[idx[0]];
+ if(level>=2&&idx.length>1)out[idx[idx.length-1]]=chars[idx[idx.length-1]];
+ if(level>=3&&idx.length>2){var mid=idx[Math.floor(idx.length/2)];out[mid]=chars[mid];
+   if(idx.length>=6){var mid2=idx[Math.floor(idx.length/2)-1];out[mid2]=chars[mid2]}}
+ return out.join(" ");
+}
+function hintLabel(level){return level<=0?"💡 ヒント（頭の文字）":level===1?"💡 ヒント（最後の文字）":level===2?"💡 ヒント（真ん中の文字）":"💡 ヒントはここまで"}
+function deckCards(){return cards.filter(function(c){return (c.deck||decks[0]||"")===cur&&c.w&&c.m})}
+function isLatinDeck(){var cs=deckCards();if(!cs.length)return false;var ok=0;cs.forEach(function(c){if(/^[A-Za-z][A-Za-z '\-]*$/.test(c.w.trim()))ok++});return ok>=Math.ceil(cs.length*0.7)}
+function refresh(){
+ var sel=$("deckSel");sel.innerHTML=decks.map(function(d){return '<option'+(d===cur?' selected':'')+'>'+esc(d)+'</option>'}).join("");
+ var n=deckCards().length;
+ $("deckInfo").textContent=n+"単語"+(n<4?"（あそぶには4単語以上あると楽しいよ）":"");
+ var latin=isLatinDeck();
+ $("gSearch").disabled=!latin;
+ $("searchNote").textContent=latin?"":"🔎 ワードサーチ：この言語には対応していません";
+ $("gAnagram").disabled=!latin;
+ $("anagramNote").textContent=latin?"":"🔤 文字並べ替え：この言語には対応していません";
+}
+$("deckSel").addEventListener("change",function(){cur=this.value;try{localStorage.setItem("kabo_word_curdeck",cur)}catch(e){}refresh();$("stage").style.display="none"});
+function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;s.scrollIntoView({behavior:"smooth"})}
+$("gBingo").onclick=function(){react("start");
+ var cs=shuffle(deckCards());if(cs.length<4){stage('<p class="msg">単語が足りないよ（4つ以上）</p>');return}
+ var size=cs.length>=9?3:2, cells=cs.slice(0,size*size), callOrder=shuffle(cells), idx=-1, hits=0;
+ stage('<h2>🎯 ビンゴ</h2><p class="note">カボチャモンが単語を読み上げるよ。意味のマスをタップ！</p><div class="caller"><img src="../assets/kabo-face.png" alt="Kabochamon" onerror="this.style.display=\'none\'"><div class="big" id="call">？</div></div><button class="primary" id="nextCall" style="width:100%">つぎの単語</button><div class="grid" id="bgrid" style="grid-template-columns:repeat('+size+',1fr)"></div><p class="msg" id="bmsg"></p>');
+ var g=$("bgrid");
+ cells.forEach(function(c){var d=document.createElement("div");d.className="cell";d.textContent=c.m;d.onclick=function(){if(idx>=0&&c===callOrder[idx]&&!d.classList.contains("hit")){d.classList.add("hit");hits++;react("correct");if(hits===cells.length){$("bmsg").textContent="🎉 ビンゴ！全部そろったね！";cookie(3);stamp()}}};g.appendChild(d)});
+ $("nextCall").onclick=function(){if(idx<callOrder.length-1){idx++;$("call").textContent=callOrder[idx].w;say("つぎは「"+callOrder[idx].w+"」だよ！🎃")}else $("call").textContent="おわり！🎉"};
+};
+$("gMemory").onclick=function(){react("start");
+ var cs=shuffle(deckCards()).slice(0,6);if(cs.length<3){stage('<p class="msg">単語が足りないよ（3つ以上）</p>');return}
+ var tiles=shuffle(cs.map(function(c,i){return{t:c.w,k:i}}).concat(cs.map(function(c,i){return{t:c.m,k:i}})));
+ var open=[],done=0,moves=0;
+ stage('<h2>🃏 神経衰弱</h2><p class="note">単語と意味のペアを探してね</p><div class="grid" id="mgrid" style="grid-template-columns:repeat(3,1fr)"></div><p class="msg" id="mmsg"></p>');
+ var g=$("mgrid");
+ tiles.forEach(function(tile){var d=document.createElement("div");d.className="cell back";d.textContent="🎃";d.onclick=function(){
+   if(d.classList.contains("done")||open.indexOf(d)>=0||open.length>=2)return;
+   d.textContent=tile.t;d.classList.remove("back");d.classList.add("open");open.push(d);d._k=tile.k;
+   if(open.length===2){moves++;var a=open[0],b=open[1];
+     if(a._k===b._k){react("correct");a.classList.add("done");b.classList.add("done");done++;open=[];if(done===cs.length){$("mmsg").textContent="🎉 全部そろった！"+moves+"回でクリア！";cookie(3);stamp()}}
+     else{react("wrong");setTimeout(function(){a.textContent="🎃";b.textContent="🎃";a.classList.remove("open");b.classList.remove("open");a.classList.add("back");b.classList.add("back");open=[]},800)}
+   }};g.appendChild(d)});
+};
+$("gSpeed").onclick=function(){react("start");
+ var cs=deckCards();if(cs.length<4){stage('<p class="msg">単語が足りないよ（4つ以上）</p>');return}
+ var score=0,round=0,total=Math.min(10,cs.length),start=Date.now(),order=shuffle(cs);
+ function ask(){
+   if(round>=total){var sec=Math.round((Date.now()-start)/1000);stage('<h2>⚡ 早押しクイズ</h2><p class="msg">🎉 '+score+" / "+total+" 問正解！ "+sec+"秒</p>");cookie(score);stamp();return}
+   var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+   stage('<h2>⚡ 早押しクイズ '+(round+1)+"/"+total+'</h2><p class="note">意味に合う単語はどれ？</p><div class="big">'+esc(c.m)+'</div><div class="choices" id="opts"></div><p class="msg" id="smsg"></p>');
+   opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.w;b.onclick=function(){if(o===c){score++;react("correct");$("smsg").textContent="⭕ せいかい！"}else{react("wrong");$("smsg").textContent="❌ こたえは "+c.w};round++;setTimeout(ask,700)};$("opts").appendChild(b)});
+ }
+ ask();
+};
+$("gSearch").onclick=function(){react("start");
+ var cs=deckCards().filter(function(c){return /^[A-Za-z]+$/.test(c.w.trim())&&c.w.trim().length>=3&&c.w.trim().length<=8});
+ if(cs.length<3){stage('<p class="msg">この言語には対応していません</p>');return}
+ var words=shuffle(cs).slice(0,5).map(function(c){return c.w.trim().toUpperCase()});
+ var N=10,grid=[],placed={};for(var i=0;i<N;i++){grid.push(new Array(N).fill(""))}
+ words.forEach(function(w){
+   for(var tries=0;tries<100;tries++){
+     var horiz=Math.random()<0.5,r=Math.floor(Math.random()*N),col=Math.floor(Math.random()*N);
+     if(horiz&&col+w.length>N)continue;if(!horiz&&r+w.length>N)continue;
+     var ok=true;for(var k=0;k<w.length;k++){var cell=horiz?grid[r][col+k]:grid[r+k][col];if(cell&&cell!==w[k])ok=false}
+     if(!ok)continue;
+     for(var k2=0;k2<w.length;k2++){if(horiz)grid[r][col+k2]=w[k2];else grid[r+k2][col]=w[k2]}placed[w]={r:r,c:col,h:horiz};
+     break;
+   }
+ });
+ var letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ for(var i2=0;i2<N;i2++)for(var j2=0;j2<N;j2++)if(!grid[i2][j2])grid[i2][j2]=letters[Math.floor(Math.random()*26)];
+ var found={},first=null,hintWord=null,hintLevel=0;
+ function draw(){var list=words.map(function(w){return (found[w]?"✅ ":"⬜ ")+esc(w)}).join("　");
+  var cells="";for(var r2=0;r2<N;r2++){for(var c2=0;c2<N;c2++){var cls="";for(var w2 in found){var pl=placed[w2];if(pl&&((pl.h&&pl.r===r2&&c2>=pl.c&&c2<pl.c+w2.length)||(!pl.h&&pl.c===c2&&r2>=pl.r&&r2<pl.r+w2.length)))cls="found"}if(hintWord&&placed[hintWord]&&hintLevel>=1){var hp=placed[hintWord];if(hp.r===r2&&hp.c===c2)cls="hint";if(hintLevel>=2){var her=hp.h?hp.r:hp.r+hintWord.length-1,hec=hp.h?hp.c+hintWord.length-1:hp.c;if(her===r2&&hec===c2)cls="hint2"}}if(first&&first.r===r2&&first.c===c2)cls="sel";cells+='<button data-r="'+r2+'" data-c="'+c2+'" class="'+cls+'">'+grid[r2][c2]+'</button>'}cells+="<br>"}
+  stage('<h2>🔎 ワードサーチ</h2><p class="note">遊び方：下の単語が、文字の中に横か縦に隠れているよ。見つけたら、<b>最初の文字をタップして、次に最後の文字をタップ</b>してね。</p><p class="note">'+list+'</p><div class="ws">'+cells+'</div><button id="whint" style="width:100%">💡 ヒント</button><p class="msg" id="wmsg"></p>');
+  $("whint").onclick=function(){
+   var rest=words.filter(function(w){return !found[w]&&placed[w]});
+   if(!rest.length){$("wmsg").textContent="全部見つけたよ！🎉";return}
+   if(!hintWord||found[hintWord]||hintLevel>=2){
+     var start=hintWord?rest.indexOf(hintWord):-1;
+     hintWord=rest[(start+1)%rest.length];hintLevel=1;
+     draw();$("wmsg").textContent="💡 「"+hintWord+"」の頭の文字は、黄色の所だよ";
+   }else{
+     hintLevel=2;var pl=placed[hintWord];
+     draw();$("wmsg").textContent="💡 「"+hintWord+"」は"+(pl.h?"横":"縦")+"に"+hintWord.length+"文字。最後の文字はオレンジの所だよ";
+   }
+  };
+  document.querySelectorAll(".ws button").forEach(function(b){b.onclick=function(){var r3=+b.getAttribute("data-r"),c3=+b.getAttribute("data-c");
+   if(!first){first={r:r3,c:c3};draw();$("wmsg").textContent="最初の文字を選んだよ。最後の文字をタップしてね";return}
+   var hit=null;words.forEach(function(w3){var pl=placed[w3];if(!pl||found[w3])return;var er=pl.h?pl.r:pl.r+w3.length-1,ec=pl.h?pl.c+w3.length-1:pl.c;if((first.r===pl.r&&first.c===pl.c&&r3===er&&c3===ec)||(first.r===er&&first.c===ec&&r3===pl.r&&c3===pl.c))hit=w3});
+   first=null;if(hit){react("correct");found[hit]=1;if(hintWord===hit){hintWord=null;hintLevel=0}draw();var n=Object.keys(found).length;$("wmsg").textContent=n>=words.length?"🎉 全部見つけた！":"⭕ "+hit+" を見つけた！（"+n+"/"+words.length+"）";if(n>=words.length){cookie(words.length);stamp()}}else{react("wrong");draw();$("wmsg").textContent="ちがうみたい。もう一度、最初の文字からタップしてね"}}});}
+ draw();
+};
+$("gListen").onclick=function(){react("start");
+ var cs=deckCards();if(cs.length<4){stage('<p class="msg">単語が足りないよ（4つ以上）</p>');return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
+ function ask(){if(round>=total){stage('<h2>👂 聞いて選ぶ</h2><p class="msg">🎉 '+score+" / "+total+" 問正解！</p>");cookie(score);stamp();return}
+  var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+  stage('<h2>👂 聞いて選ぶ '+(round+1)+"/"+total+'</h2><button class="primary" id="hear" style="width:100%">🔊 聞く</button><div class="choices" id="opts" style="margin-top:10px"></div><p class="msg" id="lmsg"></p>');
+  $("hear").onclick=function(){if(!speak(c.w))$("lmsg").textContent="この端末では音声が出ないみたい。単語は「"+c.w+"」だよ"};
+  speak(c.w);
+  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(o===c){score++;react("correct");$("lmsg").textContent="⭕ せいかい！"}else{react("wrong");$("lmsg").textContent="❌ こたえは "+c.m};round++;setTimeout(ask,800)};$("opts").appendChild(b)});}
+ ask();
+};
+$("gAnagram").onclick=function(){react("start");
+ var cs=deckCards().filter(function(c){return /^[A-Za-z][A-Za-z ]*$/.test(c.w.trim())&&c.w.replace(/ /g,"").trim().length>=3});
+ if(cs.length<1){stage('<p class="msg">この言語には対応していません</p>');return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
+ function ask(){if(round>=total){stage('<h2>🔤 文字並べ替え</h2><p class="msg">🎉 '+score+" / "+total+" 問正解！</p>");cookie(score);stamp();return}
+  var c=order[round],target=c.w.trim().toLowerCase(),letters=shuffle(target.replace(/ /g,"").split("")),picked=[];
+  function pickedText(){var out="",pi=0;target.split("").forEach(function(ch){if(ch===" ")out+=" ␣ ";else if(pi<picked.length)out+=picked[pi++]});return out||"＿"}
+  var ahint=0;
+  stage('<h2>🔤 文字並べ替え '+(round+1)+"/"+total+'</h2><p class="note">意味：<b>'+esc(c.m)+'</b></p><div class="big" id="picked">＿</div><div class="hintpat" id="apat"></div><div class="choices" id="letters"></div><button id="ahint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="amsg"></p>');
+  $("ahint").onclick=function(){if(ahint>=3)return;ahint++;$("apat").textContent=hintPattern(c.w.trim().toLowerCase(),ahint);this.textContent=hintLabel(ahint);if(ahint>=3)this.disabled=true};
+  if(target.indexOf(" ")>=0)$("picked").textContent=pickedText();
+  letters.forEach(function(ch){var b=document.createElement("button");b.textContent=ch;b.onclick=function(){b.disabled=true;picked.push(ch);$("picked").textContent=pickedText();
+    if(picked.length===letters.length){round++;if(picked.join("")===target.replace(/ /g,"")){score++;react("correct");$("amsg").textContent="⭕ せいかい！";setTimeout(ask,900)}else{react("wrong");$("amsg").innerHTML="❌ こたえは <b>"+esc(c.w)+"</b> だよ。よく見てね<br><button class=\"primary\" id=\"anext\">つぎへ ▶</button>";$("anext").onclick=ask}}};$("letters").appendChild(b)});}
+ ask();
+};
+$("gVanish").onclick=function(){react("start");
+ var cs=deckCards();if(cs.length<4){stage('<p class="msg">単語が足りないよ（4つ以上）</p>');return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
+ function ask(){if(round>=total){stage('<h2>👻 消える単語</h2><p class="msg">🎉 '+score+" / "+total+" 問正解！</p>");cookie(score);stamp();return}
+  var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+  stage('<h2>👻 消える単語 '+(round+1)+"/"+total+'</h2><p class="note">消える前に読んで、意味を選んでね</p><div class="big" id="vword">'+esc(c.w)+'</div><div class="choices" id="opts"></div><p class="msg" id="vmsg"></p>');
+  setTimeout(function(){var el=$("vword");if(el)el.textContent="👻 ・・・"},2500);
+  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(o===c){score++;react("correct");$("vmsg").textContent="⭕ せいかい！"}else{react("wrong");$("vmsg").textContent="❌ こたえは "+c.m};round++;setTimeout(ask,800)};$("opts").appendChild(b)});}
+ ask();
+};
+$("gTyping").onclick=function(){react("start");
+ var cs=deckCards();if(cs.length<1){stage('<p class="msg">単語が足りないよ</p>');return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
+ function ask(){if(round>=total){stage('<h2>⌨️ タイピング</h2><p class="msg">🎉 '+score+" / "+total+" 問正解！</p>");cookie(score);stamp();return}
+  var c=order[round];
+  var thint=0;
+  stage('<h2>⌨️ タイピング '+(round+1)+"/"+total+'</h2><p class="note">意味に合う単語を打ってね'+(c.w.trim().indexOf(" ")>=0?"（␣ はスペース。入れなくても大丈夫だよ）":"")+'</p><div class="big">'+esc(c.m)+'</div><div class="hintpat" id="tpat"></div><input id="tin" style="width:100%;font-size:22px;padding:12px;border-radius:10px;border:2px solid #FB8C00" autocomplete="off"><button class="primary" id="tgo" style="width:100%;margin-top:10px">こたえる</button><button id="thint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="tmsg"></p>');
+  $("thint").onclick=function(){if(thint>=3)return;thint++;$("tpat").textContent=hintPattern(c.w,thint);this.textContent=hintLabel(thint);if(thint>=3)this.disabled=true;$("tin").focus()};
+  $("tin").focus();
+  $("tgo").onclick=function(){var v=$("tin").value.toLowerCase().replace(/\s+/g,"");round++;if(v===c.w.toLowerCase().replace(/\s+/g,"")){score++;react("correct");$("tmsg").textContent="⭕ せいかい！";setTimeout(ask,900)}else{react("wrong");$("tmsg").innerHTML="❌ こたえは <b>"+esc(c.w)+"</b> だよ。よく見てね<br><button class=\"primary\" id=\"tnext\">つぎへ ▶</button>";$("tnext").onclick=ask}};}
+ ask();
+};
+
+cookie(0);stamp();
+refresh();
+</script>
+</body>
+</html>
