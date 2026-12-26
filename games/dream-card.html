@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja" class="notranslate" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<title>秘密の夢｜カボチャモン</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#fff3d6,#ffe3b3);color:#4a2c14;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+header{text-align:center;padding:10px 0 4px}
+header img{width:72px;height:72px;object-fit:contain}
+h1{margin:4px 0 2px;font-size:30px;letter-spacing:.08em}
+.sub{color:#8a5a2b;font-size:14px;margin:0;line-height:1.7}
+.card{background:#fffdf7;border:2px solid #f2b25c;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(180,100,20,.15)}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
+input[type=text],input[type=date],input[type=password],textarea{width:100%;padding:12px;border:2px solid #f0c48a;border-radius:12px;font-size:16px;background:#fff;color:#4a2c14}
+textarea{min-height:72px;resize:vertical}
+button{font-size:16px;font-weight:700;border:none;border-radius:999px;padding:13px 20px;cursor:pointer}
+.btn-main{background:linear-gradient(180deg,#ff9d2e,#f57c00);color:#fff;width:100%;margin-top:16px;box-shadow:0 3px 8px rgba(245,124,0,.35)}
+.btn-sub{background:#fff;border:2px solid #f2b25c;color:#b45f06}
+.btn-small{padding:8px 14px;font-size:14px}
+.note{font-size:13px;color:#8a5a2b;line-height:1.6}
+.msg{min-height:22px;color:#c62828;font-weight:700;text-align:center;margin-top:8px}
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dream{overflow:hidden;padding:0}
+.dream img.photo{width:100%;max-height:300px;object-fit:cover;display:block}
+.dream .body{padding:16px}
+.count{display:inline-block;background:#fff0d6;border:2px solid #ffb74d;color:#e65100;font-weight:800;border-radius:999px;padding:5px 14px;font-size:17px}
+.count.today{background:#e8f5e9;border-color:#66bb6a;color:#2e7d32}
+.count.past{background:#f3e5f5;border-color:#ba68c8;color:#6a1b9a}
+.goal{font-size:22px;font-weight:800;margin:10px 0 4px;line-height:1.4}
+.date{color:#8a5a2b;font-size:14px}
+.action{background:#fff8ec;border-left:5px solid #ffb74d;border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.7;white-space:pre-wrap}
+.action b{color:#e65100}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.preview{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:8px;display:none}
+.empty{text-align:center;line-height:1.8}
+.lockface{font-size:54px;text-align:center}
+.lockedcard{text-align:center;padding:28px 16px}
+.lockedcard p{font-weight:700;line-height:1.8}
+.lockchoice{display:flex;gap:10px;align-items:flex-start;background:#fff8ec;border:2px solid #f0c48a;border-radius:14px;padding:12px;margin-top:16px;cursor:pointer}
+.lockchoice input{width:22px;height:22px;margin-top:2px;flex:none}
+.lockchoice span{line-height:1.6}
+.lockchoice small{display:block;color:#8a5a2b;font-weight:400}
+.badge{display:inline-block;background:#ede7f6;border:2px solid #b39ddb;color:#4527a0;font-weight:800;border-radius:999px;padding:5px 12px;font-size:14px;margin-left:6px}
+.modalbg{position:fixed;inset:0;background:rgba(60,30,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal{background:#fffdf7;border-radius:20px;padding:20px;width:100%;max-width:420px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+footer{text-align:center;color:#a9743a;font-size:13px;margin-top:24px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="../assets/kabo-face.png" alt="" onerror="this.style.display='none'">
+<h1>🔒 秘密の夢</h1>
+<p class="sub">夢は、毎日見るから近づくよ。負けんばい！<br>見られても良い夢はそのまま、人に見せたくない夢だけ鍵をかけられるよ。</p>
+</header>
+
+<main id="mainView">
+<div class="topbar">
+<strong id="countLabel"></strong>
+<span id="pwButtons"></span>
+</div>
+
+<section class="card" id="formCard">
+<h2 id="formTitle" style="margin:0">✨ 新しい夢カード</h2>
+<label>🎯 目標</label>
+<input type="text" id="goal" placeholder="例：試験に合格する">
+<label>📅 日時（その日）</label>
+<input type="date" id="date">
+<label>🌱 その為に自分は何をする</label>
+<textarea id="action" placeholder="例：毎日、1時間、家で勉強する。"></textarea>
+<label>🖼️ 画像（成功のイメージ・写真でもOK）</label>
+<input type="file" id="photo" accept="image/*" onchange="onPhoto(this)">
+<img id="preview" class="preview" alt="">
+<div class="row" id="photoRow" style="display:none">
+<button class="btn-sub btn-small" onclick="clearPhoto()">画像を消す</button>
+</div>
+
+<label class="lockchoice" for="lockCheck">
+<input type="checkbox" id="lockCheck" onchange="onLockChoice()">
+<span>🔒 この夢はパスワードで隠す
+<small>入れても入れなくても良いよ。例えば試験合格はそのまま、◯◯さんへの夢は隠す、みたいに選べるよ。</small></span>
+</label>
+
+<div id="pwSetup" class="hidden">
+<p class="note" style="font-weight:700;color:#b45f06">はじめて鍵をかける時だけ、自分のパスワードを決めてね。次からは同じパスワードを使うよ。</p>
+<label>パスワード</label>
+<input type="password" id="newPw" autocomplete="new-password" placeholder="自分だけが知っている言葉">
+<label>もう一度</label>
+<input type="password" id="newPw2" autocomplete="new-password" placeholder="同じパスワード">
+</div>
+
+<button class="btn-main" id="saveBtn" onclick="saveCard()">夢カードを作る</button>
+<button class="btn-sub hidden" id="cancelBtn" style="width:100%;margin-top:8px" onclick="cancelEdit()">編集をやめる</button>
+<div class="msg" id="formMsg"></div>
+<p class="note">※ パスワードは簡単な鍵だよ。強いセキュリティではないので、大切な秘密や個人情報は入れないでね。忘れると開けられないよ。<br>夢も画像も、この端末の中だけに保存されるよ。サーバーには送られないよ。</p>
+</section>
+
+<div id="list"></div>
+
+<footer>🎃 カボチャモン「秘密の夢」試作<br>夢はこの端末の中だけ。ブラウザのデータを消すと夢も消えるよ。</footer>
+</main>
+</div>
+
+<div id="unlockModal" class="modalbg hidden">
+<div class="modal">
+<div class="lockface">🔒</div>
+<p style="text-align:center;font-weight:700">秘密の夢だよ。パスワードを入れてね</p>
+<label>パスワード</label>
+<input type="password" id="unlockPw" autocomplete="current-password" placeholder="パスワード" onkeydown="if(event.key==='Enter')confirmUnlock()">
+<div class="msg" id="unlockMsg"></div>
+<button class="btn-main" onclick="confirmUnlock()">🔓 開く</button>
+<button class="btn-sub" style="width:100%;margin-top:8px" onclick="closeUnlock()">やめる</button>
+</div>
+</div>
+
+<script>
+var PW_KEY="kabo_dream_pw", CARDS_KEY="kabo_dream_cards";
+var cards=[], editingId=null, photoData="", unlocked={}, unlockingId=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hashPw(pw){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode("kabo-dream:"+pw)).then(function(buf){
+      return "s256:"+Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+    }).catch(function(){return simpleHash(pw)});
+  }
+  return Promise.resolve(simpleHash(pw));
+}
+function simpleHash(pw){var h=5381,s="kabo-dream:"+pw;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0}return "simple:"+h.toString(16)}
+function hasPassword(){return !!localStorage.getItem(PW_KEY)}
+function onLockChoice(){
+  // パスワード未設定で初めて鍵をかける時だけ、設定欄を出す
+  $("pwSetup").classList.toggle("hidden",!($("lockCheck").checked&&!hasPassword()));
+}
+function renderPwButtons(){
+  if(!hasPassword()){$("pwButtons").innerHTML="";return}
+  $("pwButtons").innerHTML='<button class="btn-sub btn-small" onclick="changePassword()">パスワード変更</button> '
+    +'<button class="btn-sub btn-small" onclick="lockAll()">🔒 全部隠す</button>';
+}
+function lockAll(){unlocked={};render();window.scrollTo(0,0)}
+function relockCard(id){delete unlocked[id];render()}
+function changePassword(){
+  var cur=prompt("今のパスワードを入れてね");if(cur===null)return;
+  hashPw(cur).then(function(h){
+    if(h!==localStorage.getItem(PW_KEY)){alert("パスワードが違うよ");return}
+    var a=prompt("新しいパスワードを入れてね");if(a===null)return;
+    if(!a){alert("パスワードが空だよ");return}
+    var b=prompt("もう一度、同じパスワードを入れてね");
+    if(a!==b){alert("2つのパスワードが違うよ");return}
+    hashPw(a).then(function(h2){localStorage.setItem(PW_KEY,h2);alert("パスワードを変えたよ 🎃")});
+  });
+}
+function openUnlock(id){
+  unlockingId=id;$("unlockPw").value="";$("unlockMsg").textContent="";
+  $("unlockModal").classList.remove("hidden");
+  setTimeout(function(){$("unlockPw").focus()},50);
+}
+function closeUnlock(){unlockingId=null;$("unlockModal").classList.add("hidden")}
+function confirmUnlock(){
+  hashPw($("unlockPw").value).then(function(h){
+    if(h===localStorage.getItem(PW_KEY)){
+      if(unlockingId)unlocked[unlockingId]=true;
+      closeUnlock();render();
+    }else{
+      $("unlockMsg").textContent="パスワードが違うよ。もう一度ね";
+    }
+  });
+}
+function onPhoto(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){
+    var max=800,scale=Math.min(1,max/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    photoData=cv.toDataURL("image/jpeg",0.82);
+    URL.revokeObjectURL(url);showPreview();
+  };
+  img.onerror=function(){$("formMsg").textContent="画像を読めなかったよ"};
+  img.src=url;
+}
+function showPreview(){
+  var p=$("preview");
+  if(photoData){p.src=photoData;p.style.display="block";$("photoRow").style.display="flex"}
+  else{p.removeAttribute("src");p.style.display="none";$("photoRow").style.display="none"}
+}
+function clearPhoto(){photoData="";$("photo").value="";showPreview()}
+function daysLeft(dateStr){
+  var t=new Date();t.setHours(0,0,0,0);
+  var d=new Date(dateStr+"T00:00:00");
+  return Math.round((d-t)/86400000);
+}
+function countText(n){
+  if(n>0)return{cls:"",text:"あと "+n+" 日"};
+  if(n===0)return{cls:" today",text:"🎉 今日がその日！"};
+  return{cls:" past",text:"その日から "+(-n)+" 日たったよ。どうだった？"};
+}
+function fmtDate(s){
+  var d=new Date(s+"T00:00:00");
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function saveCard(){
+  var goal=$("goal").value.trim(),date=$("date").value,action=$("action").value.trim();
+  var locked=$("lockCheck").checked;
+  if(!goal){$("formMsg").textContent="目標を入れてね";return}
+  if(!date){$("formMsg").textContent="日時を選んでね";return}
+  // 鍵をかけるのにパスワードがまだ無い時は、ここで決めてもらう
+  if(locked&&!hasPassword()){
+    var a=$("newPw").value,b=$("newPw2").value;
+    if(!a){$("formMsg").textContent="パスワードを決めてね";return}
+    if(a!==b){$("formMsg").textContent="2つのパスワードが違うよ";return}
+    hashPw(a).then(function(h){
+      localStorage.setItem(PW_KEY,h);
+      $("newPw").value="";$("newPw2").value="";
+      doSave(goal,date,action,locked);
+    });
+    return;
+  }
+  doSave(goal,date,action,locked);
+}
+function doSave(goal,date,action,locked){
+  $("formMsg").textContent="";
+  var id=editingId;
+  if(editingId){
+    cards=cards.map(function(c){return c.id===editingId?{id:c.id,goal:goal,date:date,action:action,img:photoData,locked:locked}:c});
+  }else{
+    id=Date.now()+"-"+Math.random().toString(36).slice(2,7);
+    cards.push({id:id,goal:goal,date:date,action:action,img:photoData,locked:locked});
+  }
+  if(!persist())return;
+  // 鍵をかけたカードは、保存したらすぐ隠す。鍵なしはそのまま見える
+  if(locked)delete unlocked[id];
+  cancelEdit();render();
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function persist(){
+  try{localStorage.setItem(CARDS_KEY,JSON.stringify(cards));return true}
+  catch(e){$("formMsg").textContent="保存できなかったよ。画像が大きすぎるか、端末の空きが少ないかも";return false}
+}
+function isHidden(c){return !!c.locked&&!unlocked[c.id]}
+function editCard(id){
+  var c=cards.filter(function(x){return x.id===id})[0];if(!c||isHidden(c))return;
+  editingId=id;$("goal").value=c.goal;$("date").value=c.date;$("action").value=c.action||"";
+  photoData=c.img||"";showPreview();
+  $("lockCheck").checked=!!c.locked;onLockChoice();
+  $("formTitle").textContent="✏️ 夢カードを直す";$("saveBtn").textContent="直した夢を保存する";
+  $("cancelBtn").classList.remove("hidden");
+  $("formCard").scrollIntoView({behavior:"smooth"});
+}
+function cancelEdit(){
+  editingId=null;$("goal").value="";$("date").value="";$("action").value="";clearPhoto();
+  $("lockCheck").checked=false;onLockChoice();
+  $("formTitle").textContent="✨ 新しい夢カード";$("saveBtn").textContent="夢カードを作る";
+  $("cancelBtn").classList.add("hidden");$("formMsg").textContent="";
+}
+function deleteCard(id){
+  var c=cards.filter(function(x){return x.id===id})[0];if(!c||isHidden(c))return;
+  if(!confirm("「"+c.goal+"」を消す？"))return;
+  cards=cards.filter(function(x){return x.id!==id});
+  delete unlocked[id];
+  if(editingId===id)cancelEdit();
+  persist();render();
+}
+function render(){
+  renderPwButtons();
+  var sorted=cards.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  var lockedCount=cards.filter(function(c){return c.locked}).length;
+  $("countLabel").textContent="🌙 わたしの夢 "+cards.length+"枚"+(lockedCount?"（🔒 "+lockedCount+"枚）":"");
+  if(!sorted.length){
+    $("list").innerHTML='<section class="card empty">まだ夢カードがないよ 🎃<br>上の欄に、目標・日時・自分がすることを書いてみてね。<br><span class="note">例）目標：試験に合格する／6月6日／毎日、1時間、家で勉強する。（見られても良い夢）<br>例）目標：◯◯さんとデート／2027年2月14日／自分を磨く。声をかける。（🔒で隠す夢）</span></section>';
+    return;
+  }
+  $("list").innerHTML=sorted.map(function(c){
+    if(isHidden(c)){
+      // 鍵付きは、目標も日時も画像も出さない
+      return '<section class="card dream"><div class="lockedcard">'
+        +'<div class="lockface">🔒</div>'
+        +'<p>秘密の夢</p>'
+        +'<button class="btn-sub" onclick="openUnlock(\''+c.id+'\')">🔓 パスワードで開く</button>'
+        +'</div></section>';
+    }
+    var k=countText(daysLeft(c.date));
+    return '<section class="card dream">'
+      +(c.img?'<img class="photo" src="'+c.img+'" alt="">':"")
+      +'<div class="body"><span class="count'+k.cls+'">'+esc(k.text)+'</span>'
+      +(c.locked?'<span class="badge">🔒 鍵付き</span>':"")
+      +'<div class="goal">'+esc(c.goal)+'</div>'
+      +'<div class="date">📅 '+esc(fmtDate(c.date))+'</div>'
+      +(c.action?'<div class="action"><b>🌱 自分がすること</b><br>'+esc(c.action)+'</div>':"")
+      +'<div class="row"><button class="btn-sub btn-small" onclick="editCard(\''+c.id+'\')">✏️ 直す</button>'
+      +(c.locked?'<button class="btn-sub btn-small" onclick="relockCard(\''+c.id+'\')">🔒 隠す</button>':"")
+      +'<button class="btn-sub btn-small" onclick="deleteCard(\''+c.id+'\')">🗑️ 消す</button></div>'
+      +'</div></section>';
+  }).join("");
+}
+try{cards=JSON.parse(localStorage.getItem(CARDS_KEY)||"[]")}catch(e){cards=[]}
+render();
+</script>
+</body>
+</html>
