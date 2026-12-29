@@ -690,14 +690,12 @@ async function makeQR(){
   var dc=deckCards(currentDeck);
   if(dc.length===0){msg.textContent=t("export_empty");return;}
   try{
-    var lines=qrText().split("
-");
+    var lines=qrText().split("\n");
     var LIMIT=1500, parts=1, urls=[];
     while(true){
       urls=[]; var per=Math.ceil(lines.length/parts); var ok=true;
       for(var i=0;i<parts;i++){
-        var chunk=lines.slice(i*per,(i+1)*per).join("
-");
+        var chunk=lines.slice(i*per,(i+1)*per).join("\n");
         if(!chunk) continue;
         var param=await packToParam(chunk);
         var url=location.origin+location.pathname+"?pack="+param;
