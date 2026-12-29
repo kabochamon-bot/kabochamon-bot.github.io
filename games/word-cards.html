@@ -619,6 +619,7 @@ function doImport(){
   var msg=$("importMsg");
   var raw=$("importTa").value;
   if(!raw||!raw.trim()){msg.textContent=t("import_empty");return;}
+  raw=raw.replace(/\s+(?=[A-Za-z][A-Za-z'\-]*=)/g,"\n");
   var dest=$("importDest")?$("importDest").value:currentDeck;
   if(dest==="__new__"){var nm=prompt(nt("new_deck_name"));if(!nm)return;dest=nm.trim();if(decks.indexOf(dest)<0)decks.push(dest);}
   var added=0,skipped=0;lastImportIds=[];
