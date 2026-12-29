@@ -753,7 +753,7 @@ async function loadPackFromURL(){
 function detectLang(text){
   if(/[\u1780-\u17FF]/.test(text))return "km";
   if(/[\u3040-\u30FF]/.test(text))return "ja";
-  if(/[\u4E00-\u9FFF]/.test(text))return "zh";
+  if(/[\u4E00-\u9FFF]/.test(text))return (typeof LANG!=="undefined"&&(LANG==="ja"||LANG==="zh"))?LANG:"zh";
   return "en";
 }
 function speak(text){
