@@ -72,8 +72,7 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 <button id="gVanish">👻 消える単語</button>
 <button id="gTyping">⌨️ タイピング</button>
 </div>
-<p class="note" id="searchNote"></p>
-<p class="note" id="anagramNote"></p>
+<p class="note" id="letterRules"></p>
 </div>
 <div class="card" id="stage" style="display:none"></div>
 <div class="card"><h2 id="weakTitle">🎯 弱点（まちがえた単語）</h2><p class="note" id="weakNote"></p><div id="weakList"></div><button id="weakPlay" class="primary" style="margin-top:8px;width:100%">🎯 弱点だけであそぶ</button><p class="note" id="weakPlayNote"></p><button id="weakClear" style="margin-top:8px">弱点リストを消す</button></div>
@@ -116,7 +115,7 @@ listen:{ja:"👂 聞いて選ぶ",en:"👂 Listen & Choose",km:"👂 ស្ត�
 anagram:{ja:"🔤 文字並べ替え",en:"🔤 Letter Scramble",km:"🔤 រៀបអក្សរ",zh:"🔤 字母重排"},
 vanish:{ja:"👻 消える単語",en:"👻 Vanishing Word",km:"👻 ពាក្យបាត់ទៅ",zh:"👻 消失的单词"},
 typing:{ja:"⌨️ タイピング",en:"⌨️ Typing",km:"⌨️ វាយពាក្យ",zh:"⌨️ 打字练习"},
-notSup:{ja:"{g}：この言語には対応していません",en:"{g}: not available for this language",km:"{g}៖ មិនទាន់អាចលេងជាមួយភាសានេះបានទេ",zh:"{g}：暂不支持该语言"},
+notSup:{"ja": "{g} · 英字中心の単語が70%以上必要です。ワードサーチは英字3〜8文字が3語以上、並べ替えは英字3文字以上（空白可）。神経衰弱やタイピングも試そう。", "en": "{g} · At least 70% of words must use Latin letters. Search needs three words of 3–8 letters each. Anagram needs 3+ letters (spaces OK). Try Memory or Typing too.", "km": "{g} · យ៉ាងតិច ៧០% នៃពាក្យត្រូវប្រើអក្សរឡាតាំង។ ស្វែងរកពាក្យត្រូវការ ៣ ពាក្យដែលមាន ៣–៨ តួ។ តម្រៀបអក្សរត្រូវការ ៣ តួឡើងទៅ (អាចដកឃ្លា)។ សាកល្បងផ្គូផ្គង ឬវាយអក្សរ។", "zh": "{g} · 至少70%的词须以英文字母为主。搜词需要至少3个由3至8个英文字母组成的词，字母重排至少需要3个英文字母（可含空格）。也可试试配对或打字。"},
 cookie:{ja:"🍪 クッキー全部で{n}まい・びん{jar}個目（{inJar}/10まい{full}）",en:"🍪 {n} cookies in all · jar {jar} ({inJar}/10{full})",km:"🍪 នំខុកគីសរុប {n} ដុំ · ក្រឡទី {jar} ({inJar}/10 ដុំ{full})",zh:"🍪 共收集 {n} 块饼干・第 {jar} 罐（{inJar}/10 块{full}）"},
 full:{ja:" 満タン！",en:" full!",km:" ពេញហើយ!",zh:" 装满啦！"},
 stamp:{ja:"🎃 スタンプラリー：{n}日あそんだよ{tail}（ゲームを最後まで遊ぶと、その日のスタンプが押されるよ）",en:"🎃 Stamp rally: played {n} day(s){tail} (finish a game to get that day's stamp)",km:"🎃 ប្រមូលត្រា៖ លេងបាន {n} ថ្ងៃហើយ{tail} (លេងហ្គេមមួយឱ្យចប់ នឹងបានត្រាសម្រាប់ថ្ងៃនោះណា)",zh:"🎃 集章打卡：已玩 {n} 天啦{tail}（玩完一个游戏，就能获得当天的印章哦！）"},
@@ -243,10 +242,9 @@ function refresh(){
  var n=deckCards().length;
  $("deckInfo").textContent=tr("words",{n:n})+(n<4?tr("few"):"");
  var latin=isLatinDeck();
+ $("letterRules").textContent=tr("notSup",{g:tr("search")+" / "+tr("anagram")});
  $("gSearch").disabled=!latin;
- $("searchNote").textContent=latin?"":tr("notSup",{g:tr("search")});
  $("gAnagram").disabled=!latin;
- $("anagramNote").textContent=latin?"":tr("notSup",{g:tr("anagram")});
 }
 $("deckSel").addEventListener("change",function(){weakMode=false;cur=this.value;try{localStorage.setItem("kabo_word_curdeck",cur)}catch(e){}refresh();renderWeak();$("stage").style.display="none"});
 function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;s.scrollIntoView({behavior:"smooth"})}

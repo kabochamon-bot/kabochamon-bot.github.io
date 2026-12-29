@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html class="notranslate" translate="no" lang="ja"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate">
 <title>単語カード | カボチャモン</title>
 <style>
@@ -112,7 +113,12 @@ h1{font-size:24px;margin:8px 0 2px}
 .cardthumb{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid #FFD9A8;flex-shrink:0}
 .fc-img{max-width:78%;max-height:120px;border-radius:14px;margin-bottom:10px;object-fit:contain}
 .fc-ex{font-size:19px;color:#2E7DE9;line-height:1.5;margin-top:12px;word-break:break-word}
-.rowbtns{flex-wrap:wrap;justify-content:flex-end}
+.rowbtns{flex-wrap:wrap;justify-content:flex-end;max-width:65%}
+@media(max-width:480px){
+  .cardrow:has(.rowbtns){flex-wrap:wrap}
+  .cardrow .rowbtns{flex:1 0 100%;max-width:100%}
+  .rowbtns .mini,.studyctrl .mini{white-space:normal;overflow-wrap:anywhere;min-height:44px;max-width:100%}
+}
 .czh{font-size:15px;color:#C0392B;font-weight:700;word-break:break-word;margin-top:2px}
 .mean-toggle{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .mean-toggle button{font:inherit;font-size:15px;font-weight:800;padding:7px 16px;border-radius:999px;border:2px solid #58A700;background:#fff;color:#3E7A00;cursor:pointer}
@@ -132,7 +138,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
 <li data-nt="m6">📂 ファイルから入れる：CSVやテキストファイルを選ぶと、中身が貼り付け欄に入ります。あとは「インポート」を押して下さい。</li>
 <li data-nt="m7">🤖 AIに作ってもらう：「基本だけ」か「例文あり」を押すか、ヒント欄に書いて「ヒント・例文なし／あり」を押し、教科書の写真と一緒にChatGPTなどのAIに貼って下さい。AIの答えを貼り付け欄に入れて「インポート」です。直したいところがあれば、コピーを修正してAIに貼ってね。 ⚠️ AIは間違えることがあります。インポートする前に、単語・意味・例文を教科書と見比べて確認してね。</li>
 <li data-nt="m8">🖨 印刷する：「印刷用PDF」を押すと単語と意味の表が開きます。印刷、またはPDFで保存して下さい。</li>
-<li data-nt="m9">📷 QR：スマートフォンの性能によって、QRコードの読み取りやすさは異なります。どの端末でも読み取れるように、性能の低い機種に合わせて単語数を調整してください。どうしても例文を送りたい場合は、ヒント欄に入れて送る裏技がありますが、推奨しません。その場合は、単語数を極端に少なくして送って下さい。</li><li data-nt="m11">🧠 復習の日は、単語ごとに少しずつ変わるよ。覚えやすい単語は間隔が長く、まちがえた単語は早く出てくるよ。</li><li data-nt="m10">💾 保存先：単語や記録はこの端末の中だけに保存されます。端末を変える前や、ブラウザのデータを消す前に、「📤 エクスポート / 共有」か「💾 テキストで保存」でバックアップしてね。新しい端末では「📥 インポート」で戻せます。</li></ul></details>
+<li data-nt="m9">📷 QR：スマートフォンの性能によって、QRコードの読み取りやすさは異なります。どの端末でも読み取れるように、性能の低い機種に合わせて単語数を調整してください。どうしても例文を送りたい場合は、ヒント欄に入れて送る裏技がありますが、推奨しません。その場合は、単語数を極端に少なくして送って下さい。</li><li data-nt="m11">🧠 復習の日は、単語ごとに少しずつ変わるよ。覚えやすい単語は間隔が長く、まちがえた単語は早く出てくるよ。</li><li data-nt="m10">保存先はこの端末です。全単語帳バックアップでも画像や学習記録は復元できません。</li></ul></details>
   <div class="langs"><button type="button" data-lang="ja" class="on">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
 <p class="sub" data-i18n="sub">自分の単語を入れて、カードで覚えよう！</p>
 <div class="savemsg hidden" id="saveMsg" role="alert" aria-live="polite"></div>
@@ -194,7 +200,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
     </div>
     <div class="sharebox">
       <h3 data-i18n="export_h">📤 共有する</h3>
-      <p class="hint" data-i18n="export_help">覚えた・まだの区別はコピーされないよ。</p><p class="hint" data-nt="export_scope">エクスポートには、今選んでいる単語帳だけが入るよ。全部のバックアップは「🗂 全単語帳バックアップ」だよ。</p><p class="hint" data-nt="m10"></p>
+      <p data-nt="backupScope">通常のテキスト出力は選択中の1冊のみ。「全単語帳バックアップ」は全冊の単語・意味・例文・ヒントをまとめて保存します。画像、単語帳の区分、復習履歴、弱点、報酬、設定は復元できません。取込先にある同じ語はスキップします。</p>
       <div class="studyctrl">
         <button type="button" class="mini" id="exportBtn" data-i18n="export_btn">📤 エクスポート / 共有</button>
         <button type="button" class="mini" id="exportDlBtn" data-i18n="export_dl">💾 テキストで保存</button>
@@ -207,7 +213,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <textarea id="importTa" class="shareta importta" data-i18n-ph="import_ph" placeholder="ここに貼り付けてね（1行に1つ：単語=意味=例文=ことばのヒント）"></textarea>
       <div class="studyctrl">
         <label style="display:block;margin:8px 0"><span data-nt="dest">入れる先：</span><select id="importDest" style="font-size:1.1rem;font-weight:bold;padding:12px;border-radius:12px;border:3px solid #1E88E5;background:#E3F2FD;color:#0D47A1"></select></label><button type="button" class="mini" id="importBtn" data-i18n="import_btn">📥 インポート</button> <div style="margin:10px 0"><label><span data-nt="csv">📂 CSV/テキストファイル </span><input type="file" id="importFile" accept=".csv,.txt,.tsv"></label></div><div style="margin:8px 0"><span data-nt="ai_h">🤖 AI用プロンプト（好みで選んでコピー）</span><br>
-<br><label>意味の言語 / Meaning language: <input id="meaningLang" placeholder="例: Spanish / Hindi（空欄なら画面の言語）" style="padding:8px;border-radius:10px;border:2px solid #1E88E5"></label><br><button type="button" class="mini aiPrompt" data-prompt="prompt_basic" data-nt="basic">基本だけ</button>
+<br><label><span data-nt="meaningLabel">意味の言語</span> <input id="meaningLang" data-nt-ph="meaningExample" placeholder="例: Spanish / Hindi（空欄なら画面の言語）" style="padding:8px;border-radius:10px;border:2px solid #1E88E5"></label><br><button type="button" class="mini aiPrompt" data-prompt="prompt_basic" data-nt="basic">基本だけ</button>
 <button type="button" class="mini aiPrompt" data-prompt="prompt_ex" data-nt="with_ex">例文あり</button>
 <br><label><span data-nt="hint_q">ことばのヒントに何を入れる？ </span><input id="hintWhat" data-nt-ph="hint_ph" placeholder="例：他の言語／発音記号 等" style="padding:8px;border-radius:10px;border:2px solid #1E88E5"></label> <button type="button" class="mini aiHintBtn" data-ex="0" data-nt="hint_noex">ヒント・例文なし</button> <button type="button" class="mini aiHintBtn" data-ex="1" data-nt="hint_ex">ヒント・例文あり</button></div> <button type="button" class="mini" id="printBtn" data-nt="print">🖨 印刷用PDF</button> <button type="button" class="mini hidden" id="importUndoBtn" data-nt="undo">↩ 今のインポートを取り消す</button>
       </div>
@@ -215,6 +221,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <p class="hint" data-i18n="img_note">画像と例文はこの端末だけ。ことばのヒントはQRでも送られます。</p>
       <input type="file" id="imgFile" accept="image/*" class="hidden">
       <p class="hint" data-i18n="qr_help">QRコードには、今選んでいる単語帳だけが入るよ。QRコードは30〜50語くらいがちょうどいいよ。ことばのヒントも入れると少し長くなるから、25〜40語くらいがおすすめ。100語を超えると細かくなりすぎて読めなくなるから、課ごとに分けてね。</p>
+      <p style="color:#812b09;font-weight:bold" data-nt="qrWarning">選択中の1冊の単語・意味・ヒントがQRに入ります。受け取った人が読めます。個人情報を入れないでください。</p>
       <button type="button" class="mini" id="qrBtn" data-i18n="qr_btn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
@@ -351,6 +358,41 @@ var STR={"deck_h":{"en":"📚 My Word Books","ja":"📚 わたしの単語帳","
 var LANG="ja";
 function t(k,v){var s=(STR[k]&&(STR[k][LANG]||STR[k].ja))||"";if(v){for(var p in v){s=s.split("{"+p+"}").join(v[p]);}}return s;}
 var NEWSTR={"manual_h": {"ja": "？ 使い方・説明書", "km": "？ របៀបប្រើប្រាស់・សេចក្តីណែនាំ", "zh": "？ 使用方法・说明书", "en": "? How to use · Manual"}, "m1": {"ja": "🔵 青い単語帳が、今選んでいる単語帳だよ", "km": "🔵 សៀវភៅពាក្យពណ៌ខៀវ គឺជាសៀវភៅពាក្យដែលអ្នកកំពុងជ្រើសរើស។", "zh": "🔵 蓝色的单词本就是你当前选中的单词本哦。", "en": "🔵 The blue word book is the one you have selected."}, "m2": {"ja": "🔁 今日の復習：全単語帳から、復習の日の来たカードが出る（1・3・7・14・30日後）", "km": "🔁 រំលឹកមេរៀនថ្ងៃនេះ៖ បង្ហាញកាតដែលដល់ថ្ងៃត្រូវរំលឹកឡើងវិញ ពីសៀវភៅពាក្យទាំងអស់ (បន្ទាប់ពី 1, 3, 7, 14 និង 30 ថ្ងៃ)។", "zh": "🔁 今日复习：从所有单词本中显示已到复习日期的单词卡（1、3、7、14、30天后）。", "en": "🔁 Review Today: cards due for review come from all your word books (after 1, 3, 7, 14 and 30 days)."}, "m3": {"ja": "📅 テストの日：あと何日かと、準備○%が出る", "km": "📅 ថ្ងៃប្រឡង៖ បង្ហាញចំនួនថ្ងៃដែលនៅសល់ និងកម្រិតត្រៀមខ្លួន ○%។", "zh": "📅 考试日期：显示距离考试还有多少天，以及备考进度 ○%。", "en": "📅 Exam day: shows how many days are left and your readiness %."}, "m4": {"ja": "☆ スター：大事なカードに印。⇄ 逆向き：意味→単語。🎲 練習モード：記録に残らない", "km": "☆ ផ្កាយ៖ សម្គាល់កាតសំខាន់ៗ។ ⇄ បញ្ច្រាស៖ អត្ថន័យ → ពាក្យ។ 🎲 របៀបហាត់៖ មិនរក្សាទុកកំណត់ត្រា។", "zh": "☆ 星标：标记重要的单词卡。⇄ 反向：词义→单词。🎲 练习模式：不保存学习记录。", "en": "☆ Star: mark important cards. ⇄ Reverse: meaning → word. 🎲 Practice mode: nothing is recorded."}, "m5": {"ja": "📥 インポート：入れる先を選んでから入れる。間違えたら「↩ 取り消す」", "km": "📥 នាំចូល៖ ជ្រើសរើសសៀវភៅពាក្យដែលចង់នាំចូលទៅជាមុនសិន រួចចុចនាំចូល។ បើធ្វើខុស សូមចុច «↩ លុបចោល»។", "zh": "📥 导入：先选择要导入的目标单词本，再进行导入。如果操作有误，请点击「↩ 撤销」。", "en": "📥 Import: choose where to put the words first, then import. If you make a mistake, tap “↩ Undo”."}, "m6": {"ja": "📂 ファイルから入れる：CSVやテキストファイルを選ぶと、中身が貼り付け欄に入ります。あとは「インポート」を押して下さい。", "km": "📂 នាំចូលពីឯកសារ៖ ពេលជ្រើសរើសឯកសារ CSV ឬឯកសារអត្ថបទ ខ្លឹមសារនឹងបង្ហាញក្នុងប្រអប់បិទភ្ជាប់។ បន្ទាប់មក សូមចុច «នាំចូល»។", "zh": "📂 从文件导入：选择 CSV 或文本文件后，文件内容会自动显示在粘贴框中。然后点击「导入」即可。", "en": "📂 Import from a file: choose a CSV or text file and its contents appear in the paste box. Then tap “Import”."}, "m7": {"ja": "🤖 AIに作ってもらう：「基本だけ」か「例文あり」を押すか、ヒント欄に書いて「ヒント・例文なし／あり」を押し、教科書の写真と一緒にChatGPTなどのAIに貼って下さい。AIの答えを貼り付け欄に入れて「インポート」です。直したいところがあれば、コピーを修正してAIに貼ってね。 ⚠️ AIは間違えることがあります。インポートする前に、単語・意味・例文を教科書と見比べて確認してね。", "km": "🤖 ឱ្យ AI ជួយបង្កើត៖ ចុច «មូលដ្ឋានប៉ុណ្ណោះ» ឬ «មានប្រយោគឧទាហរណ៍»។ ឬបំពេញព័ត៌មានក្នុងប្រអប់ជំនួយ រួចចុច «មានជំនួយ・គ្មានប្រយោគឧទាហរណ៍» ឬ «មានជំនួយ・មានប្រយោគឧទាហរណ៍»។ បិទភ្ជាប់សំណើដែលបានចម្លងទៅក្នុង AI ដូចជា ChatGPT ជាមួយរូបថតសៀវភៅសិក្សា។ បន្ទាប់មក យកចម្លើយរបស់ AI មកដាក់ក្នុងប្រអប់បិទភ្ជាប់ ហើយចុច «នាំចូល»។ បើចង់កែប្រែ សូមកែសំណើដែលបានចម្លង រួចបិទភ្ជាប់ទៅក្នុង AI ម្តងទៀត។ ⚠️ AI អាចធ្វើខុសបាន។ មុននាំចូល សូមផ្ទៀងផ្ទាត់ពាក្យ អត្ថន័យ និងប្រយោគឧទាហរណ៍ជាមួយសៀវភៅសិក្សាណា។", "zh": "🤖 让 AI 帮你制作：点击「仅基础」或「含例句」；也可以在提示栏中填写所需内容，再点击「含提示・无例句」或「含提示・含例句」。将复制的提示词与教材照片一起发送给 ChatGPT 等 AI 工具。然后将 AI 生成的内容粘贴到粘贴框中，点击「导入」即可。如果有想修改的地方，可以修改已复制的提示词，再发送给 AI。 ⚠️ AI 也可能出错。导入前，请对照课本核对单词、词义和例句。", "en": "🤖 Let AI make it: tap “Basic only” or “With example sentences”, or write in the hint box and tap “Hint · No example” / “Hint · With example”, then paste it into an AI such as ChatGPT together with a photo of the textbook. Put the AI's answer in the paste box and tap “Import”. If you want to change anything, edit the copied prompt and paste it into the AI. ⚠️ AI can make mistakes. Before importing, check the words, meanings, and examples against the textbook."}, "m8": {"ja": "🖨 印刷する：「印刷用PDF」を押すと単語と意味の表が開きます。印刷、またはPDFで保存して下さい。", "km": "🖨 បោះពុម្ព៖ ចុច «PDF សម្រាប់បោះពុម្ព» នោះតារាងពាក្យ និងអត្ថន័យនឹងបើកឡើង។ សូមបោះពុម្ព ឬរក្សាទុកជា PDF។", "zh": "🖨 打印：点击「打印用 PDF」，即可打开单词与词义的表格。请直接打印或保存为 PDF 文件。", "en": "🖨 Print: tap “PDF for printing” to open a table of words and meanings. Print it, or save it as a PDF."}, "m9": {"ja": "📷 QR：スマートフォンの性能によって、QRコードの読み取りやすさは異なります。どの端末でも読み取れるように、性能の低い機種に合わせて単語数を調整してください。どうしても例文を送りたい場合は、ヒント欄に入れて送る裏技がありますが、推奨しません。その場合は、単語数を極端に少なくして送って下さい。", "km": "📷 QR៖ ភាពងាយស្រួលក្នុងការស្កេនកូដ QR អាស្រ័យលើសមត្ថភាពរបស់ស្មាតហ្វូននីមួយៗ។ ដើម្បីឱ្យគ្រប់ឧបករណ៍អាចស្កេនបាន សូមកែសម្រួលចំនួនពាក្យឱ្យសមស្របនឹងម៉ូដែលដែលមានសមត្ថភាពទាប។ ប្រសិនបើពិតជាចង់ផ្ញើប្រយោគឧទាហរណ៍ អ្នកអាចប្រើវិធីពិសេស ដោយដាក់ប្រយោគឧទាហរណ៍ក្នុងប្រអប់ជំនួយ រួចផ្ញើ ប៉ុន្តែមិនណែនាំឱ្យប្រើវិធីនេះទេ។ ក្នុងករណីនេះ សូមកាត់បន្ថយចំនួនពាក្យឱ្យនៅតិចបំផុត មុនពេលផ្ញើ។", "zh": "📷 二维码：二维码的扫描难易程度因智能手机的性能而异。为了让所有设备都能成功扫描，请根据性能较低的手机适当调整单词数量。如果确实需要发送例句，可以使用一种特殊方法，将例句放入提示栏中一起发送，但不推荐这样做。在这种情况下，请尽可能减少每次发送的单词数量。", "en": "📷 QR: How easily a QR code can be scanned depends on the smartphone's performance. So that it can be scanned on any device, adjust the number of words to suit lower-performance models. If you really want to send example sentences, there is a trick: put them in the hint box and send them, but this is not recommended. In that case, reduce the number of words drastically before sending."}, "dest": {"ja": "入れる先：", "km": "នាំចូលទៅ៖", "zh": "导入至：", "en": "Import to: "}, "new_deck": {"ja": "＋ 新しい単語帳", "km": "＋ សៀវភៅពាក្យថ្មី", "zh": "＋ 新建单词本", "en": "＋ New word book"}, "new_deck_name": {"ja": "新しい単語帳の名前", "km": "ឈ្មោះសៀវភៅពាក្យថ្មី", "zh": "新单词本名称", "en": "Name of the new word book"}, "undo": {"ja": "↩ 今のインポートを取り消す", "km": "↩ លុបចោលការនាំចូលចុងក្រោយ", "zh": "↩ 撤销本次导入", "en": "↩ Undo this import"}, "undone": {"ja": "インポートを取り消したよ。", "km": "បានលុបចោលការនាំចូលហើយ។", "zh": "已撤销导入。", "en": "Import undone."}, "selected": {"ja": "🔵 ▶ ✓ 選択中 ", "km": "🔵 ▶ ✓ បានជ្រើសរើស ", "zh": "🔵 ▶ ✓ 已选中 ", "en": "🔵 ▶ ✓ Selected "}, "star": {"ja": "☆ スター", "km": "☆ ដាក់ផ្កាយ", "zh": "☆ 添加星标", "en": "☆ Star"}, "starred": {"ja": "⭐ スター済み", "km": "⭐ បានដាក់ផ្កាយ", "zh": "⭐ 已加星标", "en": "⭐ Starred"}, "reverse": {"ja": "⇄ 逆向き", "km": "⇄ បញ្ច្រាស", "zh": "⇄ 反向", "en": "⇄ Reverse"}, "practice": {"ja": "🎲 練習モード", "km": "🎲 របៀបហាត់", "zh": "🎲 练习模式", "en": "🎲 Practice mode"}, "practicing": {"ja": "🎲 練習中（記録なし）", "km": "🎲 កំពុងហាត់ (គ្មានកំណត់ត្រា)", "zh": "🎲 练习中（不保存记录）", "en": "🎲 Practicing (not recorded)"}, "exam": {"ja": "📅 テストの日 ", "km": "📅 ថ្ងៃប្រឡង ", "zh": "📅 考试日期 ", "en": "📅 Exam day "}, "exam_info": {"ja": "あと{d}日・準備 {p}%（{a}/{b}）", "km": "នៅសល់ {d} ថ្ងៃ・ត្រៀមខ្លួន {p}% ({a}/{b})", "zh": "还剩 {d} 天・备考进度 {p}%（{a}/{b}）", "en": "{d} days left · Ready {p}% ({a}/{b})"}, "csv": {"ja": "📂 CSV/テキストファイル ", "km": "📂 ឯកសារ CSV/អត្ថបទ ", "zh": "📂 CSV/文本文件 ", "en": "📂 CSV / text file "}, "ai_h": {"ja": "🤖 AI用プロンプト（好みで選んでコピー）", "km": "🤖 សំណើសម្រាប់ AI (ជ្រើសរើសតាមចំណូលចិត្ត រួចចម្លង)", "zh": "🤖 AI 提示词（按需选择并复制）", "en": "🤖 AI prompt (choose one and copy)"}, "basic": {"ja": "基本だけ", "km": "មូលដ្ឋានប៉ុណ្ណោះ", "zh": "仅基础", "en": "Basic only"}, "with_ex": {"ja": "例文あり", "km": "មានប្រយោគឧទាហរណ៍", "zh": "含例句", "en": "With example sentences"}, "hint_q": {"ja": "ことばのヒントに何を入れる？ ", "km": "តើអ្នកចង់ដាក់អ្វីក្នុងប្រអប់ជំនួយសម្រាប់ពាក្យ? ", "zh": "想在单词提示中添加什么内容？ ", "en": "What do you want to put in the word hint? "}, "hint_ph": {"ja": "例：他の言語／発音記号 等", "km": "ឧទាហរណ៍៖ ភាសាផ្សេង / សញ្ញាសូរសព្ទ ជាដើម", "zh": "例如：其他语言／音标等", "en": "e.g. another language / phonetic symbols, etc."}, "hint_noex": {"ja": "ヒント・例文なし", "km": "មានជំនួយ・គ្មានប្រយោគឧទាហរណ៍", "zh": "含提示・无例句", "en": "Hint · No example"}, "hint_ex": {"ja": "ヒント・例文あり", "km": "មានជំនួយ・មានប្រយោគឧទាហរណ៍", "zh": "含提示・含例句", "en": "Hint · With example"}, "print": {"ja": "🖨 印刷用PDF", "km": "🖨 PDF សម្រាប់បោះពុម្ព", "zh": "🖨 打印用 PDF", "en": "🖨 PDF for printing"}, "copied": {"ja": "AI用プロンプトをコピーしたよ。写真と一緒にAIに貼ってね。", "km": "បានចម្លងសំណើសម្រាប់ AI ហើយ។ សូមបិទភ្ជាប់ទៅក្នុង AI ជាមួយរូបថត។", "zh": "AI 提示词已复制。请与照片一起发送给 AI 哦。", "en": "AI prompt copied. Paste it into the AI together with the photo."}, "prompt_basic": {"ja": "この写真/PDFの単語を全部抜き出して、1行に1つ「単語=日本語の意味」の形で出して下さい。説明は要りません。", "km": "សូមដកស្រង់ពាក្យទាំងអស់ពីរូបថត/PDF នេះ ហើយបង្ហាញមួយពាក្យក្នុងមួយបន្ទាត់ តាមទម្រង់ «ពាក្យ=អត្ថន័យជាភាសាខ្មែរ»។ មិនចាំបាច់មានការពន្យល់បន្ថែមទេ។", "zh": "请提取这张照片/PDF 中的全部单词，每行一个，按「单词=中文词义」的格式输出。不需要额外说明。", "en": "Extract all the words from this photo/PDF and output one per line in the form “word=meaning in English”. No explanation needed."}, "prompt_ex": {"ja": "この写真/PDFの単語を全部抜き出して、1行に1つ「単語=日本語の意味=例文」の形で出して下さい。説明は要りません。", "km": "សូមដកស្រង់ពាក្យទាំងអស់ពីរូបថត/PDF នេះ ហើយបង្ហាញមួយពាក្យក្នុងមួយបន្ទាត់ តាមទម្រង់ «ពាក្យ=អត្ថន័យជាភាសាខ្មែរ=ប្រយោគឧទាហរណ៍»។ មិនចាំបាច់មានការពន្យល់បន្ថែមទេ។", "zh": "请提取这张照片/PDF 中的全部单词，每行一个，按「单词=中文词义=例句」的格式输出。不需要额外说明。", "en": "Extract all the words from this photo/PDF and output one per line in the form “word=meaning in English=example sentence”. No explanation needed."}, "prompt_hint_noex": {"ja": "この写真/PDFの単語を全部抜き出して、1行に1つ「単語=意味=={h}」の形で出して下さい。説明は要りません。", "km": "សូមដកស្រង់ពាក្យទាំងអស់ពីរូបថត/PDF នេះ ហើយបង្ហាញមួយពាក្យក្នុងមួយបន្ទាត់ តាមទម្រង់ «ពាក្យ=អត្ថន័យ=={h}»។ មិនចាំបាច់មានការពន្យល់បន្ថែមទេ។", "zh": "请提取这张照片/PDF 中的全部单词，每行一个，按「单词=词义=={h}」的格式输出。不需要额外说明。", "en": "Extract all the words from this photo/PDF and output one per line in the form “word=meaning=={h}”. No explanation needed."}, "prompt_hint_ex": {"ja": "この写真/PDFの単語を全部抜き出して、1行に1つ「単語=意味=例文={h}」の形で出して下さい。説明は要りません。", "km": "សូមដកស្រង់ពាក្យទាំងអស់ពីរូបថត/PDF នេះ ហើយបង្ហាញមួយពាក្យក្នុងមួយបន្ទាត់ តាមទម្រង់ «ពាក្យ=អត្ថន័យ=ប្រយោគឧទាហរណ៍={h}»។ មិនចាំបាច់មានការពន្យល់បន្ថែមទេ។", "zh": "请提取这张照片/PDF 中的全部单词，每行一个，按「单词=词义=例句={h}」的格式输出。不需要额外说明。", "en": "Extract all the words from this photo/PDF and output one per line in the form “word=meaning=example sentence={h}”. No explanation needed."}, "m10": {"ja": "💾 保存先：単語や記録はこの端末の中だけに保存されます。端末を変える前や、ブラウザのデータを消す前に、「📤 エクスポート / 共有」か「💾 テキストで保存」でバックアップしてね。新しい端末では「📥 インポート」で戻せます。", "en": "💾 Where data is saved: your words and records stay only on this device. Before changing devices or clearing browser data, back up with “📤 Export / Share” or “💾 Save as text file”. On the new device, use “📥 Import” to bring them back.", "km": "💾 កន្លែងរក្សាទុក៖ ពាក្យ និងកំណត់ត្រាការរៀនរក្សាទុកតែក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ មុនពេលប្ដូរឧបករណ៍ ឬលុបទិន្នន័យកម្មវិធីរុករក សូមរក្សាទុកច្បាប់ចម្លងបម្រុងដោយប្រើ «📤 នាំចេញ / ចែករំលែក» ឬ «💾 រក្សាទុកជាឯកសារអត្ថបទ»។ នៅលើឧបករណ៍ថ្មី សូមប្រើ «📥 នាំចូល» ដើម្បីយកទិន្នន័យមកវិញ។", "zh": "💾 保存位置：单词和学习记录仅保存在当前设备上。更换设备或清除浏览器数据前，请使用「📤 导出 / 分享」或「💾 保存为文本文件」进行备份。在新设备上可通过「📥 导入」恢复。"}, "hint_default": {"ja": "ことばのヒント", "km": "ព័ត៌មានជំនួយ", "zh": "提示内容", "en": "word hint"}, "ai_check": {"ja": "⚠️ AIは間違えることがあります。インポートする前に、単語・意味・例文を教科書と見比べて確認してね。", "en": "⚠️ AI can make mistakes. Before importing, check the words, meanings, and examples against the textbook.", "km": "⚠️ AI អាចធ្វើខុសបាន។ មុននាំចូល សូមផ្ទៀងផ្ទាត់ពាក្យ អត្ថន័យ និងប្រយោគឧទាហរណ៍ជាមួយសៀវភៅសិក្សាណា។", "zh": "⚠️ AI 也可能出错。导入前，请对照课本核对单词、词义和例句。"}, "play_link": {"ja": "🎲 この単語帳であそぶ", "en": "🎲 Play with this word book", "km": "🎲 លេងហ្គេមជាមួយសៀវភៅពាក្យនេះ", "zh": "🎲 用这个单词本玩游戏"}, "report_weak_top": {"ja": "🎯 弱点（あそびでまちがえた単語）", "en": "🎯 Weak words (missed in games)", "km": "🎯 ពាក្យដែលត្រូវហាត់បន្ថែម (ពាក្យដែលឆ្លើយខុសក្នុងហ្គេម)", "zh": "🎯 易错词（游戏中答错的单词）"}, "report_weak_times": {"ja": "{n}回", "en": "{n} time(s)", "km": "{n} ដង", "zh": "{n} 次"}, "m11": {"ja": "🧠 復習の日は、単語ごとに少しずつ変わるよ。覚えやすい単語は間隔が長く、まちがえた単語は早く出てくるよ。", "en": "🧠 Review days adjust a little for each word: easy words come back later, missed words come back sooner.", "km": "🧠 ថ្ងៃរំលឹកមេរៀននឹងកែសម្រួលបន្តិចម្តងៗតាមពាក្យនីមួយៗ៖ ពាក្យងាយនឹងត្រឡប់មកវិញយឺតជាង ហើយពាក្យដែលឆ្លើយខុសនឹងត្រឡប់មកវិញឆាប់ជាង។", "zh": "🧠 复习日期会根据每个单词稍作调整：容易记住的单词间隔更长，答错的单词会更早出现。"}, "export_all": {"ja": "🗂 全単語帳バックアップ", "en": "🗂 Back up all word books", "km": "🗂 បម្រុងទុកសៀវភៅពាក្យទាំងអស់", "zh": "🗂 备份全部单词本"}, "export_scope": {"ja": "エクスポートには、今選んでいる単語帳だけが入るよ。全部のバックアップは「🗂 全単語帳バックアップ」だよ。", "en": "Export contains only the selected word book. For everything, use “🗂 Back up all word books”.", "km": "ការនាំចេញមានតែសៀវភៅពាក្យដែលបានជ្រើសរើសប៉ុណ្ណោះ។ សម្រាប់ទាំងអស់ សូមប្រើ «🗂 បម្រុងទុកសៀវភៅពាក្យទាំងអស់»។", "zh": "导出只包含当前选中的单词本。备份全部请用「🗂 备份全部单词本」。"}, "weak_play_note": {"ja": "あそびでまちがえた単語も入っているよ", "en": "Includes words missed in games", "km": "មានទាំងពាក្យដែលអ្នកឆ្លើយខុសក្នុងហ្គេមផងណា។", "zh": "这里也包含你在游戏中答错的单词哦。"}};
+Object.assign(NEWSTR,{
+  "copyFailed":{"ja":"コピーできませんでした。下の文を選んでコピーしてください。","en":"Copy failed. Select and copy the text below.","km":"មិនអាចចម្លងបានទេ។ សូមជ្រើសរើស និងចម្លងអត្ថបទខាងក្រោម។","zh":"复制失败，请选中下方文字并复制。"},
+  "meaningLabel":{"ja":"意味の言語","en":"Meaning language","km":"ភាសាសម្រាប់អត្ថន័យ","zh":"释义语言"},
+  "meaningExample":{"ja":"例：Spanish（空欄なら画面の言語）","en":"e.g. Spanish (blank uses interface language)","km":"ឧ. Spanish (ទុកទទេដើម្បីប្រើភាសាអេក្រង់)","zh":"例如 Spanish（留空使用界面语言）"},
+  "qrWarning": {
+    "ja": "選択中の1冊の単語・意味・ヒントがQRに入ります。受け取った人が読めます。個人情報を入れないでください。",
+    "en": "The QR contains words, meanings and hints from the selected book only. Anyone with it can read them. Leave out personal information.",
+    "km": "QR មានពាក្យ អត្ថន័យ និងពាក្យគន្លឹះតែក្នុងសៀវភៅដែលបានជ្រើសប៉ុណ្ណោះ។ អ្នកទទួលអាចអានបាន។ កុំដាក់ព័ត៌មានផ្ទាល់ខ្លួន។",
+    "zh": "二维码只包含当前单词本的单词、释义和提示。收到的人都能阅读，请勿包含个人信息。"
+  },
+  "qrCounts": {
+    "ja": "単語帳 {d}冊・計{n}語",
+    "en": "Books: {d} · Words: {n}",
+    "km": "សៀវភៅ {d} ក្បាល · {n} ពាក្យ",
+    "zh": "共 {d} 本，{n} 个词"
+  },
+  "qrAsk": {
+    "ja": "この内容で続けますか？",
+    "en": "Continue with these contents?",
+    "km": "បន្តជាមួយខ្លឹមសារនេះឬទេ?",
+    "zh": "确认继续吗？"
+  },
+  "backupScope": {
+    "ja": "通常のテキスト出力は選択中の1冊のみ。「全単語帳バックアップ」は全冊の単語・意味・例文・ヒントをまとめて保存します。画像、単語帳の区分、復習履歴、弱点、報酬、設定は復元できません。取込先にある同じ語はスキップします。",
+    "en": "Regular text export saves only the selected book. The all-books backup combines words, meanings, examples and hints from all books. Neither restores images, book groups, review history, missed words, rewards or settings. Import skips duplicate words in the target book.",
+    "km": "ការនាំចេញធម្មតារក្សាតែសៀវភៅដែលបានជ្រើស។ ការបម្រុងទុកទាំងអស់រួមបញ្ចូលពាក្យ អត្ថន័យ ប្រយោគគំរូ និងពាក្យគន្លឹះពីគ្រប់សៀវភៅ។ មិនអាចស្តាររូបភាព ក្រុមសៀវភៅ ប្រវត្តិរំឭក ពាក្យខុស រង្វាន់ ឬការកំណត់បានទេ។ ពាក្យដែលមានរួចនឹងរំលង។",
+    "zh": "普通文本导出仅保存当前单词本。全部备份将所有单词本的单词、释义、例句和提示合并保存。两者都无法恢复图片、分册、复习记录、错词、奖励或设置。导入时跳过目标单词本已有的词。"
+  }
+});
+NEWSTR.m10={
+  ja:"このブラウザーのデータを消す前に、必要な単語を保存してください。全単語帳バックアップでも画像や学習記録は復元できません。",
+  en:"Export your words before clearing browser data. Even the all-books backup cannot restore images or study records.",
+  km:"នាំចេញពាក្យមុនពេលលុបទិន្នន័យកម្មវិធីរុករក។ ការបម្រុងទុកសៀវភៅទាំងអស់ក៏មិនអាចស្តាររូបភាព ឬកំណត់ត្រាសិក្សាបានដែរ។",
+  zh:"清除浏览器数据前请先导出词汇。即使备份所有单词本，也无法恢复图片或学习记录。"
+};
 function nt(k,v){var e=NEWSTR[k];var x=e?(e[LANG]||e.ja):k;if(v)for(var q in v)x=x.split('{'+q+'}').join(v[q]);return x;}
 function applyNewLang(){document.querySelectorAll('[data-nt]').forEach(function(el){el.textContent=nt(el.getAttribute('data-nt'));});document.querySelectorAll('[data-nt-ph]').forEach(function(el){el.setAttribute('placeholder',nt(el.getAttribute('data-nt-ph')));});var sb=$('starBtn');if(sb&&typeof deck!=='undefined'&&deck.length&&cards[deck[pos]])sb.textContent=nt(cards[deck[pos]].star?'starred':'star');var pb=$('practiceBtn');if(pb)pb.textContent=nt((typeof practiceMode!=='undefined'&&practiceMode)?'practicing':'practice');if(typeof refreshImportDest==='function')refreshImportDest();if(typeof renderList==='function')renderList();if(typeof examUpdate==='function')examUpdate();}
 
@@ -379,7 +421,7 @@ document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttrib
 document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(STR[k])el.setAttribute("placeholder",t(k));});
 document.querySelectorAll("[data-i18n-alt]").forEach(function(el){var k=el.getAttribute("data-i18n-alt");if(STR[k])el.setAttribute("alt",t(k));});
 document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG);});
-document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+(LANG==="ja"?"":"?lang="+LANG)+a.getAttribute("data-hash");});
+document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+"?lang="+LANG+a.getAttribute("data-hash");});
 if(STR.title)document.title=t("title");
 var pl=document.getElementById("playLink");if(pl)pl.href="word-play.html?lang="+LANG;
 applyNewLang();if(window.onLangChange)onLangChange();
@@ -405,7 +447,9 @@ function loadCards(){
     else{cards=JSON.parse(raw)||[];cards.forEach(function(c){if(typeof c.learned!=="boolean")c.learned=false;});}
   }catch(e){cards=seedCards();}
 }
-function saveCards(){try{localStorage.setItem(CARDS_KEY,JSON.stringify(cards));clearSaveFail("cards");}catch(e){showSaveFail("cards");}}
+function saveCards(){
+  if(qrSnapshot&&!qrStillCurrent(qrSnapshot))clearQR();
+  try{localStorage.setItem(CARDS_KEY,JSON.stringify(cards));clearSaveFail("cards");}catch(e){showSaveFail("cards");}}
 function newCardId(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function ensureCardIds(){var changed=false;cards.forEach(function(c){if(!c.id){c.id=newCardId();changed=true;}});if(changed)saveCards();}
 /* ---- card images: IndexedDB, separate from localStorage card data ---- */
@@ -575,8 +619,8 @@ function exportText(list){
     return ex?w+"\t"+m+"\t"+ex:w+"\t"+m;
   }).join("\n");
 }
-function qrText(){
-  return deckCards(currentDeck).map(function(c){
+function qrText(list){
+  return list.map(function(c){
     var w=normWs(c.w);
     var m=normWs(c.m);
     var zh=c.zh?normWs(c.zh):"";
@@ -656,8 +700,22 @@ document.addEventListener("click",function(e){if(e.target&&e.target.id==="practi
 setInterval(examUpdate,2000);
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="importFile"&&e.target.files[0]){e.target.files[0].text().then(function(t){$("importTa").value=t;});}});
 document.addEventListener("click",function(e){
- if(e.target&&e.target.classList.contains("aiHintBtn")){var hw=($("hintWhat").value||nt("hint_default")).trim();var pr2=NEWSTR[e.target.dataset.ex==="1"?"prompt_hint_ex":"prompt_hint_noex"].en.replace("{h}",hw);var ml2=document.getElementById("meaningLang");if(ml2&&ml2.value.trim())pr2+="\nWrite the meanings in "+ml2.value.trim()+".";if(navigator.clipboard)navigator.clipboard.writeText(pr2);$("importMsg").textContent=nt("copied");}
- if(e.target&&e.target.classList.contains("aiPrompt")){var pr=NEWSTR[e.target.dataset.prompt].en;var ml=document.getElementById("meaningLang");var def={ja:"Japanese",en:"English",km:"Khmer",zh:"Chinese"};var lang=(ml&&ml.value.trim())||def[document.documentElement.lang]||"English";pr=pr.replace(/meaning in English/g,"meaning in "+lang);if(navigator.clipboard)navigator.clipboard.writeText(pr);$("importMsg").textContent=nt("copied");}
+ if(e.target && e.target.matches(".aiHintBtn, .aiPrompt")){
+   const languages={ja:"Japanese",en:"English",km:"Khmer",zh:"Simplified Chinese"};
+   const language=$("meaningLang").value.trim() || languages[LANG] || "English";
+   let prompt;
+   if(e.target.classList.contains("aiHintBtn")){
+     const key=e.target.dataset.ex==="1"?"prompt_hint_ex":"prompt_hint_noex";
+     const hint=$("hintWhat").value.trim() || nt("hint_default");
+     prompt=NEWSTR[key].en.replace("{h}",()=>hint)+"\nWrite the meanings in "+language+".";
+   }else{
+     prompt=NEWSTR[e.target.dataset.prompt].en.replace("meaning in English",()=>"meaning in "+language);
+   }
+   const manual=()=>{$("importMsg").textContent=nt("copyFailed")+" "+prompt;};
+   if(navigator.clipboard && navigator.clipboard.writeText){
+     navigator.clipboard.writeText(prompt).then(()=>{$("importMsg").textContent=nt("copied");},manual);
+   }else manual();
+ }
  if(e.target&&e.target.id==="printBtn"){var w=window.open("","_blank");var rows=deckCards(currentDeck).map(c=>"<tr><td style='border:1px solid #999;padding:12px'>"+esc(c.w)+"</td><td style='border:1px solid #999;padding:12px'>"+esc(c.m)+"</td></tr>").join("");w.document.write("<html><head><title>Word Cards</title></head><body><h2>"+esc(deckName(currentDeck))+"</h2><table style='border-collapse:collapse;width:100%;font-size:18px'>"+rows+"</table><script>window.print()<\/script></body></html>");w.document.close();}
 });
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="starBtn"&&deck.length){var c=cards[deck[pos]];c.star=!c.star;saveCards();renderStudy();}if(e.target&&e.target.id==="reverseBtn"){reverseMode=!reverseMode;flipped=false;renderStudy();}});
@@ -674,18 +732,40 @@ async function paramToPack(param){
   var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
   return await new Response(stream).text();
 }
+// A visible QR must still describe the selected book.
+var qrSnapshot=null;
+function clearQR(){
+  qrSnapshot=null;
+  lastQRUrl="";
+  $("qrBox").replaceChildren();
+  $("qrMsg").textContent="";
+  ["qrSaveBtn","qrShareBtn"].forEach(id=>$(id).classList.add("hidden"));
+}
+function confirmQR(snapshot){
+  return confirm([nt("qrWarning"),nt("qrCounts",{d:1,n:snapshot.count}),
+    deckName(snapshot.name)+" ("+snapshot.count+")","",nt("qrAsk")].join("\n"));
+}
+function qrStillCurrent(snapshot){
+  return snapshot.name===currentDeck && snapshot.text===qrText(deckCards(currentDeck));
+}
 async function makeQR(){
   var msg=$("qrMsg"),box=$("qrBox");
   var dc=deckCards(currentDeck);
   if(dc.length===0){msg.textContent=t("export_empty");return;}
   try{
-    var param=await packToParam(qrText());
+    const snapshot={name:currentDeck,count:dc.length,text:qrText(dc)};
+    if(!confirmQR(snapshot))return;
+    clearQR();
+    $("qrBtn").disabled=true;
+    var param=await packToParam(snapshot.text);
+    if(!qrStillCurrent(snapshot))return;
     var url=location.origin+location.pathname+"?pack="+param;
     if(url.length>2000){msg.textContent=t("qr_too_many",{n:dc.length});return;}
     var qr=qrcode(0,"M");qr.addData(url);qr.make();
     box.innerHTML=qr.createImgTag(4,8);box.querySelector("img").style.cssText="width:100%;max-width:340px;height:auto;image-rendering:pixelated";
+    qrSnapshot=snapshot;
     lastQRUrl=url;$("qrSaveBtn").classList.remove("hidden");$("qrShareBtn").classList.remove("hidden");msg.textContent=t("qr_done",{n:dc.length});
-  }catch(e){msg.textContent=t("qr_fail");}
+  }catch(e){msg.textContent=t("qr_fail");}finally{$("qrBtn").disabled=false;}
 }
 
 var lastQRUrl="";
@@ -771,7 +851,9 @@ function loadDecks(){
   if(decks.indexOf(currentDeck)<0)currentDeck=decks[0];
   saveDecks();
 }
-function saveDecks(){try{localStorage.setItem(DECKS_KEY,JSON.stringify(decks));localStorage.setItem(CURDECK_KEY,currentDeck);clearSaveFail("decks");}catch(e){showSaveFail("decks");}}
+function saveDecks(){
+  if(qrSnapshot&&!qrStillCurrent(qrSnapshot))clearQR();
+  try{localStorage.setItem(DECKS_KEY,JSON.stringify(decks));localStorage.setItem(CURDECK_KEY,currentDeck);clearSaveFail("decks");}catch(e){showSaveFail("decks");}}
 function deckName(d){return d||t("deck_default");}
 function deckCards(d){return cards.filter(function(c){return (c.deck||"")===d;});}
 function renderDecks(){
@@ -1409,8 +1491,8 @@ $("exportDlBtn").addEventListener("click",function(){downloadExport(false);});
 var _ea=$("exportAllBtn");if(_ea)_ea.addEventListener("click",function(){downloadExport(true);});
 $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
-$("qrSaveBtn").addEventListener("click",function(){saveQR();});
-$("qrShareBtn").addEventListener("click",function(){shareQR();});
+$("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
+$("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
 $("reportStudyBtn").addEventListener("click",function(){showStudyReport();});
 $("studyRepClose").addEventListener("click",function(){hideStudyReport();});
 $("studyRepCopy").addEventListener("click",function(){copyReport("studyRepMsg");});

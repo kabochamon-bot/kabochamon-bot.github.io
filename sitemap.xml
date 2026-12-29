@@ -30,11 +30,10 @@
     <lastmod>2026-12-09</lastmod>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://kabochamon.com/games/word-cards.html</loc>
-    <lastmod>2026-12-10</lastmod>
-    <priority>0.7</priority>
-  </url>
+  <url><loc>https://kabochamon.com/word-cards/</loc></url>
+  <url><loc>https://kabochamon.com/word-cards/en/</loc></url>
+  <url><loc>https://kabochamon.com/word-cards/km/</loc></url>
+  <url><loc>https://kabochamon.com/word-cards/zh/</loc></url>
   <url>
     <loc>https://kabochamon.com/games/word-maker.html</loc>
     <lastmod>2026-12-11</lastmod>
