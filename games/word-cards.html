@@ -35,9 +35,9 @@ h1{font-size:24px;margin:8px 0 2px}
 .listbox{text-align:left;margin-top:14px}
 .listbox h3{font-size:19px;margin:6px 0}
 .listempty{color:#8a6a4a;font-size:16px;margin:8px 0}
-.cardrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:14px;padding:9px 10px;margin:7px 0}
+.cardrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#FFF8EC;border:2px solid #FFD9A8;border-radius:14px;padding:9px 10px;margin:7px 0}
 .cardrow.learned{opacity:.55}
-.cardtxt{flex:1;min-width:0;cursor:pointer;text-align:left}
+.cardtxt{flex:1 1 140px;min-width:140px;cursor:pointer;text-align:left}
 .cw{font-size:18px;font-weight:900;word-break:break-word}
 .cm{font-size:15px;color:#8a6a4a;word-break:break-word}
 .lmark{color:#58A700;font-weight:900}
@@ -1518,7 +1518,7 @@ function renderAssign(){
   t.appendChild(img);});
 }
 document.addEventListener('change',e=>{
- if(e.target.id==='bulkImg'){[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{tray.push(r.result);renderAssign();};r.readAsDataURL(f);});}
+ if(e.target.id==='bulkImg'){[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=800;let w=im.width,h=im.height;if(w>max||h>max){const k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);tray.push(cv.toDataURL('image/jpeg',0.8));renderAssign();};im.src=r.result;};r.readAsDataURL(f);});}
  if(e.target.id==='packImport'&&e.target.files[0]){e.target.files[0].text().then(async txt=>{try{const pack=JSON.parse(txt);const base=pack.name||('Pack '+new Date().toISOString().slice(0,10));let nm=base,i=2;while(decks.indexOf(nm)>=0){nm=base+' ('+i+')';i++;}decks.push(nm);
    for(const item of pack.cards||[]){const nc={w:item.w,m:item.m,learned:false,deck:nm,id:newCardId()};if(item.ex)nc.ex=item.ex;if(item.zh)nc.zh=item.zh;cards.push(nc);if(item.img){const b=await (await fetch(item.img)).blob();await imgPut(nc.id,b);}}
    currentDeck=nm;saveDecks();saveCards();renderList();refreshImportDest(true);renderAssign();document.getElementById('packMsg').textContent='取り込みました：'+nm;}catch(err){document.getElementById('packMsg').textContent='取り込めませんでした。';}});}
@@ -1526,8 +1526,10 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',async e=>{
  if(e.target.id==='packExport'){const dc=deckCards(currentDeck);const out={name:currentDeck,cards:[]};
   for(const c of dc){const item={w:c.w,m:c.m};if(c.ex)item.ex=c.ex;if(c.zh)item.zh=c.zh;const idx=dc.indexOf(c);if(assigned[idx])item.img=assigned[idx];else if(c.id){const url=await imgGet(c.id);if(url){const b=await (await fetch(url)).blob();item.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});}}out.cards.push(item);}
-  const blob=new Blob([JSON.stringify(out)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kabochamon-word-pack.json';a.click();
-  document.getElementById('packMsg').textContent='パックを作りました。SNSでファイルとして送ってね。';}
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'});const fname='kabochamon-'+(currentDeck||'word-pack')+'.json';const file=new File([blob],fname,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});document.getElementById('packMsg').textContent='送る画面を開いたよ。TelegramやLINEを選んでね。';return;}catch(e){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  document.getElementById('packMsg').textContent='パックを保存したよ。ファイル名は '+fname+' 。ダウンロードの中にあるよ。';}
  if(e.target.closest&&e.target.closest('#levelUp summary'))setTimeout(renderAssign,50);
 });
 })();
