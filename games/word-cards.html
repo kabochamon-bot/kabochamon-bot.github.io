@@ -142,6 +142,10 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
 #qrBox a{display:block;margin:12px;color:#07589d}
 #lessons [hidden]{display:none}
 #lessons,#levelUp,#qrMsg{overflow-wrap:anywhere}
+.quickVoice{margin:8px auto;font-size:.9rem;text-align:left;color:#704117;overflow-wrap:anywhere}
+.quickVoice summary{cursor:pointer;padding:9px;background:#fff8ec;border-radius:12px}
+.quickVoice label{display:inline-grid;width:48%;margin:5px 1%;gap:4px}
+.quickVoice select{box-sizing:border-box;min-width:0;width:100%;padding:7px;font-size:16px;border:1px solid #dbac76;border-radius:8px;background:white;color:inherit}
 </style></head>
 <body>
 <div id="receiveStatus" role="status" hidden></div><div class="wrap">
@@ -263,7 +267,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" class="mini" id="qrBtn" data-i18n="qr_btn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
-      <p class="hint">⚠️ 例文が入るとリンク／QRが分割されます。画像はQR・リンクでは送れません。画像は別ファイルで送ってね。</p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" style="width:100%">🔗 リンクをコピー（メイン）</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
+      <p class="hint" data-i18n="qrSize"></p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" data-i18n="copyLinks" style="width:100%">🔗 リンクをコピー（メイン）</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -303,6 +307,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" id="markLearnedBtn" class="primary" data-i18n="mark_learned_btn">✓ 覚えた！</button><button type="button" id="starBtn">☆ スター</button><button type="button" id="reverseBtn" data-nt="reverse">⇄ 逆向き</button><button type="button" id="practiceBtn">🎲 練習モード</button>
     </div>
     <div class="speakmsg" id="speakMsg"></div>
+    <details class="quickVoice" id="studyVoice"></details>
     <details class="voiceBox" id="readingBox">
       <summary data-i18n="pronounce"></summary>
       <label><span data-i18n="wordSide"></span><input id="readWord" maxlength="120"></label>
@@ -389,7 +394,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
 
 <a class="back" href="../index.html" data-back="../index.html" data-hash="" data-i18n="back_world">← カボチャモンワールドにもどる</a>
 </div>
-<script src="word-speech.js"></script>
+<script src="word-speech.js?v=4"></script>
 <script>
 /* ---- i18n (ja/en/km/zh) ----
    NOTE: Khmer (km) and Chinese (zh) text in this file are Muse drafts and
@@ -437,12 +442,9 @@ Object.assign(STR,{
     "km": "របៀបអានពាក្យនៅលើកាតនេះ",
     "zh": "本卡片的读音"
   },
-  "readTip": {
-    "ja": "例：生物 → なまもの。空欄にすると元の読み方に戻るよ。設定と読み方は通常このブラウザーに保存されるよ。「自分用の控え」でも保存・復元できるよ。",
-    "en": "Enter a phonetic reading. Clear to reset. Readings and settings stay in this browser only.",
-    "km": "ឧទាហរណ៍៖ 生物 → なまもの។ ទុកប្រអប់នេះឱ្យទទេ ដើម្បីត្រឡប់ទៅរបៀបអានដើម។ ជាធម្មតា ការកំណត់ និងរបៀបអានត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ អ្នកក៏អាចរក្សាទុក និងស្តារវិញតាម «ច្បាប់ចម្លងផ្ទាល់ខ្លួន» បានដែរ។",
-    "zh": "填写读音，清空即可恢复。读音和设置仅保存在本浏览器。"
-  }
+  "readTip":{"ja": "読み上げてほしい音を入力します（例：生物 → なまもの）。言語は上の「読み上げ言語」で選びます。空欄や言語名だけのときは元の語を読みます。", "en": "Type how the text should sound (e.g., 生物 → なまもの). Choose the language above. A blank or a language name alone uses the original text.", "km": "បញ្ចូលរបៀបអាន (ឧ. 生物 → なまもの)។ ជ្រើសភាសាខាងលើ។ បើទុកទទេ ឬបញ្ចូលតែឈ្មោះភាសា កម្មវិធីនឹងអានអត្ថបទដើម។", "zh": "请输入读音（例如 生物 → なまもの）。请在上方选择朗读语言。留空或只填语言名称时朗读原文。"},
+  "qrSize":{"ja": "長い教材は複数のQR・リンクに分かれます。画像は教材ファイルで送ってください。", "en": "Long lessons use several QR codes or links. Send pictures in a lesson file.", "km": "មេរៀនវែងត្រូវបានបំបែកជាកូដ QR ឬតំណច្រើន។ ផ្ញើរូបភាពក្នុងឯកសារមេរៀន។", "zh": "长教材会分为多个二维码或链接。请用教材文件发送图片。"},
+  "copyLinks":{"ja": "🔗 全リンクをコピー", "en": "🔗 Copy all links", "km": "🔗 ចម្លងតំណទាំងអស់", "zh": "🔗 复制全部链接"}
 });
 
 var LANG="ja";
@@ -775,6 +777,7 @@ async function packToParam(text){
 // A visible QR must still describe the selected book.
 var qrSnapshot=null;
 function clearQR(){
+  window.qrLinks=[];
   qrFiles=[];
   qrSnapshot=null;
   $("qrBox").querySelectorAll("img").forEach(img=>URL.revokeObjectURL(img.src));
@@ -1002,6 +1005,7 @@ function renderStudy(){
   empty.classList.add("hidden");
   body.classList.remove("hidden");
   var c=cards[deck[pos]];
+  wordSpeech.controls($("studyVoice"),c.deck,LANG,true,renderVoiceBook);
   if($("readingBox").dataset.card!==String(c.id))$("readingBox").open=false;
   $("readingBox").dataset.card=c.id;
   ["readWord","readMeaning"].forEach(function(key){
@@ -1512,7 +1516,12 @@ $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
 $("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
 $("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
-var qlb=$("qrLinkBtn");if(qlb)qlb.addEventListener("click",function(){var links=window.qrLinks||[];if(!links.length)return;navigator.clipboard.writeText(links.join("\n")).then(function(){$("qrMsg").textContent="🔗 OK";});});
+$("qrLinkBtn").onclick=async function(){
+  if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;
+  const text=window.qrLinks.join("\n");
+  try{await navigator.clipboard.writeText(text);$("qrMsg").textContent="🔗 ✓"}
+  catch(e){$("qrMsg").textContent=nt("copyFailed");$("exportManual").value=text;$("exportManual").classList.remove("hidden");$("exportManual").select()}
+};
 $("reportStudyBtn").addEventListener("click",function(){showStudyReport();});
 $("studyRepClose").addEventListener("click",function(){hideStudyReport();});
 $("studyRepCopy").addEventListener("click",function(){copyReport("studyRepMsg");});
