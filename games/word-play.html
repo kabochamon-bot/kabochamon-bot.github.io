@@ -78,7 +78,7 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 <body><div class="wrap">
 <a class="back" id="backLink" href="word-cards.html">← 📖 単語カードに戻る</a>
 <h1 id="playTitle">🎃 カボチャモン単語あそび</h1>
-<div class="langs"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
+<div style="text-align:center;margin:8px 0">🔊 <select id="voiceLang"><option value="">Auto</option><option value="ja">日本語</option><option value="en">English</option><option value="km">ខ្មែរ</option><option value="zh">中文</option></select></div><div class="langs"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="km">ខ្មែរ</button><button type="button" data-lang="zh">中文</button></div>
 <div class="host"><img id="kaboFace" src="../assets/kabo-face.png" alt="Kabochamon" onerror="this.style.display='none'"><div class="bubble" id="kaboBubble"><p class="msg" id="kaboMsg">いっしょにあそぼう！正解するとクッキーが集まるよ🍪</p></div></div>
 <div class="card" id="kaboCard">
 <div class="jarWrap"><div class="jar"><div class="jarFill" id="jarFill" style="height:0%"></div><span>🍪🍪<br>🍪</span></div><div><p class="note" id="cookieInfo"></p><p class="note" id="stampInfo"></p><div class="stamps" id="stampDots"></div></div></div>
@@ -374,7 +374,7 @@ $("weakPlay").onclick=function(){
  document.querySelector(".games").scrollIntoView({behavior:"smooth"});
 };
 function speak(card){try{if($("gameVoice"))wordSpeech.controls($("gameVoice"),card.deck,LANG);if(!window.speechSynthesis)return false;
- var voice=wordSpeech.resolve(card,"w",LANG);
+ var voice=wordSpeech.resolve(card,"w",LANG);var vl=document.getElementById("voiceLang");if(vl&&vl.value){voice.lang=vl.value;voice.tag={ja:"ja-JP",en:"en-US",km:"km-KH",zh:"zh-CN"}[vl.value];}
  var u=new SpeechSynthesisUtterance(voice.text);u.lang=voice.tag;
  speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
 function hintPattern(word,level){
