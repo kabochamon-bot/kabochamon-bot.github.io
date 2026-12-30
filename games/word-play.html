@@ -69,6 +69,10 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 .prize.playing .gold{animation:glow .8s ease-in-out 3}
 @keyframes glow{50%{text-shadow:0 0 12px #ffa000;color:#9b4a00;transform:scale(1.06)}}
 .flying{position:absolute;left:50%;top:45%;pointer-events:none;font-size:25px}
+.quickVoice{margin:8px auto;font-size:.9rem;text-align:left;color:#704117;overflow-wrap:anywhere}
+.quickVoice summary{cursor:pointer;padding:9px;background:#fff8ec;border-radius:12px}
+.quickVoice label{display:inline-grid;width:48%;margin:5px 1%;gap:4px}
+.quickVoice select{box-sizing:border-box;min-width:0;width:100%;padding:7px;font-size:16px;border:1px solid #dbac76;border-radius:8px;background:white;color:inherit}
 </style>
 </head>
 <body><div class="wrap">
@@ -100,7 +104,7 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 <div class="card"><h2 id="weakTitle">🎯 弱点（まちがえた単語）</h2><p class="note" id="weakNote"></p><div id="weakList"></div><button id="weakPlay" class="primary" style="margin-top:8px;width:100%">🎯 弱点からあそぶ</button><p class="note" id="weakPlayNote"></p><button id="weakClear" style="margin-top:8px">弱点リストを消す</button></div>
 <p class="note" id="footNote">試作版です。単語は単語カードと同じ端末の中の単語帳を使います。</p>
 </div>
-<script src="word-speech.js"></script>
+<script src="word-speech.js?v=4"></script>
 <script>
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -369,7 +373,7 @@ $("weakPlay").onclick=function(){
  say(weakMode?tr("weakModeOn"):tr("hello"));
  document.querySelector(".games").scrollIntoView({behavior:"smooth"});
 };
-function speak(card){try{if(!window.speechSynthesis)return false;
+function speak(card){try{if($("gameVoice"))wordSpeech.controls($("gameVoice"),card.deck,LANG);if(!window.speechSynthesis)return false;
  var voice=wordSpeech.resolve(card,"w",LANG);
  var u=new SpeechSynthesisUtterance(voice.text);u.lang=voice.tag;
  speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
@@ -426,7 +430,10 @@ function refresh(){
  $("gAnagram").disabled=!latin;
 }
 $("deckSel").addEventListener("change",function(){weakMode=false;cur=this.value;try{localStorage.setItem("kabo_word_curdeck",cur)}catch(e){}refresh();renderWeak();clearTimeout(advanceTimer);$("earned").textContent="";$("stage").style.display="none"});
-function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;s.scrollIntoView({behavior:"smooth"})}
+function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;
+ const panel=document.createElement("details");panel.className="quickVoice";panel.id="gameVoice";
+ s.append(panel);wordSpeech.controls(panel,cur,LANG);
+ s.scrollIntoView({behavior:"smooth"})}
 $("gBingo").onclick=function(){beginRound();
  var cs=questionOrder(deckCards());if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
  var size=cs.length>=9?3:2, cells=cs.slice(0,size*size), callOrder=questionOrder(cells), idx=-1, hits=0, missedCall=-1;
