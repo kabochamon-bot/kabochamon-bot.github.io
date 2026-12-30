@@ -263,7 +263,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
       <button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存</button>
-      <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
+      <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button><button type="button" class="mini hidden" id="qrLinkBtn">🔗 リンクをコピー</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -780,7 +780,7 @@ function clearQR(){
   $("qrBox").querySelectorAll("img").forEach(img=>URL.revokeObjectURL(img.src));
   $("qrBox").replaceChildren();
   $("qrMsg").textContent="";
-  ["qrSaveBtn","qrShareBtn"].forEach(id=>$(id).classList.add("hidden"));
+  ["qrSaveBtn","qrShareBtn","qrLinkBtn"].forEach(id=>$(id).classList.add("hidden"));
 }
 function confirmQR(snapshot){
   return confirm([nt("qrWarning"),nt("qrCounts",{d:1,n:snapshot.count}),
@@ -1512,6 +1512,7 @@ $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
 $("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
 $("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
+var qlb=$("qrLinkBtn");if(qlb)qlb.addEventListener("click",function(){var links=window.qrLinks||[];if(!links.length)return;navigator.clipboard.writeText(links.join("\n")).then(function(){$("qrMsg").textContent="🔗 OK";});});
 $("reportStudyBtn").addEventListener("click",function(){showStudyReport();});
 $("studyRepClose").addEventListener("click",function(){hideStudyReport();});
 $("studyRepCopy").addEventListener("click",function(){copyReport("studyRepMsg");});

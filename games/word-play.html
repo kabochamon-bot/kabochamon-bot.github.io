@@ -550,9 +550,10 @@ $("gAnagram").onclick=function(){beginRound();
   var c=order[round],target=c.w.trim().toLowerCase(),letters=shuffle(target.replace(/ /g,"").split("")),picked=[];
   function pickedText(){var out="",pi=0;target.split("").forEach(function(ch){if(ch===" ")out+=" ␣ ";else if(pi<picked.length)out+=picked[pi++]});return out||"＿"}
   var ahint=0;
-  stage('<h2>'+esc(tr("anagram"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("meaningIs"))+'<b>'+esc(c.m)+'</b></p><div class="big" id="picked">＿</div><div class="hintpat" id="apat"></div><div class="choices" id="letters"></div><button id="ahint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="amsg"></p>');
+  stage('<h2>'+esc(tr("anagram"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("meaningIs"))+'<b>'+esc(c.m)+'</b></p><div class="big" id="picked">＿</div><div class="hintpat" id="apat"></div><div class="choices" id="letters"></div><button id="aback" style="width:100%;margin-top:10px">⌫</button><button id="ahint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="amsg"></p>');
   $("ahint").onclick=function(){if(ahint>=3)return;ahint++;$("apat").textContent=hintPattern(c.w.trim().toLowerCase(),ahint);this.textContent=hintLabel(ahint);if(ahint>=3)this.disabled=true};
   if(target.indexOf(" ")>=0)$("picked").textContent=pickedText();
+  $("aback").onclick=function(){if(!picked.length)return;picked.pop();$("picked").textContent=pickedText();var bs=$("letters").querySelectorAll("button[disabled]");if(bs.length)bs[bs.length-1].disabled=false;};
   letters.forEach(function(ch){var b=document.createElement("button");b.textContent=ch;b.onclick=function(){b.disabled=true;picked.push(ch);$("picked").textContent=pickedText();
     if(picked.length===letters.length){round++;if(picked.join("")===target.replace(/ /g,"")){score++;react("correct");credit(c);$("amsg").textContent=tr("correct");advanceTimer=setTimeout(ask,900)}else{react("wrong");recordWeak(c);$("amsg").innerHTML=tr("answerLook",{a:esc(c.w)})+"<br><button class=\"primary\" id=\"anext\">"+esc(tr("next"))+"</button>";$("anext").onclick=ask}}};$("letters").appendChild(b)});}
  ask();

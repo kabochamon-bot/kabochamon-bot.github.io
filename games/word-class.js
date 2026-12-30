@@ -153,7 +153,7 @@ async function makeQR(){
    const count=Math.ceil(encoded.length/limit);
    if(count>128)throw RangeError();
    const id=await digest(encoded);
-   const list=[],box=document.createDocumentFragment();
+   const list=[],links=[],box=document.createDocumentFragment();
    for(let i=0;i<count;i++){
      const piece=encoded.slice(i*limit,(i+1)*limit);
      const part=(i+1)+"."+count+"."+piece;
@@ -170,12 +170,12 @@ async function makeQR(){
      const img=document.createElement("img");img.loading="lazy";img.alt="QR "+(i+1)+"/"+count;
      img.src=URL.createObjectURL(file);
      const link=document.createElement("a");link.href=img.src;link.download=file.name;link.textContent="⬇ "+img.alt;
-     box.append(img,link);list.push(file);
+     box.append(img,link);list.push(file);links.push(url);
      $("qrMsg").textContent=img.alt;
    }
    if(!qrStillCurrent(snap)){box.querySelectorAll("img").forEach(img=>URL.revokeObjectURL(img.src));return}
-   qrSnapshot=snap;qrFiles=list;$("qrBox").append(box);
-   for(const k of ["qrSaveBtn","qrShareBtn"])$(k).classList.remove("hidden");
+   qrSnapshot=snap;qrFiles=list;window.qrLinks=links;$("qrBox").append(box);
+   for(const k of ["qrSaveBtn","qrShareBtn","qrLinkBtn"])$(k).classList.remove("hidden");
    $("qrMsg").textContent=t("qr_done",{n:dc.length})+" · "+count+" QR";
  }catch(e){$("qrMsg").textContent=nt(e instanceof RangeError?"large":"bad")}
  finally{$("qrBtn").disabled=false}
