@@ -207,7 +207,10 @@ async function readQR(){
    }
  }
  const existing=localStorage.getItem(marker+id);
- if(existing&&decks.includes(existing)){statusText(nt("doneBook")+" · "+existing);return}
+ if(existing&&decks.includes(existing)){
+   if(safeVersion()){localStorage.setItem(CURDECK_KEY,existing);currentDeck=existing;rememberVersion();afterBook()}
+   statusText(nt("doneBook")+" · "+existing+" · "+deckCards(existing).length);return
+ }
  if(existing){localStorage.removeItem(marker+id);return readQR()}
  const raw=await unpack(data);
  const items=legacy?parseRows(raw):JSON.parse(raw);
