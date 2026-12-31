@@ -1446,6 +1446,7 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
     });
     document.querySelector(".wc-feature a:last-child").href = "word-cards/" + (lang === "ja" ? "" : lang + "/");
+    document.querySelector(".wc-feature a:first-of-type").href = "games/word-cards.html?lang=" + lang;
     document.getElementById("aiEntry").textContent="🤖 "+({ja:"先生向け・AIで教材を作る",en:"Teachers · Create with AI",km:"សម្រាប់គ្រូ · បង្កើតមេរៀនជាមួយ AI",zh:"教师用 AI 制作教材"})[lang];
     var FLY = {ja: "assets/flyer-ja.jpg", en: "assets/flyer-en.jpg", km: "assets/flyer-km.jpg", zh: "assets/flyer-en.jpg"};
     var fsrc = FLY[lang] || FLY.ja;
