@@ -7,6 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://kabochamon.com/">
 <title>カボチャモン公式サイト | KABOCHAMON Official</title>
 <meta name="description" content="カンボジアの学校の子どもたちと生まれたカボチャクマ「カボチャモン」の公式サイト。笑顔の力で、From Cambodia to the World! スタンプ・グッズ・熊本への寄付の取り組みを紹介します。" />
 <meta property="og:type" content="website">
@@ -287,6 +288,14 @@
   .news-date{display:inline-block;background:var(--orange-soft);color:var(--orange-deep);font-weight:800;border-radius:999px;padding:2px 12px;font-size:.82rem;margin-bottom:8px}
   .news-item p{margin:0 0 10px;font-weight:700}
   .news-item img,.news-item video{width:100%;border-radius:14px;display:block}
+  .langs button{min-height:44px}
+  .wc-door{display:flex;flex-direction:column;background:white;border:3px solid #f0c98a;border-radius:22px}
+  .wc-door a:first-child{flex:1;border:0!important;padding-bottom:0!important}
+  .wc-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#854006;font-weight:800;text-decoration:underline;text-align:center;padding:0 10px}
+  .wc-feature{background:#fff5d6;border:2px solid #efbc69;border-radius:22px;padding:clamp(16px,4vw,36px);margin:18px auto;overflow-wrap:anywhere;color:#503117}
+  .wc-feature h3{font-size:clamp(1.3rem,4vw,1.85rem)}
+  .wc-feature a:first-of-type{background:#a64209;color:white;border-radius:30px;padding:8px 22px;text-decoration:none;margin:12px 10px 0 0}
+  .wc-link:focus-visible,.wc-door a:focus-visible{outline:3px solid #16469b}
 </style>
 </head>
 <body>
@@ -304,7 +313,7 @@
       <a href="#stickers" data-i18n="nav_sticker">スタンプ</a>
       <a href="#play" data-i18n="nav_play">あそび・まなび</a>
       <a href="#goods" data-i18n="nav_goods">グッズ</a>
-      <a href="games/word-cards.html" data-i18n="nav_remember">おぼえる</a>
+      <a href="games/word-cards.html" data-i18n="nav_remember">単語カード</a>
     </nav>
     <div class="langs" role="group" aria-label="Language / 言語">
       <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -347,7 +356,8 @@
   <section id="doors"><div class="wrap">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0">
       <a href="4koma.html" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎬</div><h2 data-i18n="door_story_h">物語・四コマ</h2><p data-i18n="door_story_p">毎日、新しい笑顔を。SNSもここ</p></a>
-      <a href="#academy" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎓</div><h2 data-i18n="door_learn_h">学ぶ・遊ぶ</h2><p data-i18n="door_learn_p">さんすう・ことば・ゲーム</p></a>
+      <div class="wc-door"><a href="#academy" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎓</div><h2 data-i18n="door_learn_h">学ぶ・遊ぶ</h2><p data-i18n="door_learn_p">さんすう・ことば・ゲーム</p></a>
+        <a class="wc-link" href="games/word-cards.html" data-i18n="wcQuick">単語カードで学ぶ</a></div>
       <a href="#goods" style="background:#fff;border:3px solid #f0c98a;border-radius:22px;padding:22px 14px;text-decoration:none;color:inherit;text-align:center"><div style="font-size:2.4rem">🎁</div><h2 data-i18n="door_goods_h">グッズ・応援</h2><p data-i18n="door_goods_p">ワールドチケットと商品</p></a>
     </div>
   </div></section>
@@ -720,6 +730,13 @@
     <div class="wrap">
       <details class="sec-fold">
       <summary class="sec-head"><span class="ico" aria-hidden="true">🎓</span><h2 data-i18n="academy_h">カボチャモンアカデミー</h2></summary>
+      <article class="wc-feature">
+        <h3>🃏 <span data-i18n="wcTitle">カボチャモン単語カード</span></h3>
+        <strong data-i18n="wcTag">自分で作る、覚える、遊ぶ、みんなに届ける。</strong>
+        <p data-i18n="wcDesc">無料・登録不要。自分で作る単語カードで音声を聞いて復習。8種類のゲームやQR共有も。</p>
+        <a class="wc-link" href="games/word-cards.html" data-i18n="wcStart">すぐに学ぶ</a>
+        <a class="wc-link" href="word-cards/" data-i18n="wcGuide">使い方・特徴</a>
+      </article>
       <p class="sec-sub" data-i18n="academy_sub">ゲームというより、学び。夢を言葉にして、育てよう。</p>
       <div class="game-grid">
         <article class="game-card">
@@ -1376,13 +1393,49 @@
     }
   };
 
+  Object.assign(I18N.en, {
+  "nav_remember": "Word Cards",
+  "wcQuick": "Learn with word cards",
+  "wcTitle": "Kabochamon Word Cards",
+  "wcDesc": "Free, no sign-up. Make word cards, listen, review, try eight games and share by QR code.",
+  "wcTag": "Make your cards, practice, play and share.",
+  "wcStart": "Start learning",
+  "wcGuide": "How it works"
+});
+  Object.assign(I18N.km, {
+  "nav_remember": "កាតពាក្យ",
+  "wcQuick": "រៀនតាមកាតពាក្យ",
+  "wcTitle": "កាតពាក្យ កាបូឆាម៉ុន",
+  "wcDesc": "ឥតគិតថ្លៃ មិនបាច់ចុះឈ្មោះ។ បង្កើតកាតពាក្យ ស្តាប់ រំឭក លេងល្បែង ៨ ប្រភេទ និងចែករំលែកតាម QR។",
+  "wcTag": "បង្កើតកាត រៀនចងចាំ លេង និងចែករំលែក។",
+  "wcStart": "ចាប់ផ្តើមរៀន",
+  "wcGuide": "របៀបប្រើ និងមុខងារ"
+});
+  Object.assign(I18N.zh, {
+  "nav_remember": "单词卡",
+  "wcQuick": "用单词卡学习",
+  "wcTitle": "南瓜萌单词卡",
+  "wcDesc": "免费，无需注册。制作单词卡，听发音、复习、玩8种游戏，还能用二维码分享。",
+  "wcTag": "自己制作、记忆、游戏，分享给大家。",
+  "wcStart": "立即学习",
+  "wcGuide": "用法与特色"
+});
   var jaText = {};
   document.querySelectorAll("[data-i18n]").forEach(function(el){
     jaText[el.getAttribute("data-i18n")] = el.textContent;
   });
 
+  const description = document.querySelector('meta[name="description"]');
+  const pageMeta = {
+    ja: [document.title, description.content],
+    en: ["Kabochamon Official", "Explore Kabochamon stories, word cards, learning games and goods from Cambodia."],
+    km: ["គេហទំព័រផ្លូវការ កាបូឆាម៉ុន", "ស្វែងយល់ពីរឿង កាតពាក្យ ល្បែងសិក្សា និងទំនិញកាបូឆាម៉ុនពីកម្ពុជា។"],
+    zh: ["南瓜萌官方网站", "探索来自柬埔寨的南瓜萌故事、单词卡、学习游戏和周边商品。"]
+  };
   function setLang(lang){
     if (["ja", "en", "km", "zh"].indexOf(lang) < 0) { lang = "ja"; }
+    document.title = pageMeta[lang][0];
+    description.content = pageMeta[lang][1];
     document.documentElement.lang = (lang === "km") ? "km" : (lang === "en" ? "en" : (lang === "zh" ? "zh-CN" : "ja"));
     document.querySelectorAll("[data-i18n]").forEach(function(el){
       var key = el.getAttribute("data-i18n");
@@ -1392,6 +1445,7 @@
     document.querySelectorAll(".langs button").forEach(function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
     });
+    document.querySelector(".wc-feature a:last-child").href = "word-cards/" + (lang === "ja" ? "" : lang + "/");
     document.getElementById("aiEntry").textContent="🤖 "+({ja:"先生向け・AIで教材を作る",en:"Teachers · Create with AI",km:"សម្រាប់គ្រូ · បង្កើតមេរៀនជាមួយ AI",zh:"教师用 AI 制作教材"})[lang];
     var FLY = {ja: "assets/flyer-ja.jpg", en: "assets/flyer-en.jpg", km: "assets/flyer-km.jpg", zh: "assets/flyer-en.jpg"};
     var fsrc = FLY[lang] || FLY.ja;
