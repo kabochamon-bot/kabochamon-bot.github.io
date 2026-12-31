@@ -491,7 +491,7 @@ $("gMemory").onclick=function(){beginRound();
    d.textContent=tile.t;d.classList.remove("back");d.classList.add("open");open.push(d);d._k=tile.k;
    if(open.length===2){moves++;var a=open[0],b=open[1];
      if(a._k===b._k){react("correct");credit(cs[a._k]);a.classList.add("done");b.classList.add("done");done++;open=[];if(done===cs.length){$("mmsg").textContent=tr("memoryDone",{n:moves});finishRound(3)}}
-     else{react("wrong");recordWeak(cs[a._k]);recordWeak(cs[b._k]);setTimeout(function(){a.textContent="🎃";b.textContent="🎃";a.classList.remove("open");b.classList.remove("open");a.classList.add("back");b.classList.add("back");open=[]},800)}
+     else{react("wrong");/* memory mismatch: no weak count */setTimeout(function(){a.textContent="🎃";b.textContent="🎃";a.classList.remove("open");b.classList.remove("open");a.classList.add("back");b.classList.add("back");open=[]},800)}
    }};g.appendChild(d)});
 };
 $("gSpeed").onclick=function(){beginRound();
