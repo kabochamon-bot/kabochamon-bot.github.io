@@ -319,7 +319,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" class="mini" id="qrBtn" data-i18n="qr_btn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
-      <p class="hint" data-i18n="qrSize"></p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" data-i18n="copyLinks" style="width:100%">🔗 リンクをコピー（メイン）</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
+      <p class="hint" data-i18n="qrSize"></p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" data-i18n="copyLinks" style="width:100%">🔗 リンクをコピー（メイン）</button> <button type="button" class="nextbtn big hidden" id="qrLinkShareBtn" style="width:100%">📤 リンクを共有する</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -819,7 +819,7 @@ function clearQR(){
   $("qrBox").querySelectorAll("img").forEach(img=>URL.revokeObjectURL(img.src));
   $("qrBox").replaceChildren();
   $("qrMsg").textContent="";
-  ["qrSaveBtn","qrShareBtn","qrLinkBtn"].forEach(id=>$(id).classList.add("hidden"));
+  ["qrSaveBtn","qrShareBtn","qrLinkBtn","qrLinkShareBtn"].forEach(id=>$(id).classList.add("hidden"));
 }
 function confirmQR(snapshot){
   return confirm([nt("qrWarning"),nt("qrCounts",{d:1,n:snapshot.count}),
@@ -1552,7 +1552,7 @@ $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
 $("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
 $("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
-$("qrLinkBtn").onclick=async function(){
+$("qrLinkShareBtn").onclick=async function(){var t=(window.qrLinks||[]).join("\n");if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t)}catch(e){}}};$("qrLinkBtn").onclick=async function(){document.getElementById("qrLinkShareBtn").classList.remove("hidden");
   if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;
   const text=window.qrLinks.join("\n");
   try{await navigator.clipboard.writeText(text);$("qrMsg").textContent="🔗 ✓"}
