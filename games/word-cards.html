@@ -319,7 +319,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" class="mini" id="qrBtn" data-i18n="qr_btn">📷 QRコードを作る</button>
       <div id="qrBox" style="text-align:center;margin-top:10px"></div>
       <div class="addmsg" id="qrMsg"></div>
-      <p class="hint" data-i18n="qrSize"></p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" data-i18n="copyLinks" style="width:100%">🔗 リンクをコピー（メイン）</button> <button type="button" class="nextbtn big hidden" id="qrLinkShareBtn" style="width:100%">📤 リンクを共有する</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
+      <p class="hint" data-i18n="qrSize"></p><button type="button" class="nextbtn big hidden" id="qrLinkBtn" data-i18n="copyLinks" style="width:100%">🔗 リンクをコピー（メイン）</button> <button type="button" class="nextbtn big hidden" id="qrLinkShareBtn" data-i18n="shareLinks" style="width:100%">📤 リンクを共有する</button><br><button type="button" class="mini hidden" id="qrSaveBtn" data-i18n="qr_save">💾 QR画像を保存（印刷用）</button> <button type="button" class="mini hidden" id="qrShareBtn" data-i18n="qr_share">📤 QR画像を送る</button>
     </div>
     <div class="repbox hidden" id="studyReport">
       <div class="reptitle" data-i18n="report_title">📋 せいせきカード</div>
@@ -496,7 +496,8 @@ Object.assign(STR,{
   },
   "readTip":{"ja": "読み上げてほしい音を入力します（例：生物 → なまもの）。言語は上の「読み上げ言語」で選びます。空欄や言語名だけのときは元の語を読みます。", "en": "Type how the text should sound (e.g., 生物 → なまもの). Choose the language above. A blank or a language name alone uses the original text.", "km": "បញ្ចូលរបៀបអាន (ឧ. 生物 → なまもの)។ ជ្រើសភាសាខាងលើ។ បើទុកទទេ ឬបញ្ចូលតែឈ្មោះភាសា កម្មវិធីនឹងអានអត្ថបទដើម។", "zh": "请输入读音（例如 生物 → なまもの）。请在上方选择朗读语言。留空或只填语言名称时朗读原文。"},
   "qrSize":{"ja": "長い教材は複数のQR・リンクに分かれます。画像は教材ファイルで送ってください。", "en": "Long lessons use several QR codes or links. Send pictures in a lesson file.", "km": "មេរៀនវែងត្រូវបានបំបែកជាកូដ QR ឬតំណច្រើន។ ផ្ញើរូបភាពក្នុងឯកសារមេរៀន។", "zh": "长教材会分为多个二维码或链接。请用教材文件发送图片。"},
-  "copyLinks":{"ja": "🔗 全リンクをコピー", "en": "🔗 Copy all links", "km": "🔗 ចម្លងតំណទាំងអស់", "zh": "🔗 复制全部链接"}
+  "copyLinks":{"ja": "🔗 全リンクをコピー", "en": "🔗 Copy all links", "km": "🔗 ចម្លងតំណទាំងអស់", "zh": "🔗 复制全部链接"},
+  "shareLinks":{"ja": "📤 リンクを共有する", "en": "📤 Share links", "km": "📤 ចែករំលែកតំណ", "zh": "📤 分享链接"}
 });
 
 var LANG="ja";
@@ -827,6 +828,15 @@ function confirmQR(snapshot){
 }
 function qrStillCurrent(snapshot){
   return snapshot.name===currentDeck && snapshot.text===qrText(deckCards(currentDeck));
+}
+function qrLinkText(){
+  var m={
+    ja:"📚 カボチャモン単語カードです（{n}語）。下のリンクを全部開いてください。開くと単語帳が入ります。",
+    en:"📚 Kabochamon Word Cards ({n} words). Please open all the links below. Opening them adds the word book to your phone.",
+    km:"📚 នេះជាកាតពាក្យ Kabochamon ({n} ពាក្យ)។ សូមបើកតំណខាងក្រោមទាំងអស់។ ពេលបើក សៀវភៅពាក្យនឹងចូលក្នុងទូរស័ព្ទ។",
+    zh:"📚 这是 Kabochamon 单词卡（{n}个词）。请打开下面的全部链接，打开后词本就会进入手机。"
+  };
+  return (m[LANG]||m.ja).replace("{n}",qrSnapshot.count)+"\n"+window.qrLinks.join("\n");
 }
 
 /* ---- speech ---- */
@@ -1552,9 +1562,9 @@ $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
 $("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
 $("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
-$("qrLinkShareBtn").onclick=async function(){if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;var t=(window.qrLinks||[]).join("\n");if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t)}catch(e){}}};$("qrLinkBtn").onclick=async function(){document.getElementById("qrLinkShareBtn").classList.remove("hidden");
+$("qrLinkShareBtn").onclick=async function(){if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;var t=qrLinkText();if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t)}catch(e){}}};$("qrLinkBtn").onclick=async function(){document.getElementById("qrLinkShareBtn").classList.remove("hidden");
   if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;
-  const text=window.qrLinks.join("\n");
+  const text=qrLinkText();
   try{await navigator.clipboard.writeText(text);$("qrMsg").textContent="🔗 ✓"}
   catch(e){$("qrMsg").textContent=nt("copyFailed");$("exportManual").value=text;$("exportManual").classList.remove("hidden");$("exportManual").select()}
 };
