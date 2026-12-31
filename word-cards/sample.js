@@ -38,7 +38,7 @@
     $("flip").setAttribute("aria-expanded",String(!$("meaning").hidden));
   };
   $("next").onclick = () => { index = (index+1)%sets[topic].length; show(); };
-  $("save").onclick = () => {
+  function save(topic) {
     const name = "🃏 "+topics[topic].textContent+" · "+lang;
     const keys = ["kabo_word_cards","kabo_word_decks","kabo_word_curdeck"];
     const old = [];
@@ -54,7 +54,7 @@
         return;
       }
       if (!decks.length) decks.push("");
-      sets[topic].forEach((row,i) => cards.push({...pair(row),deck:name,id:prefix+i,learned:false}));
+      sets[topic].forEach((row,i) => cards.push({...pair(row),deck:name,id:prefix+Date.now()+"-"+i,learned:false}));
       decks.push(name);
       const values = [JSON.stringify(cards),JSON.stringify(decks),name];
       for (const key of keys) {
@@ -69,6 +69,23 @@
         else localStorage.setItem(keys[i],old[i]);
       }
       status.textContent = ["Could not save.","保存できませんでした。","មិនអាចរក្សាទុកបានទេ។","无法保存。"][column];
+    }
+  }
+  $("save").onclick = async () => {
+    const selected = topic;
+    const button = $("save");
+    button.disabled = true;
+    try {
+      // Use the same lock as the cards page to avoid competing writes.
+      if (!navigator.locks) return save(selected);
+      await navigator.locks.request("kabo-word-cards-presence-v1", {ifAvailable:true}, lock => {
+        if (!lock) throw Error();
+        if (topic === selected) save(selected);
+      });
+    } catch {
+      status.textContent = ["Close other word card tabs and try again.","ほかの単語カードのタブを閉じてから、もう一度お試しください。","សូមបិទផ្ទាំងកាតពាក្យផ្សេងទៀត រួចព្យាយាមម្តងទៀត។","请关闭其他单词卡标签页后重试。"][column];
+    } finally {
+      button.disabled = false;
     }
   };
   show();
