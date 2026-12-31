@@ -9,20 +9,33 @@
     ["cat|ねこ|ឆ្មា|猫","dog|いぬ|ឆ្កែ|狗","bird|とり|បក្សី|鸟","fish|さかな|ត្រី|鱼","elephant|ぞう|ដំរី|大象","rabbit|うさぎ|ទន្សាយ|兔子","horse|うま|សេះ|马","monkey|さる|ស្វា|猴子"],
     ["Hello|こんにちは|សួស្តី|你好","Good morning|おはよう|អរុណសួស្តី|早上好","Good night|おやすみ|រាត្រីសួស្តី|晚安","Thank you|ありがとう|អរគុណ|谢谢","Goodbye|さようなら|លាហើយ|再见","Sorry|ごめんなさい|សុំទោស|对不起","See you|またね|ជួបគ្នាពេលក្រោយ|回头见","Welcome|ようこそ|សូមស្វាគមន៍|欢迎"]
   ];
+  const definitions = {
+    apple:"a round fruit, often red or green", banana:"a long yellow fruit", grape:"a small round fruit that grows in bunches",
+    orange:"a round orange fruit", mango:"a sweet tropical fruit", lemon:"a sour yellow fruit", pear:"a sweet fruit, narrow at the top",
+    pineapple:"a large tropical fruit with spiky skin", red:"the color of a ripe tomato", blue:"the color of a clear sky",
+    yellow:"the color of a lemon", green:"the color of leaves", white:"the color of snow", black:"the darkest color",
+    pink:"a pale red color", purple:"a color made from red and blue", cat:"a small animal that says meow",
+    dog:"an animal that says woof", bird:"an animal with wings and feathers", fish:"an animal that lives in water",
+    elephant:"a very large animal with a long trunk", rabbit:"a small animal with long ears", horse:"a large animal people can ride",
+    monkey:"an animal that climbs trees", "Hello":"a greeting when you meet someone", "Good morning":"a greeting in the morning",
+    "Good night":"words you say before sleep", "Thank you":"words you say when someone helps you",
+    "Goodbye":"words you say when you leave", "Sorry":"words you say when you made a mistake",
+    "See you":"words you say when you hope to meet again", "Welcome":"words you say to greet a guest"
+  };
   const $ = id => document.getElementById(id);
   const topics = [...document.querySelectorAll("[data-topic]")];
   const status = document.querySelector("#sample [role=status]");
   let topic = 0, index = 0;
   function pair(row) {
     const words = row.split("|");
-    return {w:words[0], m:words[column || 1]};
+    return {w:words[0], m:column === 0 ? (definitions[words[0]] || words[0]) : words[column]};
   }
   function show(){
     const {w,m} = pair(sets[topic][index]);
     $("word").textContent = (index+1)+"/8 · "+w;
     $("word").lang = "en";
     $("meaning").textContent = m;
-    $("meaning").lang = column ? lang : "ja";
+    $("meaning").lang = lang;
     $("meaning").hidden = true;
     $("flip").setAttribute("aria-expanded","false");
     status.textContent = "";
