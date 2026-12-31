@@ -750,12 +750,12 @@ function openEdit(i,row){
     var w=normWs(iw.value),m=normWs(im.value);
     var msg=$("addMsg");
     if(!w||!m){msg.textContent=t("add_empty");return;}
-    var dup=cards.some(function(x,j){return j!==i&&normWs(x.w).toLowerCase()===w.toLowerCase();});
+    var dup=cards.some(function(x,j){return j!==i&&(x.deck||"")===(c.deck||"")&&normWs(x.w).toLowerCase()===w.toLowerCase()&&normWs(x.m)===m;});
     if(dup){msg.textContent=t("add_dup");return;}
     c.w=w;c.m=m;var exv=normWs(ie.value);if(exv)c.ex=exv;else delete c.ex;var zhv=normWs(iz.value);if(zhv)c.zh=zhv;else delete c.zh;saveCards();renderList();
   });
   cx.addEventListener("click",function(){renderList();});
-  row.appendChild(iw);row.appendChild(im);row.appendChild(ie);row.appendChild(iz);row.appendChild(sv);row.appendChild(cx);
+  var em=document.createElement("div");em.className="hint";em.setAttribute("role","status");row.appendChild(iw);row.appendChild(im);row.appendChild(ie);row.appendChild(iz);row.appendChild(em);row.appendChild(sv);row.appendChild(cx);sv.addEventListener("click",function(){em.textContent=$("addMsg").textContent;});
   iw.focus();
 }
 /* ---- export / import ---- */
