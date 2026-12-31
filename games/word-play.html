@@ -48,6 +48,31 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 .caller img{width:72px;height:72px;object-fit:contain}
 .langs{display:flex;gap:8px;justify-content:center;margin:8px 0}.langs button{min-height:42px;padding:8px 14px}.langs button.on{background:#FB8C00;color:#fff;font-weight:bold}html[lang=km] body{line-height:1.7}
 .ws button{width:32px;height:32px;margin:1px;font-size:16px;font-weight:bold;border-radius:6px;border:1px solid #FFCC80;background:#fff}.ws button.sel{background:#BBDEFB}.ws button.found{background:#C8E6C9}.ws button.hint{background:#FFF9C4}.ws button.hint2{background:#FFE082}.ws{font-family:monospace;font-size:20px;letter-spacing:2px;text-align:center;line-height:1.5;white-space:pre}
+#stage{scroll-margin-top:105px}
+.prize{position:relative;overflow:hidden;text-align:center;background:linear-gradient(135deg,#fff6c7,#ffe7da);border:2px solid #ffae40;border-radius:20px;padding:16px 8px;margin-bottom:10px;overflow-wrap:anywhere;color:#873409;font-weight:800}
+.prize strong{display:block;color:#a52f12;font-size:clamp(21px,4vw,32px)}
+.prize img{width:62px;height:62px;object-fit:contain}
+.prize .gain{font-size:24px;color:#075e53}
+.stars{display:block;color:#914100;font-weight:bold}
+#earned{overflow-wrap:anywhere;text-align:center;color:#075e53;font-weight:800}
+.prize{padding-top:30px;isolation:isolate}
+.prize img{width:84px;height:84px}
+.prize button{margin-top:10px;background:white;color:#873409;font-size:16px}
+.prize i{position:absolute;z-index:-1;width:9px;height:15px;pointer-events:none;border-radius:2px;transform:rotate(28deg)}
+.prize.playing img{animation:hop .8s ease-in-out 3}
+.prize.playing i{animation:fall 2.1s ease-in-out both}
+@keyframes hop{45%{transform:translateY(-26px) rotate(10deg)}80%{transform:scale(1.08,.92)}}
+@keyframes fall{from{top:-18px}to{top:104%;transform:rotate(550deg)}}
+@media(prefers-reduced-motion:reduce){.host *{animation:none!important}}
+
+.prize .jar{position:absolute;right:9%;top:48px;width:42px;height:52px;font-size:17px}
+.prize.playing .gold{animation:glow .8s ease-in-out 3}
+@keyframes glow{50%{text-shadow:0 0 12px #ffa000;color:#9b4a00;transform:scale(1.06)}}
+.flying{position:absolute;left:50%;top:45%;pointer-events:none;font-size:25px}
+.quickVoice{margin:8px auto;font-size:.9rem;text-align:left;color:#704117;overflow-wrap:anywhere}
+.quickVoice summary{cursor:pointer;padding:9px;background:#fff8ec;border-radius:12px}
+.quickVoice label{display:inline-grid;width:48%;margin:5px 1%;gap:4px}
+.quickVoice select{box-sizing:border-box;min-width:0;width:100%;padding:7px;font-size:16px;border:1px solid #dbac76;border-radius:8px;background:white;color:inherit}
 </style>
 </head>
 <body><div class="wrap">
@@ -61,6 +86,7 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 <div class="card">
 <label><b id="deckLabel">単語帳をえらぶ</b></label>
 <select id="deckSel"></select>
+<details class="quickVoice" id="bookVoice"></details>
 <p class="note" id="deckInfo"></p>
 <div class="games">
 <button id="gBingo">🎯 ビンゴ</button>
@@ -74,10 +100,12 @@ a.back{display:inline-block;margin:8px 0;color:#1565C0;font-weight:bold}
 </div>
 <p class="note" id="letterRules"></p>
 </div>
+<label><input type="checkbox" id="soundFX"> <span id="soundLabel"></span></label><div id="earned" role="status"></div>
 <div class="card" id="stage" style="display:none"></div>
-<div class="card"><h2 id="weakTitle">🎯 弱点（まちがえた単語）</h2><p class="note" id="weakNote"></p><div id="weakList"></div><button id="weakPlay" class="primary" style="margin-top:8px;width:100%">🎯 弱点だけであそぶ</button><p class="note" id="weakPlayNote"></p><button id="weakClear" style="margin-top:8px">弱点リストを消す</button></div>
+<div class="card"><h2 id="weakTitle">🎯 弱点（まちがえた単語）</h2><p class="note" id="weakNote"></p><div id="weakList"></div><button id="weakPlay" class="primary" style="margin-top:8px;width:100%">🎯 弱点からあそぶ</button><p class="note" id="weakPlayNote"></p><button id="weakClear" style="margin-top:8px">弱点リストを消す</button></div>
 <p class="note" id="footNote">試作版です。単語は単語カードと同じ端末の中の単語帳を使います。</p>
 </div>
+<script src="word-speech.js?v=4"></script>
 <script>
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -86,7 +114,7 @@ var cards=[],decks=[],cur="";
 try{cards=JSON.parse(localStorage.getItem("kabo_word_cards")||"[]")}catch(e){cards=[]}
 try{decks=JSON.parse(localStorage.getItem("kabo_word_decks")||"[]")}catch(e){decks=[]}
 try{cur=localStorage.getItem("kabo_word_curdeck")||""}catch(e){}
-if(!decks.length){var seen={};cards.forEach(function(c){var d=c.deck||"わたしの単語";if(!seen[d]){seen[d]=1;decks.push(d)}})}
+if(!decks.length){var seen=Object.create(null);cards.forEach(function(c){var d=c.deck||"";if(!seen[d]){seen[d]=1;decks.push(d)}})}
 if(!cards.length){cards=[["apple","りんご"],["book","本"],["friend","友だち"],["school","学校"],["smile","笑顔"],["cookie","クッキー"],["pumpkin","かぼちゃ"],["thank you","ありがとう"]].map(function(x){return{w:x[0],m:x[1],deck:"サンプル単語帳"}});decks=["サンプル単語帳"];cur="サンプル単語帳"}
 if(decks.indexOf(cur)<0)cur=decks[0]||"";
 var cookies=0;try{cookies=parseInt(localStorage.getItem("kabo_play_cookies")||"0")||0}catch(e){}
@@ -122,10 +150,21 @@ stamp:{ja:"🎃 スタンプラリー：{n}日あそんだよ{tail}（ゲーム�
 stamp7:{ja:" 🎉 7日達成！表彰状だね！",en:" 🎉 7 days! Certificate time!",km:" 🎉 គ្រប់ 7 ថ្ងៃហើយ! បានប័ណ្ណសរសើរ!",zh:" 🎉 满 7 天啦！拿到奖状啦！"},
 stampTail:{ja:"（7日で表彰状）",en:" (7 days for a certificate)",km:"(គ្រប់ 7 ថ្ងៃ ទទួលបានប័ណ្ណសរសើរ)",zh:"（满 7 天可获奖状）"},
 weakH:{ja:"🎯 弱点（まちがえた単語）",en:"🎯 Weak words (mistakes)",km:"🎯 ពាក្យដែលត្រូវហាត់បន្ថែម (ពាក្យដែលឆ្លើយខុស)",zh:"🎯 易错词（答错的单词）"},
+progressRule:{ja:"同じ単語に3回連続で正解すると弱点克服！まちがえたら星は0からだよ。",en:"Get the same word right 3 times in a row to clear it. A miss resets its stars.",zh:"同一个词连续答对3次就能过关！答错后星星归零。",km:"ឆ្លើយពាក្យដដែលត្រូវ ៣ ដងជាប់គ្នា ដើម្បីដកចេញពីបញ្ជី។ បើខុស ផ្កាយត្រឡប់ទៅសូន្យ។"},
+oneStar:{ja:"もう少し！",en:"Keep going!",zh:"继续加油！",km:"បន្តទៀត!"},
+twoStars:{ja:"あと一歩！",en:"One more!",zh:"再答对一次！",km:"ម្តងទៀត!"},
+mastery:{ja:"弱点克服！",en:"Mastered!",zh:"攻克难词！",km:"ជំនះចំណុចខ្សោយបានហើយ!"},
+showParty:{ja:"🎉 お祝いのアニメを見る",en:"🎉 Play celebration",km:"🎉 មើលចលនាអបអរសាទរ",zh:"🎉 播放庆祝动画"},
+previewParty:{ja:"お祝いのおためし",en:"Celebration preview",km:"សាកល្បងការអបអរសាទរ",zh:"庆祝效果预览"},
+soundLabel:{ja:"成功音",en:"Success sound",zh:"成功提示音",km:"សំឡេងជោគជ័យ"},
+defaultBook:{ja:"わたしの単語",en:"My words",zh:"我的单词",km:"ពាក្យរបស់ខ្ញុំ"},
+finishTitle:{ja:"やったね！負けんばい！",en:"Well done! Overcome!",zh:"真棒！绝不认输！",km:"ល្អណាស់! តស៊ូតស៊ូ"},
+tryAgain:{ja:"次もチャレンジ！",en:"Try again!",zh:"再试一次！",km:"សាកម្តងទៀត!"},
+gain:{ja:"🍪 クッキー ＋{n}枚",en:"🍪 Cookies +{n}",zh:"🍪 饼干 +{n}",km:"🍪 នំខូគី +{n}"},
 weakNote:{ja:"ゲームでまちがえた単語を記録するよ。「覚えた」にはならないから、単語カードで復習してね。",en:"Words you miss in games are recorded here. This does not mark them learned — review them in Word Cards.",km:"ពាក្យដែលអ្នកឆ្លើយខុសក្នុងហ្គេមនឹងត្រូវកត់ត្រានៅទីនេះ។ ពាក្យទាំងនោះមិនត្រូវបានសម្គាល់ថា «ចេះហើយ» ទេ។ កុំភ្លេចរំលឹកពាក្យទាំងនោះក្នុងកាតពាក្យណា។",zh:"游戏中答错的单词会记录在这里，不会标记为「已掌握」。记得回到单词卡复习哦！"},
 weakNone:{ja:"まだ弱点はないよ。すごい！",en:"No weak words yet. Great!",km:"មិនទាន់មានពាក្យដែលត្រូវហាត់បន្ថែមទេ។ ពូកែណាស់!",zh:"还没有易错词，真棒！"},
 weakClear:{ja:"弱点リストを消す",en:"Clear weak list",km:"លុបបញ្ជីពាក្យដែលត្រូវហាត់បន្ថែម",zh:"清空易错词列表"},
-weakPlay:{ja:"🎯 弱点だけであそぶ（{n}語）",en:"🎯 Play with weak words only ({n})",km:"🎯 លេងតែពាក្យដែលត្រូវហាត់បន្ថែម ({n} ពាក្យ)",zh:"🎯 只用易错词玩游戏（{n} 个）"},
+weakPlay:{ja:"🎯 弱点からあそぶ（{n}語）",en:"🎯 Practice weak words first ({n})",km:"🎯 ហាត់ពាក្យដែលធ្លាប់ខុសជាមុន ({n} ពាក្យ)",zh:"🎯 优先练习易错词（{n} 个）"},
 weakPlayOff:{ja:"🎯 弱点モードをやめる（ふつうの単語帳に戻る）",en:"🎯 Leave weak mode (back to the word book)",km:"🎯 ចាកចេញពីរបៀបហាត់ពាក្យបន្ថែម (ត្រឡប់ទៅសៀវភៅពាក្យធម្មតាវិញ)",zh:"🎯 退出易错词模式（回到普通单词本）"},
 weakModeOn:{ja:"🎯 弱点モード中：ゲームは弱点の単語が出るよ",en:"🎯 Weak mode on: games use your weak words",km:"🎯 កំពុងហាត់ពាក្យបន្ថែម៖ ហ្គេមនឹងបង្ហាញពាក្យដែលត្រូវហាត់បន្ថែមណា។",zh:"🎯 易错词模式：游戏会用易错词出题哦！"},
 weakFill:{ja:"弱点が4語より少ないので、単語帳の単語も混ぜるね",en:"Fewer than 4 weak words, so words from the book are mixed in",km:"ពាក្យដែលត្រូវហាត់បន្ថែមមានតិចជាង 4 ពាក្យ ដូច្នេះនឹងបន្ថែមពាក្យផ្សេងពីសៀវភៅពាក្យផងណា។",zh:"易错词不足 4 个，所以会加入单词本中的其他单词哦。"},
@@ -139,7 +178,11 @@ answerLook:{ja:"❌ こたえは <b>{a}</b> だよ。よく見てね",en:"❌ Th
 next:{ja:"つぎへ ▶",en:"Next ▶",km:"បន្ទាប់ ▶",zh:"下一步 ▶"},
 result:{ja:"🎉 {a} / {b} 問正解！",en:"🎉 {a} / {b} correct!",km:"🎉 ឆ្លើយត្រូវ {a} / {b} សំណួរ!",zh:"🎉 答对 {a} / {b} 题！"},
 resultSec:{ja:"🎉 {a} / {b} 問正解！ {s}秒",en:"🎉 {a} / {b} correct! {s} sec",km:"🎉 ឆ្លើយត្រូវ {a} / {b} សំណួរ! {s} វិនាទី",zh:"🎉 答对 {a} / {b} 题！用时 {s} 秒"},
-bingoHow:{ja:"カボチャモンが単語を読み上げるよ。意味のマスをタップ！",en:"Kabochamon calls a word. Tap the meaning square!",km:"កាបូឆាម៉ុននឹងអានពាក្យ។ ចុចលើក្រឡាដែលមានអត្ថន័យត្រូវគ្នាណា!",zh:"南瓜萌会读出单词，点选对应意思的格子吧！"},
+begin:{ja:"▶ はじめる",en:"▶ Start",km:"▶ ចាប់ផ្តើម",zh:"▶ 开始"},
+repeatWord:{ja:"🔊 もう一度きく",en:"🔊 Listen again",km:"🔊 ស្តាប់ម្តងទៀត",zh:"🔊 再听一次"},
+againGame:{ja:"↻ もう一度あそぶ",en:"↻ Play again",km:"↻ លេងម្តងទៀត",zh:"↻ 再玩一次"},
+bingoHow:{ja:"「はじめる」を押してね！ぼくが読む単語に合う意味のマスをえらんでね。",en:"Press Start. Listen to my word and tap the square with its meaning.",km:"ចុច ចាប់ផ្តើម។ ស្តាប់ពាក្យ រួចចុចលើក្រឡាដែលមានន័យត្រូវគ្នា។",zh:"按“开始”，听我读单词，再点出意思相符的方格。"},
+bingoPick:{ja:"この単語の意味をえらんでね！",en:"Tap the matching meaning!",km:"ជ្រើសរើសអត្ថន័យដែលត្រូវគ្នា!",zh:"请选择对应的意思！"},
 nextWord:{ja:"つぎの単語",en:"Next word",km:"ពាក្យបន្ទាប់",zh:"下一个单词"},
 bingoDone:{ja:"🎉 ビンゴ！全部そろったね！",en:"🎉 Bingo! You got them all!",km:"🎉 ប៊ីងហ្គោ! គ្រប់ហើយ!",zh:"🎉 宾果！全部凑齐啦！"},
 callNext:{ja:"つぎは「{w}」だよ！🎃",en:"Next is “{w}”! 🎃",km:"ពាក្យបន្ទាប់គឺ «{w}»! 🎃",zh:"下一个单词是「{w}」哦！🎃"},
@@ -181,12 +224,140 @@ en:{start:["Let's begin! Overcome!","Let's do our best together! 🎃","Smile an
 km:{start:["តោះចាប់ផ្ដើម! តស៊ូតស៊ូ!","តោះ ខំប្រឹងជាមួយគ្នា! 🎃","តោះ ញញឹម ហើយឈានទៅមុខ! តស៊ូតស៊ូ!"],correct:["យ៉េ! ត្រូវហើយ! 🎃","ពូកែណាស់! បន្តបែបនេះណា!","មានស្នាមញញឹមមួយទៀតហើយ! 🍪"],wrong:["មិនអីទេ នៅមានឱកាសទៀត! តស៊ូតស៊ូ!","ជិតត្រូវហើយ! តោះ មើលម្ដងទៀត។","កំហុសក៏ជាកំណប់ទ្រព្យដែរ! 🎃"],complete:["យ៉េ! បាននំខុកគីហើយ 🍪 តស៊ូតស៊ូ!","ធ្វើបានសម្រេចហើយ! មានស្នាមញញឹមពេញមុខ! 🎉","អស្ចារ្យណាស់! កាបូឆាម៉ុនក៏សប្បាយចិត្តណាស់ដែរ! 🎃"]},
 zh:{start:["开始啦！绝不认输！","一起加油吧！🎃","带着笑容向前吧！绝不认输！"],correct:["太棒啦！答对啦！🎃","太棒啦！继续加油！","又多了一份笑容呢！🍪"],wrong:["没关系，还有下一次机会呢！绝不认输！","差一点就对啦！再看看吧。","错误也是宝藏哦！🎃"],complete:["耶！拿到饼干啦🍪 绝不认输！","通关啦！笑容满满！🎉","太厉害啦！南瓜萌也好开心！🎃"]}};
 function loadWeak(){try{return JSON.parse(localStorage.getItem("kabo_play_weak")||"[]")}catch(e){return[]}}
-function recordWeak(c){if(!c||!c.w)return;var arr=loadWeak(),deck=c.deck||cur,found=null;arr.forEach(function(x){if(x.w===c.w&&x.deck===deck)found=x});if(found){found.count=(found.count||1)+1;found.m=c.m;found.last=Date.now()}else arr.push({w:c.w,m:c.m,deck:deck,count:1,last:Date.now()});try{localStorage.setItem("kabo_play_weak",JSON.stringify(arr))}catch(e){}renderWeak()}
-function renderWeak(){var arr=loadWeak().slice().sort(function(a,b){return (b.count||0)-(a.count||0)||(b.last||0)-(a.last||0)}).slice(0,10);$("weakTitle").textContent=tr("weakH");$("weakNote").textContent=tr("weakNote");$("weakClear").textContent=tr("weakClear");$("weakList").innerHTML=arr.length?arr.map(function(x){return '<p class="note"><b>'+esc(x.w)+'</b> = '+esc(x.m||"")+'（'+esc(x.deck||"")+'）· '+esc(tr("times",{n:x.count||1}))+'</p>'}).join(""):'<p class="note">'+esc(tr("weakNone"))+'</p>';
+var earned=[], missed=new Set(), advanceTimer;
+var fx;
+try{$("soundFX").checked=localStorage.getItem("kabo_success")!=="off"}catch(e){}
+$("soundFX").onchange=function(){
+ try{localStorage.setItem("kabo_success",this.checked?"on":"off")}catch(e){}
+ if(this.checked)unlockFX();else if(fx)fx.suspend().catch(()=>{});
+};
+function unlockFX(){
+ if(!$("soundFX").checked||!window.AudioContext)return;
+ try{fx=fx||new AudioContext();if(fx.state==="suspended")fx.resume().catch(()=>{})}catch(e){}
+}
+function chime(){
+ if(!fx||!$("soundFX").checked)return;
+ const now=fx.currentTime,o=fx.createOscillator(),g=fx.createGain();
+ o.frequency.setValueAtTime(580,now);o.frequency.exponentialRampToValueAtTime(1040,now+.12);
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.07,now+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,now+.32);
+ o.connect(g);g.connect(fx.destination);o.start(now);o.stop(now+.33);
+}
+function beginRound(){
+ unlockFX();
+ clearTimeout(advanceTimer);
+ missed.clear(); earned=[];
+ $("earned").textContent="";
+ react("start");
+}
+function cardKey(c){return JSON.stringify([c.deck||"",c.w,c.m])}
+function questionOrder(cards){
+ var shuffled=shuffle(cards);
+ if(!weakMode)return shuffled;
+ var weak=new Set(loadWeak().map(cardKey));
+ return shuffled.sort(function(a,b){return Number(weak.has(cardKey(b)))-Number(weak.has(cardKey(a)))});
+}
+function saveWeak(arr){
+ try{localStorage.setItem("kabo_play_weak",JSON.stringify(arr))}catch(e){return false}
+ if(!arr.length)weakMode=false;
+ renderWeak();refresh();return true;
+}
+function recordWeak(c){
+ if(!c||!c.w)return;
+ var key=cardKey(c);
+ missed.add(key);
+ $("earned").textContent="";
+ var arr=loadWeak(),item=arr.find(x=>cardKey(x)===key);
+ if(!item){item={deck:c.deck||"",w:c.w,count:0};arr.push(item)}
+ item.count++;item.streak=0;item.last=Date.now();item.m=c.m;
+ saveWeak(arr);
+}
+function credit(c){
+ if(!c||missed.has(cardKey(c)))return;
+ var arr=loadWeak(),item=arr.find(x=>cardKey(x)===cardKey(c));
+ if(!item)return;
+ item.streak=(item.streak||0)+1;
+ if(item.streak<3){
+   if(saveWeak(arr))$("earned").textContent=item.w+" "+(item.streak===1?"⭐☆☆ "+tr("oneStar"):"⭐⭐☆ "+tr("twoStars"));
+   return;
+ }
+ if(!saveWeak(arr.filter(x=>x!==item)))return;
+ earned.push(item.w);
+ $("earned").textContent="⭐⭐⭐ "+tr("mastery")+" "+earned.join(" · ");
+ say($("earned").textContent);
+}
+function finishRound(n){
+ cookie(n);stamp();
+ showResult(n,false);
+}
+function showResult(n,preview){
+ var stageEl=$("stage");
+ var banner=document.createElement("div");
+ banner.className="prize";banner.setAttribute("role","status");
+ var title=$("bhelp")?tr("bingoDone"):tr(n?"finishTitle":"tryAgain");
+ banner.innerHTML='<img src="../assets/kabo-face.png" alt=""><strong>'+esc(title)+'</strong><div class="gain">'+esc(tr("gain",{n:n}))+'</div>';
+ if(preview)banner.querySelector(".gain").textContent=tr("previewParty");
+ if(earned.length){
+   var line=document.createElement("div");
+   line.className="gold";line.textContent="⭐⭐⭐ "+tr("mastery")+" "+earned.join(" · ");
+   banner.appendChild(line);
+ }
+ if(n>0){
+   banner.dataset.count=n;
+   banner.insertAdjacentHTML("beforeend",'<div aria-hidden="true" class="jar">🍪</div>');
+   for(var i=0;i<40;i++){
+     var bit=document.createElement("i");
+     bit.setAttribute("aria-hidden","true");
+     bit.style.left=((i%2?82:1)+(i*7%15))+"%";
+     bit.style.top=(i*19%94)+"%";
+     bit.style.background=["#ff8617","#15847d","#d94767","#6761cd","#ffc400"][i%5];
+     bit.style.animationDelay=(i%11)*.045+"s";
+     banner.appendChild(bit);
+   }
+   var replay=document.createElement("button");
+   replay.type="button";replay.textContent=tr("showParty");
+   replay.onclick=function(){playParty(banner,true)};
+   banner.appendChild(replay);
+ }
+ $("earned").textContent="";
+ stageEl.prepend(banner);
+ if($("bhelp"))$("bhelp").hidden=true;
+ banner.style.scrollMarginTop="110px";
+ playParty(banner,false);
+}
+function playParty(banner,manual){
+ banner.scrollIntoView({block:"center",behavior:"instant"});
+ banner.classList.remove("playing");
+ var reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ if(!banner.dataset.count)return;
+ if(manual)unlockFX();
+ chime();
+ banner.querySelectorAll(".flying").forEach(el=>el.remove());
+ if(reduced.matches)return;
+ const jar=banner.querySelector(".jar");
+ if(banner.animate)for(let i=0;i<Math.min(6,+banner.dataset.count);i++){
+   const chip=document.createElement("span");chip.className="flying";
+   chip.setAttribute("aria-hidden","true");chip.textContent="🍪";banner.append(chip);
+   const dx=jar.offsetLeft-chip.offsetLeft+9,dy=jar.offsetTop-chip.offsetTop+14;
+   chip.animate([{transform:"scale(.4)"},{transform:"translate("+dx/2+"px,-105px) rotate(180deg)"},{transform:"translate("+dx+"px,"+dy+"px) scale(.45)",opacity:0}],
+     {delay:i*135,duration:860,fill:"both"}).onfinish=()=>chip.remove();
+ }
+ var face=banner.querySelector("img");
+ function start(){
+   requestAnimationFrame(function(){
+     if(banner.isConnected&&banner.getClientRects().length&&!reduced.matches)
+       banner.classList.add("playing");
+   });
+ }
+ if(face.complete)start();
+ else face.addEventListener("load",start,{once:true});
+}
+function renderWeak(){var arr=loadWeak().slice().sort(function(a,b){return (b.count||0)-(a.count||0)||(b.last||0)-(a.last||0)}).slice(0,10);$("weakTitle").textContent=tr("weakH");$("weakNote").textContent=tr("weakNote")+" "+tr("progressRule");$("weakClear").textContent=tr("weakClear");$("weakList").innerHTML=arr.length?arr.map(function(x){return '<p class="note"><b>'+esc(x.w)+'</b> = '+esc(x.m||"")+'（'+esc(x.deck||"")+'）· '+esc(tr("times",{n:x.count||1}))+'<span class="stars">'+["☆☆☆","⭐☆☆ "+tr("oneStar"),"⭐⭐☆ "+tr("twoStars")][x.streak||0]+'</span>' +'</p>'}).join(""):'<p class="note">'+esc(tr("weakNone"))+'</p>';
  var wp=$("weakPlay"),wn=$("weakPlayNote"),total=loadWeak().length;
  if(wp)wp.textContent=weakMode?tr("weakPlayOff"):tr("weakPlay",{n:total});
  if(wn)wn.textContent=weakMode?(tr("weakModeOn")+(total<4?"　"+tr("weakFill"):"")):(total?"":tr("weakPlayNone"));}
 function applyPlayLang(){
+ $("soundLabel").textContent=tr("soundLabel");
  document.documentElement.lang=(LANG==="zh"?"zh-CN":LANG);
  document.title=tr("title");$("playTitle").textContent=tr("title");
  var bl=$("backLink");bl.textContent=tr("back");bl.href="word-cards.html?lang="+LANG;
@@ -195,15 +366,18 @@ function applyPlayLang(){
  document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG)});
  say(tr("hello"));cookie(0);renderStamp();renderWeak();refresh();
 }
-document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){LANG=b.getAttribute("data-lang");try{history.replaceState(null,"","?lang="+LANG)}catch(e){}applyPlayLang()})});
-$("weakClear").onclick=function(){try{localStorage.removeItem("kabo_play_weak")}catch(e){}weakMode=false;renderWeak();refresh();$("stage").style.display="none"};
+document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){LANG=b.getAttribute("data-lang");try{history.replaceState(null,"","?lang="+LANG)}catch(e){}clearTimeout(advanceTimer);$("stage").style.display="none";$("earned").textContent="";applyPlayLang()})});
+$("weakClear").onclick=function(){try{localStorage.removeItem("kabo_play_weak")}catch(e){}weakMode=false;renderWeak();refresh();clearTimeout(advanceTimer);$("earned").textContent="";$("stage").style.display="none"};
 $("weakPlay").onclick=function(){
  if(!weakMode&&!loadWeak().length){renderWeak();say(tr("weakPlayNone"));return}
- weakMode=!weakMode;renderWeak();refresh();$("stage").style.display="none";
+ weakMode=!weakMode;renderWeak();refresh();clearTimeout(advanceTimer);$("earned").textContent="";$("stage").style.display="none";
  say(weakMode?tr("weakModeOn"):tr("hello"));
  document.querySelector(".games").scrollIntoView({behavior:"smooth"});
 };
-function speak(t){try{if(!window.speechSynthesis)return false;var u=new SpeechSynthesisUtterance(t);u.lang=/^[A-Za-z]/.test(t)?"en-US":"ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+function speak(card){try{gameVoiceControls(card.deck);if(!window.speechSynthesis)return false;
+ var voice=wordSpeech.resolve(card,"w",LANG);
+ var u=new SpeechSynthesisUtterance(voice.text);u.lang=voice.tag;
+ speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
 function hintPattern(word,level){
  var w=word.trim(),chars=w.split(""),out=chars.map(function(ch){return ch===" "?"␣": "_"});
  var idx=[];chars.forEach(function(ch,i){if(ch!==" ")idx.push(i)});
@@ -218,27 +392,43 @@ function hintLabel(level){return tr(level<=0?"hintFirst":level===1?"hintLast":le
 var weakMode=false;
 function weakPoolCards(){
  var arr=loadWeak().slice().sort(function(a,b){return (b.count||0)-(a.count||0)||(b.last||0)-(a.last||0)});
- var out=[],seen={};
+ var out=[],seen=Object.create(null);
  arr.forEach(function(x){
-   if(!x.w||!x.m||seen[x.w])return;seen[x.w]=1;
+   if(!x.w||!x.m||seen[cardKey(x)])return;seen[cardKey(x)]=1;
    var found=null;
-   cards.forEach(function(c){if(!found&&c.w===x.w&&(c.deck||"")===(x.deck||""))found=c});
-   if(!found)cards.forEach(function(c){if(!found&&c.w===x.w)found=c});
-   out.push(found||{w:x.w,m:x.m,deck:x.deck||cur});
+   cards.forEach(function(c){if(!found&&c.w===x.w&&c.m===x.m&&(c.deck||"")===(x.deck||""))found=c});
+
+   out.push(found||{w:x.w,m:x.m,deck:x.deck||""});
  });
  return out;
 }
+function quizChoices(cs,c,side){
+ const seen=new Set([c[side]]),other=side==="w"?"m":"w";
+ const choices=[c];
+ for(const x of shuffle(cs)){
+   if(x[other]===c[other]||seen.has(x[side]))continue;
+   choices.push(x);seen.add(x[side]);
+   if(choices.length===4)break;
+ }
+ return shuffle(choices);
+}
 function deckCards(){
- var base=cards.filter(function(c){return (c.deck||decks[0]||"")===cur&&c.w&&c.m});
+ var base=cards.filter(function(c){return (c.deck??decks[0]??"")===cur&&c.w&&c.m});
  if(!weakMode)return base;
  var weak=weakPoolCards();
  if(weak.length>=4)return weak;
- var seen={};weak.forEach(function(c){seen[c.w]=1});
+ var seen=Object.create(null);weak.forEach(function(c){seen[c.w]=1});
  return weak.concat(base.filter(function(c){return !seen[c.w]}));
 }
 function isLatinDeck(){var cs=deckCards();if(!cs.length)return false;var ok=0;cs.forEach(function(c){if(/^[A-Za-z][A-Za-z '\-]*$/.test(c.w.trim()))ok++});return ok>=Math.ceil(cs.length*0.7)}
+function gameVoiceControls(book){
+ const panel=$("gameVoice");
+ wordSpeech.controls($("bookVoice"),cur,LANG,false,()=>gameVoiceControls(book));
+ if(panel)wordSpeech.controls(panel,book,LANG,false,()=>gameVoiceControls(book));
+}
 function refresh(){
- var sel=$("deckSel");sel.innerHTML=decks.map(function(d){return '<option'+(d===cur?' selected':'')+'>'+esc(d)+'</option>'}).join("");
+ gameVoiceControls(cur);
+ var sel=$("deckSel");sel.innerHTML=decks.map(function(d){return '<option value="'+esc(d)+'"'+(d===cur?' selected':'')+'>'+esc(d||tr('defaultBook'))+'</option>'}).join("");
  var n=deckCards().length;
  $("deckInfo").textContent=tr("words",{n:n})+(n<4?tr("few"):"");
  var latin=isLatinDeck();
@@ -246,18 +436,52 @@ function refresh(){
  $("gSearch").disabled=!latin;
  $("gAnagram").disabled=!latin;
 }
-$("deckSel").addEventListener("change",function(){weakMode=false;cur=this.value;try{localStorage.setItem("kabo_word_curdeck",cur)}catch(e){}refresh();renderWeak();$("stage").style.display="none"});
-function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;s.scrollIntoView({behavior:"smooth"})}
-$("gBingo").onclick=function(){react("start");
- var cs=shuffle(deckCards());if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
- var size=cs.length>=9?3:2, cells=cs.slice(0,size*size), callOrder=shuffle(cells), idx=-1, hits=0, missedCall=-1;
- stage('<h2>'+esc(tr("bingo"))+'</h2><p class="note">'+esc(tr("bingoHow"))+'</p><div class="caller"><img src="../assets/kabo-face.png" alt="Kabochamon" onerror="this.style.display=\'none\'"><div class="big" id="call">？</div></div><button class="primary" id="nextCall" style="width:100%">'+esc(tr("nextWord"))+'</button><div class="grid" id="bgrid" style="grid-template-columns:repeat('+size+',1fr)"></div><p class="msg" id="bmsg"></p>');
- var g=$("bgrid");
- cells.forEach(function(c){var d=document.createElement("div");d.className="cell";d.textContent=c.m;d.onclick=function(){if(idx>=0&&c===callOrder[idx]&&!d.classList.contains("hit")){d.classList.add("hit");hits++;react("correct");if(hits===cells.length){$("bmsg").textContent=tr("bingoDone");cookie(3);stamp()}}else if(idx>=0&&!d.classList.contains("hit")&&missedCall!==idx){missedCall=idx;recordWeak(callOrder[idx]);react("wrong")}};g.appendChild(d)});
- $("nextCall").onclick=function(){if(idx<callOrder.length-1){idx++;$("call").textContent=callOrder[idx].w;say(tr("callNext",{w:callOrder[idx].w}))}else $("call").textContent=tr("callEnd")};
+$("deckSel").addEventListener("change",function(){weakMode=false;cur=this.value;try{localStorage.setItem("kabo_word_curdeck",cur)}catch(e){}refresh();renderWeak();clearTimeout(advanceTimer);$("earned").textContent="";$("stage").style.display="none"});
+function stage(html){var s=$("stage");s.style.display="block";s.innerHTML=html;
+ const panel=document.createElement("details");panel.className="quickVoice";panel.id="gameVoice";
+ s.append(panel);gameVoiceControls(cur);
+ s.scrollIntoView({behavior:"smooth"})}
+$("gBingo").onclick=function(){beginRound();
+ var cs=questionOrder(deckCards());if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
+ var size=cs.length>=9?3:2, cells=cs.slice(0,size*size), callOrder=questionOrder(cells), idx=-1, hits=0, missedCall=-1;
+ stage('<h2>'+esc(tr("bingo"))+'</h2><p class="note" id="bhelp">'+esc(tr("bingoHow"))+'</p><div class="caller"><img src="../assets/kabo-face.png" alt="Kabochamon" onerror="this.style.display=\'none\'"><div class="big" id="call" aria-live="polite"></div></div><button class="primary" id="nextCall" style="width:100%">'+esc(tr("begin"))+'</button><div class="grid" id="bgrid" style="grid-template-columns:repeat('+size+',1fr)"></div><p class="msg" id="bmsg"></p>');
+ var g=$("bgrid"), action=$("nextCall"), waiting=false;
+ say(tr("bingoHow"));
+ function enableAnswers(active){
+   Array.from(g.children).forEach(function(d){d.disabled=!active||d.classList.contains("hit")});
+ }
+ shuffle(cells).forEach(function(c){
+   var d=document.createElement("button");
+   d.className="cell";d.textContent=c.m;d.disabled=true;
+   d.onclick=function(){
+     if(!waiting)return;
+     if(c!==callOrder[idx]){
+       if(missedCall!==idx){missedCall=idx;recordWeak(callOrder[idx])}
+       react("wrong");return;
+     }
+     waiting=false;d.classList.add("hit");hits++;enableAnswers(false);react("correct");credit(c);
+     var done=hits===cells.length;
+     $("bhelp").textContent=tr(done?"bingoDone":"correct");
+     action.textContent=tr(done?"againGame":"nextWord");
+     if(done){finishRound(3)}
+   };
+   g.appendChild(d);
+ });
+ action.onclick=function(){
+   if(hits===cells.length){$("gBingo").click();return}
+   if(!waiting){
+     idx++;waiting=true;enableAnswers(true);
+     $("call").textContent=callOrder[idx].w;
+     $("bhelp").textContent=tr("bingoPick");
+     action.textContent=tr("repeatWord");
+   }
+   var word=callOrder[idx].w;
+   say(word);
+   $("bmsg").textContent=speak(callOrder[idx])?"":tr("noVoice",{w:word});
+ };
 };
-$("gMemory").onclick=function(){react("start");
- var cs=shuffle(deckCards()).slice(0,6);if(cs.length<3){stage('<p class="msg">'+esc(tr("need",{n:3}))+'</p>');return}
+$("gMemory").onclick=function(){beginRound();
+ var cs=questionOrder(deckCards()).slice(0,6);if(cs.length<3){stage('<p class="msg">'+esc(tr("need",{n:3}))+'</p>');return}
  var tiles=shuffle(cs.map(function(c,i){return{t:c.w,k:i}}).concat(cs.map(function(c,i){return{t:c.m,k:i}})));
  var open=[],done=0,moves=0;
  stage('<h2>'+esc(tr("memory"))+'</h2><p class="note">'+esc(tr("memoryHow"))+'</p><div class="grid" id="mgrid" style="grid-template-columns:repeat(3,1fr)"></div><p class="msg" id="mmsg"></p>');
@@ -266,25 +490,26 @@ $("gMemory").onclick=function(){react("start");
    if(d.classList.contains("done")||open.indexOf(d)>=0||open.length>=2)return;
    d.textContent=tile.t;d.classList.remove("back");d.classList.add("open");open.push(d);d._k=tile.k;
    if(open.length===2){moves++;var a=open[0],b=open[1];
-     if(a._k===b._k){react("correct");a.classList.add("done");b.classList.add("done");done++;open=[];if(done===cs.length){$("mmsg").textContent=tr("memoryDone",{n:moves});cookie(3);stamp()}}
-     else{react("wrong");recordWeak(cs[a._k]);recordWeak(cs[b._k]);setTimeout(function(){a.textContent="🎃";b.textContent="🎃";a.classList.remove("open");b.classList.remove("open");a.classList.add("back");b.classList.add("back");open=[]},800)}
+     if(a._k===b._k){react("correct");/* memory success: no star credit */a.classList.add("done");b.classList.add("done");done++;open=[];if(done===cs.length){$("mmsg").textContent=tr("memoryDone",{n:moves});finishRound(3)}}
+     else{react("wrong");/* memory mismatch: no weak count */setTimeout(function(){a.textContent="🎃";b.textContent="🎃";a.classList.remove("open");b.classList.remove("open");a.classList.add("back");b.classList.add("back");open=[]},800)}
    }};g.appendChild(d)});
 };
-$("gSpeed").onclick=function(){react("start");
+$("gSpeed").onclick=function(){beginRound();
  var cs=deckCards();if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
- var score=0,round=0,total=Math.min(10,cs.length),start=Date.now(),order=shuffle(cs);
+ var score=0,round=0,total=Math.min(10,cs.length),start=Date.now(),order=questionOrder(cs);
  function ask(){
-   if(round>=total){var sec=Math.round((Date.now()-start)/1000);stage('<h2>'+esc(tr("speed"))+'</h2><p class="msg">'+esc(tr("resultSec",{a:score,b:total,s:sec}))+'</p>');cookie(score);stamp();return}
-   var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+   if(round>=total){var sec=Math.round((Date.now()-start)/1000);stage('<h2>'+esc(tr("speed"))+'</h2><p class="msg">'+esc(tr("resultSec",{a:score,b:total,s:sec}))+'</p>');finishRound(score);return}
+   var c=order[round],opts=quizChoices(cs,c,"w");
    stage('<h2>'+esc(tr("speed"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("speedHow"))+'</p><div class="big">'+esc(c.m)+'</div><div class="choices" id="opts"></div><p class="msg" id="smsg"></p>');
-   opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.w;b.onclick=function(){if(o===c){score++;react("correct");$("smsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("smsg").textContent=tr("answerIs",{a:c.w})};round++;setTimeout(ask,700)};$("opts").appendChild(b)});
+   opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.w;b.onclick=function(){if(b.disabled)return;$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);if(o===c){score++;react("correct");credit(c);$("smsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("smsg").textContent=tr("answerIs",{a:c.w})};round++;advanceTimer=setTimeout(ask,700)};$("opts").appendChild(b)});
  }
  ask();
 };
-$("gSearch").onclick=function(){react("start");
+$("gSearch").onclick=function(){beginRound();
  var cs=deckCards().filter(function(c){return /^[A-Za-z]+$/.test(c.w.trim())&&c.w.trim().length>=3&&c.w.trim().length<=8});
  if(cs.length<3){stage('<p class="msg">'+esc(tr("notSup",{g:tr("search")}))+'</p>');return}
- var words=shuffle(cs).slice(0,5).map(function(c){return c.w.trim().toUpperCase()});
+ var chosen=questionOrder(cs).slice(0,5);
+ var words=chosen.map(function(c){return c.w.trim().toUpperCase()});
  var N=10,grid=[],placed={};for(var i=0;i<N;i++){grid.push(new Array(N).fill(""))}
  words.forEach(function(w){
    for(var tries=0;tries<100;tries++){
@@ -317,59 +542,65 @@ $("gSearch").onclick=function(){react("start");
   document.querySelectorAll(".ws button").forEach(function(b){b.onclick=function(){var r3=+b.getAttribute("data-r"),c3=+b.getAttribute("data-c");
    if(!first){first={r:r3,c:c3};draw();$("wmsg").textContent=tr("searchFirst");return}
    var hit=null;words.forEach(function(w3){var pl=placed[w3];if(!pl||found[w3])return;var er=pl.h?pl.r:pl.r+w3.length-1,ec=pl.h?pl.c+w3.length-1:pl.c;if((first.r===pl.r&&first.c===pl.c&&r3===er&&c3===ec)||(first.r===er&&first.c===ec&&r3===pl.r&&c3===pl.c))hit=w3});
-   first=null;if(hit){react("correct");found[hit]=1;if(hintWord===hit){hintWord=null;hintLevel=0}draw();var n=Object.keys(found).length;$("wmsg").textContent=n>=words.length?tr("searchAll"):tr("searchFound",{w:hit,a:n,b:words.length});if(n>=words.length){cookie(words.length);stamp()}}else{react("wrong");draw();$("wmsg").textContent=tr("searchWrong")}}});}
+   first=null;if(hit){react("correct");credit(chosen[words.indexOf(hit)]);found[hit]=1;if(hintWord===hit){hintWord=null;hintLevel=0}draw();var n=Object.keys(found).length;$("wmsg").textContent=n>=words.length?tr("searchAll"):tr("searchFound",{w:hit,a:n,b:words.length});if(n>=words.length){finishRound(words.length)}}else{react("wrong");draw();$("wmsg").textContent=tr("searchWrong")}}});}
  draw();
 };
-$("gListen").onclick=function(){react("start");
+$("gListen").onclick=function(){beginRound();
  var cs=deckCards();if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
- var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
- function ask(){if(round>=total){stage('<h2>'+esc(tr("listen"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');cookie(score);stamp();return}
-  var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+ var score=0,round=0,total=Math.min(10,cs.length),order=questionOrder(cs);
+ function ask(){if(round>=total){stage('<h2>'+esc(tr("listen"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');finishRound(score);return}
+  var c=order[round],opts=quizChoices(cs,c,"m");
   stage('<h2>'+esc(tr("listen"))+' '+(round+1)+"/"+total+'</h2><button class="primary" id="hear" style="width:100%">'+esc(tr("listenBtn"))+'</button><div class="choices" id="opts" style="margin-top:10px"></div><p class="msg" id="lmsg"></p>');
-  $("hear").onclick=function(){if(!speak(c.w))$("lmsg").textContent=tr("noVoice",{w:c.w})};
-  speak(c.w);
-  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(o===c){score++;react("correct");$("lmsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("lmsg").textContent=tr("answerIs",{a:c.m})};round++;setTimeout(ask,800)};$("opts").appendChild(b)});}
+  $("hear").onclick=function(){if(!speak(c))$("lmsg").textContent=tr("noVoice",{w:c.w})};
+  speak(c);
+  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(b.disabled)return;$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);if(o===c){score++;react("correct");credit(c);$("lmsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("lmsg").textContent=tr("answerIs",{a:c.m})};round++;advanceTimer=setTimeout(ask,800)};$("opts").appendChild(b)});}
  ask();
 };
-$("gAnagram").onclick=function(){react("start");
+$("gAnagram").onclick=function(){beginRound();
  var cs=deckCards().filter(function(c){return /^[A-Za-z][A-Za-z ]*$/.test(c.w.trim())&&c.w.replace(/ /g,"").trim().length>=3});
  if(cs.length<1){stage('<p class="msg">'+esc(tr("notSup",{g:tr("anagram")}))+'</p>');return}
- var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
- function ask(){if(round>=total){stage('<h2>'+esc(tr("anagram"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');cookie(score);stamp();return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=questionOrder(cs);
+ function ask(){if(round>=total){stage('<h2>'+esc(tr("anagram"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');finishRound(score);return}
   var c=order[round],target=c.w.trim().toLowerCase(),letters=shuffle(target.replace(/ /g,"").split("")),picked=[];
   function pickedText(){var out="",pi=0;target.split("").forEach(function(ch){if(ch===" ")out+=" ␣ ";else if(pi<picked.length)out+=picked[pi++]});return out||"＿"}
   var ahint=0;
-  stage('<h2>'+esc(tr("anagram"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("meaningIs"))+'<b>'+esc(c.m)+'</b></p><div class="big" id="picked">＿</div><div class="hintpat" id="apat"></div><div class="choices" id="letters"></div><button id="ahint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="amsg"></p>');
+  stage('<h2>'+esc(tr("anagram"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("meaningIs"))+'<b>'+esc(c.m)+'</b></p><div class="big" id="picked">＿</div><div class="hintpat" id="apat"></div><div class="choices" id="letters"></div><button id="aback" style="width:100%;margin-top:10px">⌫</button><button id="ahint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="amsg"></p>');
   $("ahint").onclick=function(){if(ahint>=3)return;ahint++;$("apat").textContent=hintPattern(c.w.trim().toLowerCase(),ahint);this.textContent=hintLabel(ahint);if(ahint>=3)this.disabled=true};
   if(target.indexOf(" ")>=0)$("picked").textContent=pickedText();
+  $("aback").onclick=function(){if(!picked.length)return;picked.pop();$("picked").textContent=pickedText();var bs=$("letters").querySelectorAll("button[disabled]");if(bs.length)bs[bs.length-1].disabled=false;};
   letters.forEach(function(ch){var b=document.createElement("button");b.textContent=ch;b.onclick=function(){b.disabled=true;picked.push(ch);$("picked").textContent=pickedText();
-    if(picked.length===letters.length){round++;if(picked.join("")===target.replace(/ /g,"")){score++;react("correct");$("amsg").textContent=tr("correct");setTimeout(ask,900)}else{react("wrong");recordWeak(c);$("amsg").innerHTML=tr("answerLook",{a:esc(c.w)})+"<br><button class=\"primary\" id=\"anext\">"+esc(tr("next"))+"</button>";$("anext").onclick=ask}}};$("letters").appendChild(b)});}
+    if(picked.length===letters.length){round++;if(picked.join("")===target.replace(/ /g,"")){score++;react("correct");credit(c);$("amsg").textContent=tr("correct");advanceTimer=setTimeout(ask,900)}else{react("wrong");recordWeak(c);$("amsg").innerHTML=tr("answerLook",{a:esc(c.w)})+"<br><button class=\"primary\" id=\"anext\">"+esc(tr("next"))+"</button>";$("anext").onclick=ask}}};$("letters").appendChild(b)});}
  ask();
 };
-$("gVanish").onclick=function(){react("start");
+$("gVanish").onclick=function(){beginRound();
  var cs=deckCards();if(cs.length<4){stage('<p class="msg">'+esc(tr("need",{n:4}))+'</p>');return}
- var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
- function ask(){if(round>=total){stage('<h2>'+esc(tr("vanish"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');cookie(score);stamp();return}
-  var c=order[round],opts=shuffle([c].concat(shuffle(cs.filter(function(x){return x!==c})).slice(0,3)));
+ var score=0,round=0,total=Math.min(10,cs.length),order=questionOrder(cs);
+ function ask(){if(round>=total){stage('<h2>'+esc(tr("vanish"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');finishRound(score);return}
+  var c=order[round],opts=quizChoices(cs,c,"m");
   stage('<h2>'+esc(tr("vanish"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("vanishHow"))+'</p><div class="big" id="vword">'+esc(c.w)+'</div><div class="choices" id="opts"></div><p class="msg" id="vmsg"></p>');
-  setTimeout(function(){var el=$("vword");if(el)el.textContent="👻 ・・・"},2500);
-  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(o===c){score++;react("correct");$("vmsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("vmsg").textContent=tr("answerIs",{a:c.m})};round++;setTimeout(ask,800)};$("opts").appendChild(b)});}
- ask();
+  var el=$("vword");setTimeout(function(){if(el.isConnected)el.textContent="👻 ・・・"},2500);
+  opts.forEach(function(o){var b=document.createElement("button");b.textContent=o.m;b.onclick=function(){if(b.disabled)return;$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);if(o===c){score++;react("correct");credit(c);$("vmsg").textContent=tr("correct")}else{react("wrong");recordWeak(c);$("vmsg").textContent=tr("answerIs",{a:c.m})};round++;advanceTimer=setTimeout(ask,800)};$("opts").appendChild(b)});}
+ stage('<h2>'+esc(tr("vanish"))+'</h2><p>'+esc(tr("vanishHow"))+'</p><button class="primary" id="startVanish">'+esc(tr("begin"))+'</button>');
+ $("startVanish").onclick=ask;
 };
-$("gTyping").onclick=function(){react("start");
+$("gTyping").onclick=function(){beginRound();
  var cs=deckCards();if(cs.length<1){stage('<p class="msg">'+esc(tr("need",{n:1}))+'</p>');return}
- var score=0,round=0,total=Math.min(10,cs.length),order=shuffle(cs);
- function ask(){if(round>=total){stage('<h2>'+esc(tr("typing"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');cookie(score);stamp();return}
+ var score=0,round=0,total=Math.min(10,cs.length),order=questionOrder(cs);
+ function ask(){if(round>=total){stage('<h2>'+esc(tr("typing"))+'</h2><p class="msg">'+esc(tr("result",{a:score,b:total}))+'</p>');finishRound(score);return}
   var c=order[round];
   var thint=0;
   stage('<h2>'+esc(tr("typing"))+' '+(round+1)+"/"+total+'</h2><p class="note">'+esc(tr("typingHow"))+(c.w.trim().indexOf(" ")>=0?esc(tr("spaceNote")):"")+'</p><div class="big">'+esc(c.m)+'</div><div class="hintpat" id="tpat"></div><input id="tin" style="width:100%;font-size:22px;padding:12px;border-radius:10px;border:2px solid #FB8C00" autocomplete="off"><button class="primary" id="tgo" style="width:100%;margin-top:10px">'+esc(tr("answerBtn"))+'</button><button id="thint" style="width:100%;margin-top:10px">'+hintLabel(0)+'</button><p class="msg" id="tmsg"></p>');
   $("thint").onclick=function(){if(thint>=3)return;thint++;$("tpat").textContent=hintPattern(c.w,thint);this.textContent=hintLabel(thint);if(thint>=3)this.disabled=true;$("tin").focus()};
   $("tin").focus();
-  $("tgo").onclick=function(){var v=$("tin").value.toLowerCase().replace(/\s+/g,"");round++;if(v===c.w.toLowerCase().replace(/\s+/g,"")){score++;react("correct");$("tmsg").textContent=tr("correct");setTimeout(ask,900)}else{react("wrong");recordWeak(c);$("tmsg").innerHTML=tr("answerLook",{a:esc(c.w)})+"<br><button class=\"primary\" id=\"tnext\">"+esc(tr("next"))+"</button>";$("tnext").onclick=ask}};}
+  $("tgo").onclick=function(){if(this.disabled)return;this.disabled=true;var v=$("tin").value.toLowerCase().replace(/\s+/g,"");round++;if(v===c.w.toLowerCase().replace(/\s+/g,"")){score++;react("correct");credit(c);$("tmsg").textContent=tr("correct");advanceTimer=setTimeout(ask,900)}else{react("wrong");recordWeak(c);$("tmsg").innerHTML=tr("answerLook",{a:esc(c.w)})+"<br><button class=\"primary\" id=\"tnext\">"+esc(tr("next"))+"</button>";$("tnext").onclick=ask}};}
  ask();
 };
 
 applyPlayLang();
+if(location.hash==="#celebration"){
+ $("stage").style.display="block";
+ showResult(1,true);
+}
 </script>
 </body>
 </html>

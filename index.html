@@ -837,6 +837,7 @@
           <h4 data-i18n="game_wordcards_h">🃏 カボチャモン 単語カード</h4>
           <p data-i18n="game_wordcards_p">自分の単語を入れて、カードで覚えよう！発音も聞けるよ。</p>
           <p><a class="btn btn-primary" href="games/word-cards.html" data-i18n="game_learn_btn">▶ 学ぶ</a></p>
+          <p><a id="aiEntry" class="btn" href="games/word-cards.html#kabo-ai">🤖 先生向け・AIで教材を作る</a></p>
         </article>
         <article class="game-card">
           <h4 data-i18n="game_memcards_h">🌱 記憶絵カード</h4>
@@ -1464,6 +1465,7 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
     });
     document.querySelector(".wc-feature a:last-child").href = "word-cards/" + (lang === "ja" ? "" : lang + "/");
+    document.getElementById("aiEntry").textContent="🤖 "+({ja:"先生向け・AIで教材を作る",en:"Teachers · Create with AI",km:"សម្រាប់គ្រូ · បង្កើតមេរៀនជាមួយ AI",zh:"教师用 AI 制作教材"})[lang];
     var FLY = {ja: "assets/flyer-ja.jpg", en: "assets/flyer-en.jpg", km: "assets/flyer-km.jpg", zh: "assets/flyer-en.jpg"};
     var fsrc = FLY[lang] || FLY.ja;
     var ft = document.getElementById("flyerThumb"); if (ft) { ft.src = fsrc; }
