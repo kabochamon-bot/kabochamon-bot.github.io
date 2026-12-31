@@ -59,6 +59,13 @@ h1{font-size:24px;margin:8px 0 2px}
 .fc-word{font-size:40px;font-weight:900;color:#FF8A1E;word-break:break-word;line-height:1.25}
 .fc-mean{font-size:34px;font-weight:900;color:#2E7DE9;word-break:break-word;line-height:1.25}
 .fc-hint{font-size:14px;color:#8a6a4a;margin-top:14px}
+.fc-face{overflow-y:auto}
+.flashcard.long1 .fc-inner{min-height:330px}.flashcard.long2 .fc-inner{min-height:440px}
+.flashcard.long1 .fc-face,.flashcard.long2 .fc-face{justify-content:flex-start}
+.flashcard.long1 .fc-word{font-size:30px}.flashcard.long2 .fc-word{font-size:24px}
+.flashcard.long1 .fc-mean{font-size:25px}.flashcard.long2 .fc-mean{font-size:21px;line-height:1.45;text-align:left}
+.flashcard.long1 .fc-ex{font-size:17px;text-align:left}.flashcard.long2 .fc-ex{font-size:16px;line-height:1.65;text-align:left}
+
 .fc-count{font-weight:800;font-size:18px;margin:6px 0}
 .studyctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .studyctrl button{font:inherit;font-size:16px;font-weight:800;padding:11px 18px;border-radius:999px;border:3px solid #FF8A1E;background:#fff;color:#B25F0E;cursor:pointer}
@@ -356,7 +363,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
     </div>
     <div class="studyctrl">
       <button type="button" id="speakBtn" data-i18n="speak_btn">🔊 きく</button>
-      <button type="button" id="markLearnedBtn" class="primary" data-i18n="mark_learned_btn">✓ 覚えた！</button><button type="button" id="starBtn">☆ スター</button><button type="button" id="reverseBtn" data-nt="reverse">⇄ 逆向き</button><button type="button" id="practiceBtn">🎲 練習モード</button>
+      <button type="button" id="markLearnedBtn" class="primary" data-i18n="mark_learned_btn">✓ 覚えた！</button><button type="button" id="starBtn">☆ スター</button><button type="button" id="reverseBtn" data-nt="reverse">⇄ 逆向き</button><button type="button" id="meanFirstBtn">裏面：意味が先</button><button type="button" id="practiceBtn">🎲 練習モード</button>
     </div>
     <div class="speakmsg" id="speakMsg"></div>
     <details class="quickVoice" id="studyVoice"></details>
@@ -1061,14 +1068,19 @@ function renderStudy(){
       saveCards();
     };
   });
-  $("fcWord").textContent=reverseMode?c.m:c.w;
-  if(!c.zh)meanMode="m";
+  try{meanMode=localStorage.getItem("kabo_mean_mode")==="zh"?"zh":"m"}catch(e){}
+  var _back=(meanMode==="zh"&&c.zh)?c.zh:c.m;
+  $("fcWord").textContent=reverseMode?_back:c.w;
   $("fcMean").textContent=reverseMode?c.w:((meanMode==="zh"&&c.zh)?c.zh:c.m);var sb=$("starBtn");if(sb)sb.textContent=nt(c.star?"starred":"star");
   $("meanToggle").classList.toggle("hidden",!c.zh);
   $("meanBtnM").classList.toggle("on",meanMode!=="zh");
   $("meanBtnZh").classList.toggle("on",meanMode==="zh");
+  var _mf=$("meanFirstBtn");if(_mf)_mf.textContent=({ja:meanMode==="zh"?"裏面：ヒントが先":"裏面：意味が先",en:meanMode==="zh"?"Back: hint first":"Back: meaning first",km:meanMode==="zh"?"ខាងក្រោយ៖ ពាក្យគន្លឹះមុន":"ខាងក្រោយ៖ អត្ថន័យមុន",zh:meanMode==="zh"?"背面：提示优先":"背面：词义优先"})[LANG]||(meanMode==="zh"?"Back: hint first":"Back: meaning first");
   var exEl=$("fcExample");
-  if(c.ex){exEl.textContent=t("ex_label")+"："+c.ex;exEl.classList.remove("hidden");}
+  var _parts=[];
+  if(reverseMode){if(meanMode==="zh"&&c.zh)_parts.push(t("show_meaning")+"："+c.m);else if(c.zh)_parts.push(t("zh_label")+"："+c.zh);}
+  if(c.ex)_parts.push(t("ex_label")+"："+c.ex);
+  if(_parts.length){exEl.textContent=_parts.join("\n");exEl.style.whiteSpace="pre-line";exEl.classList.remove("hidden");}
   else{exEl.textContent="";exEl.classList.add("hidden");}
   var fcImg=$("fcImg");fcImg.classList.add("hidden");fcImg.removeAttribute("src");
   if(c.id){(function(card){imgGet(card.id).then(function(url){
@@ -1076,6 +1088,7 @@ function renderStudy(){
     var cur=cards[deck[pos]];
     if(cur&&cur.id===card.id){fcImg.src=url;fcImg.classList.remove("hidden");}
   });})(c);}
+  var _len=Math.max((c.w||"").length,(c.m||"").length,(c.ex||"").length,(c.zh||"").length);$("flashcard").classList.toggle("long1",_len>40&&_len<=120);$("flashcard").classList.toggle("long2",_len>120);
   $("fcCount").textContent=t("counter",{a:pos+1,b:deck.length});
   $("flashcard").classList.toggle("flipped",flipped);
   $("markLearnedBtn").textContent=t(c.learned?"unlearned_btn":"mark_learned_btn");
@@ -1544,14 +1557,15 @@ $("endHomeBtn").addEventListener("click",function(){renderList();showView("home"
 $("againBtn").addEventListener("click",function(){startQuiz();});
 document.querySelectorAll(".filters button").forEach(function(b){b.addEventListener("click",function(){filter=b.getAttribute("data-filter");buildDeck(true);});});
 $("flashcard").addEventListener("click",function(){flipCard();});
-$("meanBtnM").addEventListener("click",function(ev){ev.stopPropagation();meanMode="m";renderStudy();});
-$("meanBtnZh").addEventListener("click",function(ev){ev.stopPropagation();meanMode="zh";renderStudy();});
+$("meanBtnM").addEventListener("click",function(ev){ev.stopPropagation();meanMode="m";try{localStorage.setItem("kabo_mean_mode","m")}catch(e){}renderStudy();});
+$("meanFirstBtn").addEventListener("click",function(){meanMode=(meanMode==="zh"?"m":"zh");try{localStorage.setItem("kabo_mean_mode",meanMode)}catch(e){}renderStudy();});
+$("meanBtnZh").addEventListener("click",function(ev){ev.stopPropagation();meanMode="zh";try{localStorage.setItem("kabo_mean_mode","zh")}catch(e){}renderStudy();});
 $("nextBtn").addEventListener("click",function(){nextCard();});
 $("prevBtn").addEventListener("click",function(){prevCard();});
 $("shuffleBtn").addEventListener("click",function(){shuffleDeck();});
 $("markLearnedBtn").addEventListener("click",function(){if(practiceMode){nextCard();return;}markCurrent();});
 $("speakBtn").addEventListener("click",function(){if(deck.length===0)return;var c=cards[deck[pos]];
-  var field=reverseMode?(flipped?"w":"m"):(flipped?(meanMode==="zh"&&c.zh?"zh":"m"):"w");
+  var field=reverseMode?(flipped?"w":(meanMode==="zh"&&c.zh?"zh":"m")):(flipped?(meanMode==="zh"&&c.zh?"zh":"m"):"w");
   speak(c,field);});
 $("speechLang").addEventListener("change",function(){speech.lang=this.value;saveSpeech();});
 $("speedBtn").addEventListener("click",function(){speech.speed=(speech.speed==="slow"?"normal":"slow");saveSpeech();renderSpeechSettings();});

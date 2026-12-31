@@ -25,20 +25,20 @@ const wordSpeech = (() => {
     return languageNames.has(name)?"":value.trim();
   }
   const labels={
-    ja:["読み上げ言語","単語","意味","共通設定","自動","保存できませんでした"],
-    en:["Reading language","Word","Meaning","Default","Auto","Could not save"],
-    km:["ភាសាសម្រាប់អាន","ពាក្យ","អត្ថន័យ","តាមការកំណត់រួម","ស្វ័យប្រវត្តិ","មិនអាចរក្សាទុកបានទេ"],
-    zh:["朗读语言","单词","释义","跟随全局设置","自动","无法保存"]
+    ja:["読み上げ言語","単語","意味","共通設定","自動","保存できませんでした","ことばのヒント"],
+    en:["Reading language","Word","Meaning","Default","Auto","Could not save","Word hint"],
+    km:["ភាសាសម្រាប់អាន","ពាក្យ","អត្ថន័យ","តាមការកំណត់រួម","ស្វ័យប្រវត្តិ","មិនអាចរក្សាទុកបានទេ","ពាក្យគន្លឹះ"],
+    zh:["朗读语言","单词","释义","跟随全局设置","自动","无法保存","单词提示"]
   };
   function controls(panel, deck, ui, both=false, changed=()=>{}) {
-    const [title,word,meaning,inherit,auto,error]=labels[ui];
+    const [title,word,meaning,inherit,auto,error,hint]=labels[ui];
     const summary=document.createElement("summary");
     summary.textContent="🔊 "+title+(deck?" · "+deck:"");
     const status=document.createElement("small");status.setAttribute("role","status");
     panel.replaceChildren(summary);
-    for(const side of both?["w","m"]:["w"]){
+    for(const side of both?["w","m","zh"]:["w"]){
       const label=document.createElement("label"),select=document.createElement("select");
-      label.textContent=side==="w"?word:meaning;
+      label.textContent=side==="w"?word:(side==="m"?meaning:hint);
       select.dataset.side=side;
       for(const [id,text] of Object.entries({"":inherit,auto,en:"English",ja:"日本語",km:"ខ្មែរ",zh:"中文"}))
         select.add(new Option(text,id));
@@ -61,8 +61,8 @@ const wordSpeech = (() => {
     let fallback = "auto";
     try { fallback = JSON.parse(localStorage.getItem("kabo_word_cards_speech"))?.lang || "auto"; }
     catch (_) {}
-    const choice = pref || fallback;
-    const lang = Object.hasOwn(tags,choice) ? choice : detect(text,ui);
+    const choice = pref || (field === "zh" ? "auto" : fallback);
+    const lang = Object.hasOwn(tags,choice) ? choice : detect(text, field === "zh" ? "zh" : ui);
     return {text, lang, tag:tags[lang]};
   }
   return {key, settings, resolve, controls};
