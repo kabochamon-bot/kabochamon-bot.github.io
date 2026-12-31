@@ -175,7 +175,7 @@ async function makeQR(){
    }
    if(!qrStillCurrent(snap)){box.querySelectorAll("img").forEach(img=>URL.revokeObjectURL(img.src));return}
    qrSnapshot=snap;qrFiles=list;window.qrLinks=links;$("qrBox").append(box);
-   for(const k of ["qrSaveBtn","qrShareBtn","qrLinkBtn"])$(k).classList.remove("hidden");
+   for(const k of ["qrSaveBtn","qrShareBtn","qrLinkBtn","qrLinkShareBtn"])$(k).classList.remove("hidden");
    $("qrMsg").textContent=t("qr_done",{n:dc.length})+" · "+count+" QR";
  }catch(e){$("qrMsg").textContent=nt(e instanceof RangeError?"large":"bad")}
  finally{$("qrBtn").disabled=false}

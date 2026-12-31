@@ -1552,7 +1552,7 @@ $("importBtn").addEventListener("click",function(){doImport();});
 $("qrBtn").addEventListener("click",function(){makeQR();});
 $("qrSaveBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) saveQR();});
 $("qrShareBtn").addEventListener("click",function(){if(qrSnapshot && qrStillCurrent(qrSnapshot) && confirmQR(qrSnapshot)) shareQR();});
-$("qrLinkShareBtn").onclick=async function(){var t=(window.qrLinks||[]).join("\n");if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t)}catch(e){}}};$("qrLinkBtn").onclick=async function(){document.getElementById("qrLinkShareBtn").classList.remove("hidden");
+$("qrLinkShareBtn").onclick=async function(){if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;var t=(window.qrLinks||[]).join("\n");if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t)}catch(e){}}};$("qrLinkBtn").onclick=async function(){document.getElementById("qrLinkShareBtn").classList.remove("hidden");
   if(!qrSnapshot||!qrStillCurrent(qrSnapshot)||!window.qrLinks?.length||!confirmQR(qrSnapshot))return;
   const text=window.qrLinks.join("\n");
   try{await navigator.clipboard.writeText(text);$("qrMsg").textContent="🔗 ✓"}
