@@ -197,6 +197,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
     <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
       <button type="button" class="nextbtn big primary" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
       <button type="button" class="nextbtn big" id="guideBtn" style="width:100%;background:#2E7DE9;color:#fff;border-color:#2E7DE9">🪄 単語帳を作る</button>
+      <button type="button" class="nextbtn big" id="recvBtn" style="width:100%">📖 受け取った人の案内</button>
     <a id="playLink" data-nt="play_link" href="word-play.html?lang=ja" style="display:block;text-align:center;margin:10px 0;padding:14px;border-radius:12px;border:3px solid #43A047;background:#E8F5E9;color:#2E7D32;font-weight:bold;font-size:19px;text-decoration:none">🎲 この単語帳であそぶ</a>
     <div class="actiongrid">
       <button type="button" class="nextbtn big sub" id="reviewBtn">🔁 今日の復習</button><div style="margin:10px 0"><span data-nt="exam">📅 テストの日 </span><input type="date" id="examDate" style="padding:8px;border-radius:10px;border:2px solid #1E88E5"> <span id="examInfo" style="font-weight:bold"></span></div>
@@ -227,6 +228,7 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <summary><span data-i18n="deckVoice"></span> · <span id="voiceBook"></span></summary>
       <label><span data-i18n="wordSide"></span><select id="voiceW"></select></label>
       <label><span data-i18n="meanSide"></span><select id="voiceM"></select></label>
+      <label><span data-i18n="zh_label"></span><select id="voiceZh"></select></label>
       <small data-i18n="voiceTip"></small>
     </details>
     <div class="addform">
@@ -777,7 +779,7 @@ function exportText(list){
     return ex?w+"\t"+m+"\t"+ex:w+"\t"+m;
   }).join("\n");
 }
-function qrText(list){return JSON.stringify(list.map(lessonFields))}
+function qrText(list){var v=(window.wordSpeech&&wordSpeech.settings)?wordSpeech.settings(currentDeck):{};var items=list.map(lessonFields);if(v&&(v.w||v.m||v.zh))items.unshift({__voice:{w:v.w||"",m:v.m||"",zh:v.zh||""}});return JSON.stringify(items)}
 
 function doExport(all){
   var msg=$("exportMsg");var list=all?cards:deckCards(currentDeck);
@@ -854,10 +856,11 @@ function qrLinkText(){
 function renderVoiceBook(){
   $("voiceBook").textContent=deckName(currentDeck);
   var prefs=wordSpeech.settings(currentDeck);
-  ["w","m"].forEach(function(side){
-    var select=$(side==="w"?"voiceW":"voiceM");
+  ["w","m","zh"].forEach(function(side){
+    var select=$(side==="w"?"voiceW":(side==="m"?"voiceM":"voiceZh"));
+    if(!select)return;
     select.replaceChildren(new Option(t("inheritVoice"),""));
-    Array.from($("speechLang").options).forEach(function(o){select.add(new Option(o.text,o.value));});
+    [["auto","自動"],["en","English"],["ja","日本語"],["km","ខ្មែរ"],["zh","中文"],["ko","한국어"],["vi","Tiếng Việt"],["th","ไทย"],["fr","Français"],["es","Español"],["id","Bahasa Indonesia"],["pt","Português"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["ar","العربية"],["hi","हिन्दी"],["my","မြန်မာ"],["lo","ລາວ"]].forEach(function(o){select.add(new Option(o[1],o[0]));});
     select.value=prefs[side]||"";
     select.onchange=function(){
       var saved=wordSpeech.settings(currentDeck);
@@ -1653,38 +1656,42 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 (function(){
 var T={
-ja:{btn:"🪄 単語帳を作る",skip:"この手順は飛ばす",back:"← もどる",close:"やめる",done:"おわり！",photo:"📷 教科書を撮る",photoDone:"撮り終えた →",
+ja:{btn:"🪄 単語帳を作る",skip:"この手順は飛ばす",next:"つぎへ →",back:"← もどる",close:"やめる",done:"おわり！",photo:"📷 教科書を撮る",photoDone:"撮り終えた →",
 steps:[
 ["1. 単語帳の名前","名前を入れて、光っている「新しい単語帳を作る」を押してね。もうある単語帳に入れるときは飛ばしてね。","deckNewBtn","deckNewBtn"],
-["2. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「撮り終えた」を押してね。",null,null],
-["3. AIに頼もう","光っているところで種類を選んで、「コピー」を押してね。そのあとAIのアプリを開いて、撮った写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
-["4. 答えを戻そう","AIの答えをコピーして、光っている欄に貼り付けてね。確認して入れたら、つぎへ進むよ。","aiAnswer","aiCommit"],
-["5. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
-["6. 渡そう","光っているボタンでQR画像を保存したり送ったりしてね。受け取った人は読み取って勉強できるよ。おつかれさま！","qrShareBtn",null]]},
-en:{btn:"🪄 Create a Word Book",skip:"Skip this step",back:"← Back",close:"Stop",done:"Done!",photo:"📷 Photograph the textbook",photoDone:"Photo done →",
+["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
+["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「撮り終えた」を押してね。",null,null],
+["4. AIに頼もう","光っているところで種類を選んで、「コピー」を押してね。そのあとAIのアプリを開いて、撮った写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
+["5. 答えを戻そう","AIの答えをコピーして、光っている欄に貼り付けてね。確認して入れたら、つぎへ進むよ。","aiAnswer","aiCommit"],
+["6. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
+["7. 渡そう","光っているボタンでQR画像を保存したり送ったりしてね。受け取った人は読み取って勉強できるよ。おつかれさま！","qrShareBtn",null]]},
+en:{btn:"🪄 Create a Word Book",skip:"Skip this step",next:"Next →",back:"← Back",close:"Stop",done:"Done!",photo:"📷 Photograph the textbook",photoDone:"Photo done →",
 steps:[
 ["1. Name the word book","Type a name and tap the glowing new-book button. Skip if using an existing book.","deckNewBtn","deckNewBtn"],
-["2. Photograph the textbook","Tap below and photograph the page: bright, straight, large text. Then tap Photo done.",null,null],
-["3. Ask the AI","Choose a type and tap the glowing Copy button. Open your AI app and paste it with the photo.","aiCopy","aiCopy"],
-["4. Bring the answer back","Copy the AI answer and paste it into the glowing box, check it, and add it.","aiAnswer","aiCommit"],
-["5. Make the QR code","Tap the glowing Make QR Code button. Parts scanned together make one book.","qrBtn","qrBtn"],
-["6. Share it","Save or send the QR image with the glowing button. Well done!","qrShareBtn",null]]},
-km:{btn:"🪄 បង្កើតសៀវភៅពាក្យ",skip:"រំលងជំហាននេះ",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",photo:"📷 ថតសៀវភៅសិក្សា",photoDone:"ថតរួចហើយ →",
+["2. Choose the languages","In the glowing box, choose the reading language for word, meaning and hint. Receivers then need to do nothing. Tap Next when done.","voiceW",null],
+["3. Photograph the textbook","Tap below and photograph the page: bright, straight, large text. Then tap Photo done.",null,null],
+["4. Ask the AI","Choose a type and tap the glowing Copy button. Open your AI app and paste it with the photo.","aiCopy","aiCopy"],
+["5. Bring the answer back","Copy the AI answer and paste it into the glowing box, check it, and add it.","aiAnswer","aiCommit"],
+["6. Make the QR code","Tap the glowing Make QR Code button. Parts scanned together make one book.","qrBtn","qrBtn"],
+["7. Share it","Save or send the QR image with the glowing button. Well done!","qrShareBtn",null]]},
+km:{btn:"🪄 បង្កើតសៀវភៅពាក្យ",skip:"រំលងជំហាននេះ",next:"បន្ទាប់ →",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",photo:"📷 ថតសៀវភៅសិក្សា",photoDone:"ថតរួចហើយ →",
 steps:[
 ["1. ឈ្មោះសៀវភៅពាក្យ","បញ្ចូលឈ្មោះ រួចចុចប៊ូតុងដែលភ្លឺ។","deckNewBtn","deckNewBtn"],
-["2. ថតសៀវភៅសិក្សា","ចុចប៊ូតុងខាងក្រោម ថតទំព័រសៀវភៅឱ្យភ្លឺ និងត្រង់។",null,null],
-["3. សុំ AI","ជ្រើសប្រភេទ រួចចុចប៊ូតុងចម្លងដែលភ្លឺ បន្ទាប់មកបិទភ្ជាប់ជាមួយរូបថតក្នុងកម្មវិធី AI។","aiCopy","aiCopy"],
-["4. យកចម្លើយមកវិញ","ចម្លងចម្លើយ AI បិទភ្ជាប់ក្នុងប្រអប់ដែលភ្លឺ ពិនិត្យ រួចបញ្ចូល។","aiAnswer","aiCommit"],
-["5. បង្កើត QR","ចុចប៊ូតុងបង្កើត QR ដែលភ្លឺ។","qrBtn","qrBtn"],
-["6. ចែករំលែក","រក្សាទុក ឬផ្ញើរូប QR។","qrShareBtn",null]]},
-zh:{btn:"🪄 制作单词本",skip:"跳过这一步",back:"← 返回",close:"停止",done:"完成！",photo:"📷 拍教科书",photoDone:"拍好了 →",
+["2. ជ្រើសភាសា","ក្នុងប្រអប់ដែលភ្លឺ ជ្រើសភាសាអានសម្រាប់ពាក្យ អត្ថន័យ និងពាក្យគន្លឹះ។ អ្នកទទួលមិនបាច់ធ្វើអ្វីទេ។","voiceW",null],
+["3. ថតសៀវភៅសិក្សា","ចុចប៊ូតុងខាងក្រោម ថតទំព័រសៀវភៅឱ្យភ្លឺ និងត្រង់។",null,null],
+["4. សុំ AI","ជ្រើសប្រភេទ រួចចុចប៊ូតុងចម្លងដែលភ្លឺ បន្ទាប់មកបិទភ្ជាប់ជាមួយរូបថតក្នុងកម្មវិធី AI។","aiCopy","aiCopy"],
+["5. យកចម្លើយមកវិញ","ចម្លងចម្លើយ AI បិទភ្ជាប់ក្នុងប្រអប់ដែលភ្លឺ ពិនិត្យ រួចបញ្ចូល។","aiAnswer","aiCommit"],
+["6. បង្កើត QR","ចុចប៊ូតុងបង្កើត QR ដែលភ្លឺ។","qrBtn","qrBtn"],
+["7. ចែករំលែក","រក្សាទុក ឬផ្ញើរូប QR។","qrShareBtn",null]]},
+zh:{btn:"🪄 制作单词本",skip:"跳过这一步",next:"下一步 →",back:"← 返回",close:"停止",done:"完成！",photo:"📷 拍教科书",photoDone:"拍好了 →",
 steps:[
 ["1. 单词本名称","输入名称，点击发光的新建按钮。","deckNewBtn","deckNewBtn"],
-["2. 拍教科书","点击下面按钮拍课本页面：明亮、正、文字大。拍好后点「拍好了」。",null,null],
-["3. 请AI帮忙","选择类型，点击发光的复制按钮，然后在AI应用里连同照片一起粘贴发送。","aiCopy","aiCopy"],
-["4. 把答案带回来","复制AI的答案，粘贴到发光的框里，确认后加入。","aiAnswer","aiCommit"],
-["5. 生成二维码","点击发光的生成二维码按钮。","qrBtn","qrBtn"],
-["6. 分享","用发光的按钮保存或发送二维码图片。辛苦了！","qrShareBtn",null]]}
+["2. 选择语言","在发光的框里选择单词、词义和提示的朗读语言。接收的人什么都不用做。选好后点下一步。","voiceW",null],
+["3. 拍教科书","点击下面按钮拍课本页面：明亮、正、文字大。拍好后点「拍好了」。",null,null],
+["4. 请AI帮忙","选择类型，点击发光的复制按钮，然后在AI应用里连同照片一起粘贴发送。","aiCopy","aiCopy"],
+["5. 把答案带回来","复制AI的答案，粘贴到发光的框里，确认后加入。","aiAnswer","aiCommit"],
+["6. 生成二维码","点击发光的生成二维码按钮。","qrBtn","qrBtn"],
+["7. 分享","用发光的按钮保存或发送二维码图片。辛苦了！","qrShareBtn",null]]}
 };
 var idx=-1,bar=null,hl=null,photoUrl=null;
 function L(){return T[typeof LANG!=="undefined"?LANG:"ja"]||T.ja}
@@ -1694,7 +1701,7 @@ function show(){
  var t=L(),st=t.steps[idx];
  clearHl();
  var target=el(st[2]);
- if(idx===2||idx===3){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}
+ if(idx===3||idx===4){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}
   try{if(window.kaboAI&&kaboAI.translate)kaboAI.translate()}catch(e){}
   var LB={ja:{title:"先生用・AIで教材を作る",safety:"AIは間違えることがあるよ。元の教材で確認してね。",prepare:"1. 質問を作る",question:"AIへの質問",copy:"質問をコピー",open:"2. AIを開く",send:"写真と一緒に質問を貼って送ってね。",return:"答えをコピーして戻ってきてね。",check:"3. 答えを確認する",paste:"AIの答えを貼る",review:"確認する",exit:"とじる",undo:"取り消す",warning:"注意"},
   en:{title:"For teachers · Create a lesson",safety:"AI can make mistakes. Check against the original material.",prepare:"1. Make the prompt",question:"Prompt for the AI",copy:"Copy prompt",open:"2. Open the AI",send:"Paste the prompt with your photo.",return:"Copy the answer and come back.",check:"3. Check the answer",paste:"Paste the AI answer",review:"Review",exit:"Close",undo:"Undo",warning:"Warning"},
@@ -1715,7 +1722,7 @@ function show(){
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
  bar.appendChild(h);bar.appendChild(b);
- if(idx===1){
+ if(idx===2){
   var img=document.createElement("img");img.style.cssText="max-width:100%;max-height:180px;border-radius:12px;display:"+(photoUrl?"block":"none")+";margin-bottom:10px";
   if(photoUrl)img.src=photoUrl;bar.appendChild(img);
   var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.style.display="none";
@@ -1727,7 +1734,7 @@ function show(){
  var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap";
  row.appendChild(btn(t.close,end,false));
  if(idx>0)row.appendChild(btn(t.back,function(){idx--;show()},false));
- if(idx<t.steps.length-1)row.appendChild(btn(t.skip,function(){next()},false));
+ if(idx<t.steps.length-1){row.appendChild(btn(t.skip,function(){next()},false));row.appendChild(btn(t.next||"Next →",function(){next()},true))}
  else row.appendChild(btn(t.done,end,true));
  bar.appendChild(row);
 }
@@ -1753,6 +1760,69 @@ function start(){
 var gb=document.getElementById("guideBtn");
 if(gb){gb.textContent=L().btn;gb.addEventListener("click",start);
  document.querySelectorAll("[data-lang]").forEach(function(x){x.addEventListener("click",function(){setTimeout(function(){gb.textContent=L().btn;if(bar)show()},50)})});}
+})();
+</script>
+
+<script>
+(function(){
+var T={
+ja:{btn:"📖 受け取った人の案内",next:"つぎへ →",back:"← もどる",close:"やめる",done:"おわり！",
+steps:[
+["1. 勉強を始めよう","光っている「カードで勉強する」を押してね。単語帳はもう入っているよ。","studyBtn"],
+["3. カードをめくろう","カードをタップすると裏返って、意味が見えるよ。もう一度タップで戻るね。",null],
+["4. 覚えたら押そう","覚えたら「覚えた！」、まだなら「まだ」を押してね。覚えた言葉は、あとで復習に出てくるよ。",null],
+["5. 遊んで覚えよう","光っているところから、ゲームやテストもできるよ。今日はここまでで大丈夫。おつかれさま！","playLink"]]},
+en:{btn:"📖 Guide for Receivers",next:"Next →",back:"← Back",close:"Stop",done:"Done!",
+steps:[
+["1. Start studying","Tap the glowing Study with Cards button. Your word book is already here.","studyBtn"],
+["3. Flip the card","Tap the card to see the meaning. Tap again to flip back.",null],
+["4. Mark what you know","Tap Learned! if you know it, or Not yet. Learned words come back for review later.",null],
+["5. Play and learn","Games and quizzes are here too. That is enough for today. Well done!","playLink"]]},
+km:{btn:"📖 មគ្គុទេសក៍សម្រាប់អ្នកទទួល",next:"បន្ទាប់ →",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",
+steps:[
+["1. ចាប់ផ្តើមរៀន","ចុចប៊ូតុងរៀនជាមួយកាតពាក្យដែលភ្លឺ។ សៀវភៅពាក្យចូលរួចហើយ។","studyBtn"],
+["3. ត្រឡប់កាត","ចុចលើកាតដើម្បីមើលអត្ថន័យ។",null],
+["4. សម្គាល់ពាក្យដែលចេះ","បើចេះ ចុច «ចេះហើយ!» បើមិនទាន់ ចុច «មិនទាន់ចេះ»។",null],
+["5. លេង និងរៀន","មានល្បែង និងតេស្តផងដែរ។ ថ្ងៃនេះប៉ុណ្ណេះគ្រប់គ្រាន់ហើយ។","playLink"]]},
+zh:{btn:"📖 接收者指南",next:"下一步 →",back:"← 返回",close:"停止",done:"完成！",
+steps:[
+["1. 开始学习","点击发光的「用单词卡学习」按钮。单词本已经在这里了。","studyBtn"],
+["3. 翻卡片","点一下卡片就能看到词义，再点一下翻回来。",null],
+["4. 标记掌握情况","记住了点「已掌握！」，还没记住点「待学习」。",null],
+["5. 边玩边学","这里还有游戏和测验。今天到这里就够了，辛苦了！","playLink"]]}
+};
+var idx=-1,bar=null,hl=null;
+function L(){return T[typeof LANG!=="undefined"?LANG:"ja"]||T.ja}
+function clearHl(){if(hl){hl.classList.remove("kaboBlink");hl=null}}
+function btn(label,fn,primary){var x=document.createElement("button");x.type="button";x.textContent=label;
+ x.style.cssText="font:inherit;font-weight:800;padding:10px 16px;border-radius:999px;cursor:pointer;border:3px solid #2E7DE9;"+(primary?"background:#2E7DE9;color:#fff":"background:#fff;color:#2E7DE9");
+ x.onclick=fn;return x}
+function show(){
+ var t=L(),st=t.steps[idx];clearHl();
+ var target=st[2]?document.getElementById(st[2]):null;
+ if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("kaboBlink");hl=target}
+ bar.innerHTML="";
+ var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="📖 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
+ var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
+ var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";
+ row.appendChild(btn(t.close,end,false));
+ if(idx>0)row.appendChild(btn(t.back,function(){idx--;show()},false));
+ row.appendChild(btn(idx===t.steps.length-1?t.done:t.next,function(){if(idx===t.steps.length-1)end();else{idx++;show()}},true));
+ bar.appendChild(h);bar.appendChild(b);bar.appendChild(row);
+}
+function end(){clearHl();if(bar)bar.remove();bar=null;idx=-1}
+function start(){
+ end();
+ bar=document.createElement("div");
+ bar.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:#fff;border:3px solid #2E7DE9;border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:560px;margin:0 auto";
+ document.body.appendChild(bar);idx=0;show();
+}
+var rb=document.getElementById("recvBtn");
+if(rb){rb.textContent=L().btn;rb.addEventListener("click",start);
+ document.querySelectorAll("[data-lang]").forEach(function(x){x.addEventListener("click",function(){setTimeout(function(){rb.textContent=L().btn;if(bar)show()},50)})});}
+if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("pack")){
+ setTimeout(start,2500);
+}
 })();
 </script>
 </body></html>

@@ -213,13 +213,17 @@ async function readQR(){
  }
  if(existing){localStorage.removeItem(marker+id);return readQR()}
  const raw=await unpack(data);
- const items=legacy?parseRows(raw):JSON.parse(raw);
+ let items=legacy?parseRows(raw):JSON.parse(raw);
+ let voiceMeta=null;
+ if(Array.isArray(items)&&items[0]&&items[0].__voice){voiceMeta=items[0].__voice;items=items.slice(1)}
  check(Array.isArray(items)&&items.length>0&&items.length<=3000);
  const name=uniqueBook("QR "+id.slice(0,7));
  const batch=items.map(c=>({...validCard(c),id:newCardId(),deck:name,learned:false}));
  check(safeVersion());
  if(!confirm(progress+name+" · "+batch.length+"\n"+nt("receive")+"?"))return;
- commitBook(cards.concat(batch),decks.concat(name),name,[[marker+id,name]]);
+ const extras=[[marker+id,name]];
+ if(voiceMeta&&window.wordSpeech){const vv={};for(const k of ["w","m","zh"])if(typeof voiceMeta[k]==="string"&&voiceMeta[k])vv[k]=voiceMeta[k];if(Object.keys(vv).length)extras.push([wordSpeech.key(name),JSON.stringify(vv)])}
+ commitBook(cards.concat(batch),decks.concat(name),name,extras);
  keys.forEach(k=>localStorage.removeItem(k));
  afterBook();statusText(progress+nt("doneBook")+" · "+name);
 }
@@ -420,7 +424,7 @@ async function importBook(file,personal){
  if(personal){
    check(!pack.exam||typeof pack.exam==="string"&&Number.isFinite(calendarDay(pack.exam)));
    const voice={};
-   for(const k of ["w","m"])if(["en","zh","km","ja","auto"].includes(pack.voice?.[k]))voice[k]=pack.voice[k];
+   for(const k of ["w","m","zh"])if(typeof pack.voice?.[k]==="string"&&pack.voice[k])voice[k]=pack.voice[k];
    const weak=pack.weak.map(x=>{
      check(typeof x.w==="string"&&typeof x.m==="string"&&Number.isInteger(x.count)&&x.count>0);
      return {deck:name,w:x.w,m:x.m,count:x.count,last:0,streak:[1,2].includes(x.streak)?x.streak:0};
