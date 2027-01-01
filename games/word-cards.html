@@ -1712,6 +1712,14 @@ function show(){
   var TY={ja:["単語=意味","例文つき","ヒントつき","例文+ヒント"],en:["word=meaning","with example","with hint","example+hint"],km:["ពាក្យ=អត្ថន័យ","មានប្រយោគ","មានពាក្យគន្លឹះ","ប្រយោគ+គន្លឹះ"],zh:["单词=词义","带例句","带提示","例句+提示"]};
   var ty=TY[typeof LANG!=="undefined"?LANG:"ja"]||TY.ja;
   document.querySelectorAll("#aiTypes button").forEach(function(b2,i2){if(!b2.textContent.trim())b2.textContent=ty[i2]||""});
+  var sites=document.getElementById("aiSites");
+  if(sites&&!sites.children.length){
+   [["ChatGPT ↗","https://chatgpt.com/"],["Gemini ↗","https://gemini.google.com/app"]].forEach(function(pr){
+    var a=document.createElement("a");a.href=pr[1];a.target="_blank";a.rel="noopener noreferrer";a.textContent=pr[0];
+    a.style.cssText="display:block;text-align:center;padding:14px;border-radius:12px;border:3px solid #2E7DE9;background:#E3F2FD;color:#0D47A1;font-weight:800;font-size:18px;text-decoration:none;margin:6px 0";
+    sites.appendChild(a);
+   });
+  }
   var ap=document.getElementById("aiPrompt");
   if(ap&&!ap.value){var tb=document.querySelector("#aiTypes button");if(tb)tb.click()}
   if(ap&&!ap.value)ap.value="Extract up to 100 vocabulary entries from my photo. Use exactly this format without a header: word=meaning=example=hint. One line per entry. Omit unclear entries instead of guessing. Return one plain text code block.";}
@@ -1722,6 +1730,27 @@ function show(){
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
  bar.appendChild(h);bar.appendChild(b);
+ if(idx===1){
+  var VL={ja:["この単語帳の読み上げ","表（単語）","裏（意味）","ことばのヒント","共通設定に合わせる"],en:["Voice settings for this book","Front (word)","Back (meaning)","Word hint","Use default"],km:["ការកំណត់សំឡេងអាន","ខាងមុខ (ពាក្យ)","ខាងក្រោយ (អត្ថន័យ)","ពាក្យគន្លឹះ","តាមការកំណត់រួម"],zh:["本词本的朗读设置","正面（单词）","背面（意思）","单词提示","使用默认设置"]};
+  var vl=VL[typeof LANG!=="undefined"?LANG:"ja"]||VL.ja;
+  var vb=document.querySelector(".voiceBox");
+  if(vb){vb.open=true;
+   var sm=vb.querySelector("summary span");if(sm&&!sm.textContent.trim())sm.textContent="🔊 "+vl[0];
+   var labs=vb.querySelectorAll("label span");
+   labs.forEach(function(sp,i){if(!sp.textContent.trim())sp.textContent=vl[i+1]||""});
+   var OPTS=[["",vl[4]],["auto","自動"],["en","English"],["ja","日本語"],["km","ខ្មែរ"],["zh","中文"],["ko","한국어"],["vi","Tiếng Việt"],["th","ไทย"],["fr","Français"],["es","Español"],["id","Bahasa Indonesia"],["pt","Português"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["ar","العربية"],["hi","हिन्दी"],["my","မြန်မာ"],["lo","ລາວ"]];
+   [["voiceW","w"],["voiceM","m"],["voiceZh","zh"]].forEach(function(pair){
+    var sel=document.getElementById(pair[0]);if(!sel)return;
+    var cur=sel.value;
+    if(!sel.options.length||!sel.options[0].textContent.trim()){
+     sel.replaceChildren();
+     OPTS.forEach(function(o){sel.add(new Option(o[1],o[0]))});
+     try{sel.value=(window.wordSpeech?wordSpeech.settings(currentDeck)[pair[1]]:"")||cur||""}catch(e){}
+     sel.onchange=function(){try{var sv=wordSpeech.settings(currentDeck);sv[pair[1]]=sel.value;localStorage.setItem(wordSpeech.key(currentDeck),JSON.stringify(sv))}catch(e){}};
+    }
+   });
+  }
+ }
  if(idx===2){
   var img=document.createElement("img");img.style.cssText="max-width:100%;max-height:180px;border-radius:12px;display:"+(photoUrl?"block":"none")+";margin-bottom:10px";
   if(photoUrl)img.src=photoUrl;bar.appendChild(img);
@@ -1775,21 +1804,21 @@ steps:[
 en:{btn:"📖 Guide for Receivers",next:"Next →",back:"← Back",close:"Stop",done:"Done!",
 steps:[
 ["1. Start studying","Tap the glowing Study with Cards button. Your word book is already here.","studyBtn"],
-["3. Flip the card","Tap the card to see the meaning. Tap again to flip back.",null],
-["4. Mark what you know","Tap Learned! if you know it, or Not yet. Learned words come back for review later.",null],
-["5. Play and learn","Games and quizzes are here too. That is enough for today. Well done!","playLink"]]},
+["2. Flip the card","Tap the card to see the meaning. Tap again to flip back.","flashcard"],
+["3. Mark what you know","Tap Learned! if you know it, or Not yet. Learned words come back for review later.","markLearnedBtn"],
+["4. Play and learn","Games and quizzes are here too. That is enough for today. Well done!","playLink"]]},
 km:{btn:"📖 មគ្គុទេសក៍សម្រាប់អ្នកទទួល",next:"បន្ទាប់ →",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",
 steps:[
 ["1. ចាប់ផ្តើមរៀន","ចុចប៊ូតុងរៀនជាមួយកាតពាក្យដែលភ្លឺ។ សៀវភៅពាក្យចូលរួចហើយ។","studyBtn"],
-["3. ត្រឡប់កាត","ចុចលើកាតដើម្បីមើលអត្ថន័យ។",null],
-["4. សម្គាល់ពាក្យដែលចេះ","បើចេះ ចុច «ចេះហើយ!» បើមិនទាន់ ចុច «មិនទាន់ចេះ»។",null],
-["5. លេង និងរៀន","មានល្បែង និងតេស្តផងដែរ។ ថ្ងៃនេះប៉ុណ្ណេះគ្រប់គ្រាន់ហើយ។","playLink"]]},
+["2. ត្រឡប់កាត","ចុចលើកាតដើម្បីមើលអត្ថន័យ។","flashcard"],
+["3. សម្គាល់ពាក្យដែលចេះ","បើចេះ ចុច «ចេះហើយ!» បើមិនទាន់ ចុច «មិនទាន់ចេះ»។","markLearnedBtn"],
+["4. លេង និងរៀន","មានល្បែង និងតេស្តផងដែរ។ ថ្ងៃនេះប៉ុណ្ណេះគ្រប់គ្រាន់ហើយ។","playLink"]]},
 zh:{btn:"📖 接收者指南",next:"下一步 →",back:"← 返回",close:"停止",done:"完成！",
 steps:[
 ["1. 开始学习","点击发光的「用单词卡学习」按钮。单词本已经在这里了。","studyBtn"],
-["3. 翻卡片","点一下卡片就能看到词义，再点一下翻回来。",null],
-["4. 标记掌握情况","记住了点「已掌握！」，还没记住点「待学习」。",null],
-["5. 边玩边学","这里还有游戏和测验。今天到这里就够了，辛苦了！","playLink"]]}
+["2. 翻卡片","点一下卡片就能看到词义，再点一下翻回来。","flashcard"],
+["3. 标记掌握情况","记住了点「已掌握！」，还没记住点「待学习」。","markLearnedBtn"],
+["4. 边玩边学","这里还有游戏和测验。今天到这里就够了，辛苦了！","playLink"]]}
 };
 var idx=-1,bar=null,hl=null;
 function L(){return T[typeof LANG!=="undefined"?LANG:"ja"]||T.ja}
@@ -1807,7 +1836,7 @@ function show(){
  var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";
  row.appendChild(btn(t.close,end,false));
  if(idx>0)row.appendChild(btn(t.back,function(){idx--;show()},false));
- row.appendChild(btn(idx===t.steps.length-1?t.done:t.next,function(){if(idx===t.steps.length-1)end();else{idx++;show()}},true));
+ row.appendChild(btn(idx===t.steps.length-1?t.done:t.next,function(){if(idx===t.steps.length-1)end();else{if(idx===0){var sb=document.getElementById("studyBtn");if(sb&&!sb.disabled)sb.click()}idx++;show()}},true));
  bar.appendChild(h);bar.appendChild(b);bar.appendChild(row);
 }
 function end(){clearHl();if(bar)bar.remove();bar=null;idx=-1}
@@ -1817,6 +1846,8 @@ function start(){
  bar.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:#fff;border:3px solid #2E7DE9;border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:560px;margin:0 auto";
  document.body.appendChild(bar);idx=0;show();
 }
+var sb2=document.getElementById("studyBtn");
+if(sb2)sb2.addEventListener("click",function(){if(bar&&idx===0)setTimeout(function(){idx=1;show()},300)});
 var rb=document.getElementById("recvBtn");
 if(rb){rb.textContent=L().btn;rb.addEventListener("click",start);
  document.querySelectorAll("[data-lang]").forEach(function(x){x.addEventListener("click",function(){setTimeout(function(){rb.textContent=L().btn;if(bar)show()},50)})});}
