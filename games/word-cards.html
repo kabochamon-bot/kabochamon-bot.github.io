@@ -1694,7 +1694,10 @@ function show(){
  var t=L(),st=t.steps[idx];
  clearHl();
  var target=el(st[2]);
- if(idx===2||idx===3){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}}
+ if(idx===2||idx===3){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}
+  if(window.kaboAI&&kaboAI.translate)kaboAI.translate();
+  var ap=document.getElementById("aiPrompt");
+  if(ap&&!ap.value){var tb=document.querySelector("#aiTypes button");if(tb)tb.click()}}
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
   target.scrollIntoView({behavior:"smooth",block:"center"});
   target.classList.add("kaboBlink");hl=target;}
