@@ -1,6 +1,6 @@
 // The card fields keep their language even in reverse study mode.
 const wordSpeech = (() => {
-  const tags = {ja:"ja-JP", zh:"zh-CN", km:"km-KH", en:"en-US"};
+  const tags = {ja:"ja-JP", zh:"zh-CN", km:"km-KH", en:"en-US", ko:"ko-KR", vi:"vi-VN", th:"th-TH", fr:"fr-FR", es:"es-ES", id:"id-ID", pt:"pt-BR", de:"de-DE", it:"it-IT", ru:"ru-RU", ar:"ar-SA", hi:"hi-IN", my:"my-MM", lo:"lo-LA"};
   const key = deck => "kabo_word_voice_v1:" + (deck || "");
   function settings(deck) {
     try { return JSON.parse(localStorage.getItem(key(deck))) || {}; }
@@ -8,6 +8,13 @@ const wordSpeech = (() => {
   }
   function detect(text, ui) {
     if (/[\u1780-\u17ff]/u.test(text)) return "km";
+    if (/[\uac00-\ud7af\u1100-\u11ff]/u.test(text)) return "ko";
+    if (/[\u0e00-\u0e7f]/u.test(text)) return "th";
+    if (/[\u0400-\u04ff]/u.test(text)) return "ru";
+    if (/[\u0600-\u06ff]/u.test(text)) return "ar";
+    if (/[\u0900-\u097f]/u.test(text)) return "hi";
+    if (/[\u1000-\u109f]/u.test(text)) return "my";
+    if (/[\u0e80-\u0eff]/u.test(text)) return "lo";
     if (/[\u3040-\u30ff]/u.test(text)) return "ja";
     if (/\p{Script=Han}/u.test(text)) return ui === "ja" ? "ja" : "zh";
     return "en";
@@ -40,7 +47,7 @@ const wordSpeech = (() => {
       const label=document.createElement("label"),select=document.createElement("select");
       label.textContent=side==="w"?word:(side==="m"?meaning:hint);
       select.dataset.side=side;
-      for(const [id,text] of Object.entries({"":inherit,auto,en:"English",ja:"日本語",km:"ខ្មែរ",zh:"中文"}))
+      for(const [id,text] of Object.entries({"":inherit,auto,en:"English",ja:"日本語",km:"ខ្មែរ",zh:"中文",ko:"한국어",vi:"Tiếng Việt",th:"ไทย",fr:"Français",es:"Español",id:"Bahasa Indonesia",pt:"Português",de:"Deutsch",it:"Italiano",ru:"Русский",ar:"العربية",hi:"हिन्दी",my:"မြန်မာ",lo:"ລາວ"}))
         select.add(new Option(text,id));
       select.value=settings(deck)[side]||"";
       select.onchange=()=>{
