@@ -1721,8 +1721,37 @@ function show(){
    });
   }
   var ap=document.getElementById("aiPrompt");
-  if(ap&&!ap.value){var tb=document.querySelector("#aiTypes button");if(tb)tb.click()}
-  if(ap&&!ap.value)ap.value="Extract up to 100 vocabulary entries from my photo. Use exactly this format without a header: word=meaning=example=hint. One line per entry. Omit unclear entries instead of guessing. Return one plain text code block.";}
+  var FMTS=["word=meaning","word=meaning=example","word=meaning==hint","word=meaning=example=hint"];
+  function setPrompt(mode){
+   if(!ap)return;
+   var ml=document.getElementById("meaningLang"),hw=document.getElementById("hintWhat");
+   var language=(ml&&ml.value.trim())||{ja:"Japanese",en:"English",km:"Khmer",zh:"Simplified Chinese"}[typeof LANG!=="undefined"?LANG:"ja"]||"Japanese";
+   var hint=(hw&&hw.value.trim())||"short learning hint";
+   var lines=["KABO-PROMPT v1",
+    "Extract up to 100 vocabulary entries from my photo or PDF. Keep the original words. Write the meanings in "+language+".",
+    "Use exactly this format without a header: "+FMTS[mode]+"."];
+   if(mode>=2)lines.push("Replace hint with: "+hint+".");
+   if(mode===2)lines.push("Keep the empty third field.");
+   lines.push("Use one line per entry. No equals signs or newlines inside fields. Omit unclear entries instead of guessing.");
+   lines.push("Return one plain text code block. Its last line must be KABO-END n (replace n with the number of entries).");
+   lines.push("Do not repeat the prompt. Outside the block report uncertainties and identify any examples you created.");
+   ap.value=lines.join("\n");
+   document.querySelectorAll("#aiTypes button").forEach(function(b2,i2){
+    b2.style.background=i2===mode?"#2E7DE9":"";b2.style.color=i2===mode?"#fff":"";
+    b2.setAttribute("aria-pressed",String(i2===mode));
+   });
+  }
+  document.querySelectorAll("#aiTypes button").forEach(function(b2,i2){
+   if(!b2.dataset.kaboType){b2.dataset.kaboType="1";b2.addEventListener("click",function(){setPrompt(i2)})}
+  });
+  ["meaningLang","hintWhat"].forEach(function(id){
+   var inp=document.getElementById(id);
+   if(inp&&!inp.dataset.kaboType){inp.dataset.kaboType="1";inp.addEventListener("input",function(){
+    var cur=0;document.querySelectorAll("#aiTypes button").forEach(function(b2,i2){if(b2.getAttribute("aria-pressed")==="true")cur=i2});
+    setPrompt(cur);
+   })}
+  });
+  if(ap&&(!ap.value||ap.value.indexOf("KABO-PROMPT")!==0))setPrompt(0);}
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
   target.scrollIntoView({behavior:"smooth",block:"center"});
   target.classList.add("kaboBlink");hl=target;}
