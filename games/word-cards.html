@@ -1695,9 +1695,19 @@ function show(){
  clearHl();
  var target=el(st[2]);
  if(idx===2||idx===3){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}
-  if(window.kaboAI&&kaboAI.translate)kaboAI.translate();
+  try{if(window.kaboAI&&kaboAI.translate)kaboAI.translate()}catch(e){}
+  var LB={ja:{title:"先生用・AIで教材を作る",safety:"AIは間違えることがあるよ。元の教材で確認してね。",prepare:"1. 質問を作る",question:"AIへの質問",copy:"質問をコピー",open:"2. AIを開く",send:"写真と一緒に質問を貼って送ってね。",return:"答えをコピーして戻ってきてね。",check:"3. 答えを確認する",paste:"AIの答えを貼る",review:"確認する",exit:"とじる",undo:"取り消す",warning:"注意"},
+  en:{title:"For teachers · Create a lesson",safety:"AI can make mistakes. Check against the original material.",prepare:"1. Make the prompt",question:"Prompt for the AI",copy:"Copy prompt",open:"2. Open the AI",send:"Paste the prompt with your photo.",return:"Copy the answer and come back.",check:"3. Check the answer",paste:"Paste the AI answer",review:"Review",exit:"Close",undo:"Undo",warning:"Warning"},
+  km:{title:"សម្រាប់គ្រូ · បង្កើតមេរៀន",safety:"AI អាចខុសបាន។ សូមពិនិត្យជាមួយសៀវភៅដើម។",prepare:"1. បង្កើតសំណួរ",question:"សំណួរសម្រាប់ AI",copy:"ចម្លងសំណួរ",open:"2. បើក AI",send:"បិទភ្ជាប់សំណួរជាមួយរូបថត។",return:"ចម្លងចម្លើយ ហើយត្រឡប់មកវិញ។",check:"3. ពិនិត្យចម្លើយ",paste:"បិទភ្ជាប់ចម្លើយ AI",review:"ពិនិត្យ",exit:"បិទ",undo:"មិនធ្វើវិញ",warning:"ប្រយ័ត្ន"},
+  zh:{title:"老师用・用AI制作教材",safety:"AI可能会出错，请对照原教材确认。",prepare:"1. 生成提示词",question:"给AI的提示词",copy:"复制提示词",open:"2. 打开AI",send:"连同照片一起粘贴发送。",return:"复制答案后回来。",check:"3. 确认答案",paste:"粘贴AI的答案",review:"确认",exit:"关闭",undo:"撤销",warning:"注意"}};
+  var lb=LB[typeof LANG!=="undefined"?LANG:"ja"]||LB.ja;
+  document.querySelectorAll("#kabo-ai [data-ai]").forEach(function(e2){if(!e2.textContent.trim()&&lb[e2.dataset.ai])e2.textContent=lb[e2.dataset.ai]});
+  var TY={ja:["単語=意味","例文つき","ヒントつき","例文+ヒント"],en:["word=meaning","with example","with hint","example+hint"],km:["ពាក្យ=អត្ថន័យ","មានប្រយោគ","មានពាក្យគន្លឹះ","ប្រយោគ+គន្លឹះ"],zh:["单词=词义","带例句","带提示","例句+提示"]};
+  var ty=TY[typeof LANG!=="undefined"?LANG:"ja"]||TY.ja;
+  document.querySelectorAll("#aiTypes button").forEach(function(b2,i2){if(!b2.textContent.trim())b2.textContent=ty[i2]||""});
   var ap=document.getElementById("aiPrompt");
-  if(ap&&!ap.value){var tb=document.querySelector("#aiTypes button");if(tb)tb.click()}}
+  if(ap&&!ap.value){var tb=document.querySelector("#aiTypes button");if(tb)tb.click()}
+  if(ap&&!ap.value)ap.value="Extract up to 100 vocabulary entries from my photo. Use exactly this format without a header: word=meaning=example=hint. One line per entry. Omit unclear entries instead of guessing. Return one plain text code block.";}
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
   target.scrollIntoView({behavior:"smooth",block:"center"});
   target.classList.add("kaboBlink");hl=target;}
