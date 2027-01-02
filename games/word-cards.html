@@ -813,9 +813,7 @@ function refreshImportDest(forceCurrent){window.kaboAI?.books();refreshMergeDest
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="practiceBtn"){practiceMode=!practiceMode;e.target.textContent=nt(practiceMode?"practicing":"practice");e.target.style.background=practiceMode?"#E3F2FD":"";}});
 
 document.addEventListener("click",function(e){
- if(e.target&&e.target.id==="printBtn"){var w=window.open("","_blank");var rows=deckCards(currentDeck).map(c=>"<tr><td style='border:1px solid #999;padding:12px'>"+esc(c.w)+"</td><td style='border:1px solid #999;padding:12px'>"+esc(c.m)+"</td></tr>").join("");w.document.write("<html><head><title>Word Cards</title></head><body><h2>"+esc(deckName(currentDeck))+"</h2><table style='border-collapse:collapse;width:100%;font-size:18px'>"+rows+"</table><script>window.print()<\/script>
-
-</body></html>");w.document.close();}
+ if(e.target&&e.target.id==="printBtn"){var w=window.open("","_blank");var rows=deckCards(currentDeck).map(c=>"<tr><td style='border:1px solid #999;padding:12px'>"+esc(c.w)+"</td><td style='border:1px solid #999;padding:12px'>"+esc(c.m)+"</td></tr>").join("");w.document.write("<html><head><title>Word Cards</title></head><body><h2>"+esc(deckName(currentDeck))+"</h2><table style='border-collapse:collapse;width:100%;font-size:18px'>"+rows+"</table><script>window.print()<\/script></body></html>");w.document.close();}
 });
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="starBtn"&&deck.length){var c=cards[deck[pos]];c.star=!c.star;saveCards();renderStudy();}if(e.target&&e.target.id==="reverseBtn"){reverseMode=!reverseMode;flipped=false;renderStudy();}});
 /* ---- QR pack ---- */
@@ -1870,7 +1868,21 @@ function start(){
  e.addEventListener("click",function(){
   if(!bar||idx<0)return;
   var st=L().steps[idx];
-  if(st[3]===id)setTimeout(next,600);
+  if(st[3]!==id)return;
+  if(id==="importBtn"){
+   var before=(typeof cards!=="undefined")?cards.length:0;
+   setTimeout(function(){
+    var after=(typeof cards!=="undefined")?cards.length:0;
+    if(after>before)next();
+    else alert({ja:"まだ取り込めていないよ。「入れる先」と、貼った言葉を確認してね。",en:"Not imported yet. Check the destination and the pasted words.",km:"មិនទាន់នាំចូលទេ។",zh:"还没有导入。请检查导入位置和粘贴的单词。"}[typeof LANG!=="undefined"?LANG:"ja"]||"Not imported yet.");
+   },700);
+   return;
+  }
+  if(id==="qrBtn"){
+   setTimeout(function(){if(window.qrSnapshot||document.querySelector("#qrArea img,#qrArea canvas"))next()},700);
+   return;
+  }
+  setTimeout(next,600);
  });
 });
 var gb=document.getElementById("guideBtn");
