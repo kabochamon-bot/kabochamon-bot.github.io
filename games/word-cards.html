@@ -174,7 +174,16 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
 #aiRows label,.aiNotice,#aiWarning{padding:10px;background:#fff4db;border-radius:10px;white-space:pre-wrap}
 #aiRows label:has(:checked){background:#e7f8ef}
 #aiRows small{display:block;color:#833000}
-</style></head>
+</style><style>
+/* compact study screen for small phones (2027-01-02) */
+@media (max-height:850px){
+ .flashcard{margin:6px 0}
+ .flashcard .face{min-height:150px!important;padding:14px!important}
+ #studyView button{padding:8px 14px!important}
+ #studyView .row{gap:6px!important;margin:6px 0!important}
+}
+</style>
+</head>
 <body>
 <div id="receiveStatus" role="status" hidden></div><div class="wrap">
 <h1 data-i18n="h1">🃏 カボチャモン 単語カード</h1><details style="margin:12px 0;background:#fff;border:2px solid #1E88E5;border-radius:14px;padding:10px 14px;text-align:left"><summary style="font-weight:bold;color:#0D47A1;cursor:pointer" data-nt="manual_h">？ 使い方・説明書</summary><ul style="line-height:1.9">
@@ -1978,7 +1987,7 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
 })();
 
 /* clearer AI section labels (2027-01-02) */
-(function(){
+(function(){function fixLabels(){
  var ja=(typeof LANG!=="undefined"?LANG:"ja")==="ja";
  document.querySelectorAll("h2,h3,h4,legend,strong").forEach(function(e){
   if(e.textContent.trim()==="1 教材を選ぶ"||e.textContent.trim()==="1. 教材を選ぶ")
@@ -2001,6 +2010,8 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
   });
   hw.closest("label").after(row);
  }
+}
+fixLabels();setTimeout(fixLabels,800);setTimeout(fixLabels,2000);
 })();
 
 /* live preview of meaning language (2027-01-02) */
@@ -2008,7 +2019,7 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
  var ml=document.getElementById("meaningLang");if(!ml)return;
  var pv=document.createElement("div");
  pv.style.cssText="margin:8px 0;padding:10px 14px;border:2px dashed #e8a33d;border-radius:12px;background:#fffdf5;font-weight:bold;text-align:center";
- var samples={Japanese:"りんご",Khmer:"ផ្លែប៉ោម",English:"an apple",Chinese:"苹果",Spanish:"manzana",French:"pomme",German:"Apfel",Korean:"사과",Vietnamese:"quả táo",Thai:"แอปเปิล",Portuguese:"maçã",Italian:"mela",Russian:"яблоко"};
+ var samples={Japanese:"りんご",Khmer:"ផ្លែប៉ោម",English:"an apple",Chinese:"苹果",Korean:"사과",Spanish:"manzana",French:"pomme",German:"Apfel",Portuguese:"maçã",Italian:"mela",Russian:"яблоко",Arabic:"تفاحة",Hindi:"सेब",Thai:"แอปเปิล",Vietnamese:"quả táo",Indonesian:"apel",Malay:"epal",Burmese:"ပန်းသီး",Lao:"ໝາກໂປມ",Tagalog:"mansanas",Bengali:"আপেল",Urdu:"سیب",Persian:"سیب",Turkish:"elma",Dutch:"appel",Polish:"jabłko",Ukrainian:"яблуко",Swahili:"tufaha",Mongolian:"алим",Nepali:"स्याउ",Sinhala:"ඇපල්"};
  function upd(){
   var v=ml.value.trim();
   var lang=v||{ja:"Japanese",en:"English",km:"Khmer",zh:"Chinese"}[typeof LANG!=="undefined"?LANG:"ja"]||"Japanese";
@@ -2016,6 +2027,16 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
  }
  ml.addEventListener("input",upd);ml.addEventListener("change",upd);upd();
  ml.closest("label").after(pv);
+})();
+
+/* promote choose-or-type (2027-01-02) */
+(function(){
+ var ml=document.getElementById("meaningLang");if(!ml)return;
+ var t={ja:"選んでも、打ち込んでもOKだよ。少数言語も打ち込めるね。",en:"Choose from the list, or type any language — even a minority language.",km:"ជ្រើសពីបញ្ជី ឬវាយភាសាណាក៏បាន រួមទាំងភាសាតូចៗផង។",zh:"可以从列表选择，也可以直接输入，少数语言也可以。"};
+ var d=document.createElement("div");
+ d.style.cssText="font-size:13px;color:#8a6d3b;margin:4px 0 2px";
+ d.textContent=t[typeof LANG!=="undefined"?LANG:"ja"]||t.ja;
+ ml.closest("label").before(d);
 })();
 })();
 </script>
