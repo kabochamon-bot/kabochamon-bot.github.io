@@ -1683,7 +1683,7 @@ steps:[
 ["6. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。","aiAnswer","aiCommit"],
 ["7. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
 ["8. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
-["9. 渡そう","光っているボタンでQR画像を保存したり送ったりしてね。受け取った人は読み取って勉強できるよ。おつかれさま！","qrShareBtn",null]]},
+["9. 渡そう","光っているボタンでQR画像を保存したり送ったりしてね。受け取った人は読み取って勉強できるよ。おつかれさま！","qrSaveBtn",null]]},
 en:{btn:"🪄 Let's Make a Word Book Together (Guided)",skip:"Skip this step",next:"Next →",back:"← Back",close:"Stop",done:"Done!",photo:"📷 Photograph the textbook",photoDone:"Photo done →",
 steps:[
 ["1. Name the word book","Type a name and tap the glowing new-book button. Skip if using an existing book.","deckNewBtn","deckNewBtn"],
@@ -1694,7 +1694,7 @@ steps:[
 ["6. Bring the answer back","Copy the AI answer and paste it into the glowing box, check it, and add it.","aiAnswer","aiCommit"],
 ["7. Import it","Tap the glowing Import button. The words go into your word book.","importBtn","importBtn"],
 ["8. Make the QR code","Tap the glowing Make QR Code button. Parts scanned together make one book.","qrBtn","qrBtn"],
-["9. Share it","Save or send the QR image with the glowing button. Well done!","qrShareBtn",null]]},
+["9. Share it","Save or send the QR image with the glowing button. Well done!","qrSaveBtn",null]]},
 km:{btn:"🪄 តោះធ្វើសៀវភៅពាក្យជាមួយគ្នា (មានមគ្គុទេសក៍)",skip:"រំលងជំហាននេះ",next:"បន្ទាប់ →",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",photo:"📷 ថតសៀវភៅសិក្សា",photoDone:"ថតរួចហើយ →",
 steps:[
 ["1. ឈ្មោះសៀវភៅពាក្យ","បញ្ចូលឈ្មោះ រួចចុចប៊ូតុងដែលភ្លឺ។","deckNewBtn","deckNewBtn"],
@@ -1704,7 +1704,7 @@ steps:[
 ["5. យកចម្លើយមកវិញ","ចម្លងចម្លើយ AI បិទភ្ជាប់ក្នុងប្រអប់ដែលភ្លឺ ពិនិត្យ រួចបញ្ចូល។","aiAnswer","aiCommit"],
 ["6. នាំចូល","ចុចប៊ូតុងនាំចូលដែលភ្លឺ។","importBtn","importBtn"],
 ["7. បង្កើត QR","ចុចប៊ូតុងបង្កើត QR ដែលភ្លឺ។","qrBtn","qrBtn"],
-["8. ចែករំលែក","រក្សាទុក ឬផ្ញើរូប QR។","qrShareBtn",null]]},
+["8. ចែករំលែក","រក្សាទុក ឬផ្ញើរូប QR។","qrSaveBtn",null]]},
 zh:{btn:"🪄 一起来做单词本吧（有引导）",skip:"跳过这一步",next:"下一步 →",back:"← 返回",close:"停止",done:"完成！",photo:"📷 拍教科书",photoDone:"拍好了 →",
 steps:[
 ["1. 单词本名称","输入名称，点击发光的新建按钮。","deckNewBtn","deckNewBtn"],
@@ -1714,7 +1714,7 @@ steps:[
 ["5. 把答案带回来","复制AI的答案，粘贴到发光的框里，确认后加入。","aiAnswer","aiCommit"],
 ["6. 导入","点击发光的导入按钮，单词就会进入单词本。","importBtn","importBtn"],
 ["7. 生成二维码","点击发光的生成二维码按钮。","qrBtn","qrBtn"],
-["8. 分享","用发光的按钮保存或发送二维码图片。辛苦了！","qrShareBtn",null]]}
+["8. 分享","用发光的按钮保存或发送二维码图片。辛苦了！","qrSaveBtn",null]]}
 };
 var idx=-1,bar=null,hl=null,photoUrl=null;
 function L(){return T[typeof LANG!=="undefined"?LANG:"ja"]||T.ja}
@@ -1786,13 +1786,13 @@ function show(){
  }
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
   var dd2=target;while(dd2){if(dd2.tagName==="DETAILS")dd2.open=true;dd2=dd2.parentElement}
-  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},350);
+  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-20,behavior:"smooth"})},350);setTimeout(function(){var r2=target.getBoundingClientRect();if(r2.top>window.innerHeight*0.45)window.scrollBy({top:r2.top-20,behavior:"smooth"})},900);
   target.classList.add("kaboBlink");hl=target;}
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
  bar.appendChild(h);bar.appendChild(b);
- if(idx===3||idx===4){
+ if(idx===4){
   var aiRow=document.createElement("div");
   var cp=document.createElement("button");cp.type="button";cp.textContent="📋 質問をコピー";
   cp.style.cssText="width:100%;font:inherit;font-weight:800;padding:14px;border-radius:999px;border:3px solid #2E7DE9;background:#2E7DE9;color:#fff;cursor:pointer;margin-bottom:8px";
@@ -1865,13 +1865,13 @@ function show(){
   var sb=btn("📤 AIアプリへ直接送る（上級者向け）",function(){
    var f=window.__kaboPhoto;if(!f)return;
    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}
-   else{var a=document.createElement("a");a.href=photoUrl;a.download="textbook.jpg";a.click()}
+   else{var a=document.createElement("a");a.href=photoUrl;a.download="textbook-"+Date.now()+".jpg";a.click()}
   },false);
   sb.style.display="none";
   bar.appendChild(sb);
   var vb=btn("💾 写真を端末に保存する（おすすめ）",function(){
    if(!photoUrl)return;
-   var a=document.createElement("a");a.href=photoUrl;a.download="textbook.jpg";a.click();
+   var a=document.createElement("a");a.href=photoUrl;a.download="textbook-"+Date.now()+".jpg";a.click();
   },false);
   vb.classList.add("kaboBlink");vb.style.cssText="width:100%;margin-bottom:8px;background:#2E7DE9;color:#fff;font:inherit;font-weight:800;padding:14px 16px;border-radius:999px;border:3px solid #2E7DE9;cursor:pointer;display:"+(window.__kaboPhoto?"block":"none");
   bar.appendChild(vb);
@@ -1924,7 +1924,8 @@ function start(){
     var after=(typeof cards!=="undefined")?cards.length:0;
     var res=document.getElementById("importMsg");
     var resTxt=res?res.textContent:"";
-    if(after>before||/追加|Added|បានបន្ថែម|已添加/.test(resTxt))next();
+    var mAdd=resTxt.match(/(\d+)\s*(?:こ追加|Added|បានបន្ថែម|已添加)/)||resTxt.match(/Added\s*(\d+)/);var addedN=mAdd?parseInt(mAdd[1],10):0;
+    if(after>before||addedN>0)next();
     else alert({ja:"まだ取り込めていないよ。同じ言葉がもう入っているか、「入れる先」と貼った言葉を確認してね。",en:"Not imported yet. The words may already be in, or check the destination and pasted words.",km:"មិនទាន់នាំចូលទេ។",zh:"还没有导入。单词可能已经有了，或请检查导入位置和粘贴的单词。"}[typeof LANG!=="undefined"?LANG:"ja"]||"Not imported yet.");
    },700);
    return;

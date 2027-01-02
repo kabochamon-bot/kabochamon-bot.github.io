@@ -283,7 +283,7 @@ function doImport(){
      commitBook(cards.concat(added),[...new Set([...decks,dest])],dest);
      lastImportIds=added.map(c=>c.id);$("importUndoBtn").classList.remove("hidden");
      if(added.length===rows.length)$("importTa").value="";
-     afterBook();
+     try{afterBook()}catch(e){}
    }
    msg.textContent=t("import_result",{a:added.length,b:rows.length-added.length});
  }catch(e){msg.textContent=nt("bad")}
