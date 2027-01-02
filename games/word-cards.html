@@ -1677,8 +1677,8 @@ ja:{btn:"🪄 単語帳をいっしょに作ろう（案内つき）",skip:"こ�
 steps:[
 ["1. 単語帳の名前","名前を入れて、光っている「新しい単語帳を作る」を押してね。もうある単語帳に入れるときは飛ばしてね。","deckNewBtn","deckNewBtn"],
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
-["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「この写真をAIアプリへ送る」でChatGPTやGeminiへ送れるよ。送ったら「撮り終えた」を押してね。",null,null],
-["4. AIに頼もう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。種類を選んで「コピー」を押し、AIのアプリで写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
+["3. AIへの質問を作ろう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。①種類を選ぶ ②「質問をコピー」を押す。次に写真を撮ってAIへ送るよ。","aiCopy","aiCopy"],
+["4. 写真を撮ってAIへ","下のボタンで教科書を撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「この写真をAIアプリへ送る」でChatGPTやGeminiへ送り、コピーした質問を貼り付けて送ってね。",null,null],
 ["5. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。取り込めたら、QRへ進むよ。","aiAnswer","aiCommit"],
 ["6. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
 ["7. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
@@ -1687,8 +1687,8 @@ en:{btn:"🪄 Let's Make a Word Book Together (Guided)",skip:"Skip this step",ne
 steps:[
 ["1. Name the word book","Type a name and tap the glowing new-book button. Skip if using an existing book.","deckNewBtn","deckNewBtn"],
 ["2. Choose the languages","In the glowing box, choose the reading language for word, meaning and hint. Receivers then need to do nothing. Tap Next when done.","voiceW",null],
-["3. Photograph the textbook","Tap below and photograph the page: bright, straight, large text. Then tap Photo done.",null,null],
-["4. Ask the AI","Choose a type and tap the glowing Copy button. Open your AI app and paste it with the photo.","aiCopy","aiCopy"],
+["4. Photograph and send to AI","Tap below and photograph the page: bright, straight, large text. Then tap Photo done.",null,null],
+["3. Make the AI question","Choose a type and tap the glowing Copy button. Open your AI app and paste it with the photo.","aiCopy","aiCopy"],
 ["5. Bring the answer back","Copy the AI answer and paste it into the glowing box, check it, and add it.","aiAnswer","aiCommit"],
 ["6. Import it","Tap the glowing Import button. The words go into your word book.","importBtn","importBtn"],
 ["7. Make the QR code","Tap the glowing Make QR Code button. Parts scanned together make one book.","qrBtn","qrBtn"],
@@ -1791,7 +1791,7 @@ function show(){
  bar.appendChild(h);bar.appendChild(b);
  if(idx===3||idx===4){
   var aiRow=document.createElement("div");
-  aiRow.style.cssText="display:flex;gap:8px;margin:0 0 10px";
+  aiRow.id="guideAiRow";aiRow.style.cssText="display:flex;gap:8px;margin:0 0 10px";
   [["ChatGPTを開く","https://chatgpt.com"],["Geminiを開く","https://gemini.google.com"]].forEach(function(pair){
    var a=document.createElement("a");a.textContent=pair[0];a.href=pair[1];a.target="_blank";a.rel="noopener";
    a.style.cssText="flex:1;text-align:center;font-weight:800;padding:12px;border-radius:999px;border:3px solid #2E7DE9;color:#2E7DE9;background:#eaf3ff;text-decoration:none";
@@ -1832,7 +1832,7 @@ function show(){
    });
   });
  }
- if(idx===3){
+ if(idx===2){
   var ac=document.getElementById("aiCopy");
   if(ac&&!ac.dataset.kaboCopy){
    ac.dataset.kaboCopy="1";
@@ -1845,7 +1845,7 @@ function show(){
    });
   }
  }
- if(idx===2){
+ if(idx===3){
   var img=document.createElement("img");img.style.cssText="max-width:100%;max-height:180px;border-radius:12px;display:"+(photoUrl?"block":"none")+";margin-bottom:10px";
   if(photoUrl)img.src=photoUrl;bar.appendChild(img);
   var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.style.display="none";
@@ -2073,6 +2073,21 @@ fixLabels();setTimeout(fixLabels,800);setTimeout(fixLabels,2000);
   ids.forEach(function(id){var b=document.getElementById(id);if(b)row.appendChild(b)});
   anchor.after(row);anchor=row;
  });
+})();
+
+/* step4 sequence: type -> copy -> open AI (2027-01-02) */
+(function(){
+ document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.closest&&t.closest("#aiTypes button")){
+   var c=document.getElementById("aiCopy");
+   if(c){c.classList.add("kaboBlink");setTimeout(function(){var r=c.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},60)}
+  }
+  if(t.id==="aiCopy"){
+   var row=document.getElementById("guideAiRow");
+   if(row){row.classList.add("kaboBlink")}
+  }
+ },true);
 })();
 })();
 </script>
