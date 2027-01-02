@@ -1801,7 +1801,7 @@ function show(){
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
  bar.appendChild(h);
- var tg=document.createElement("button");tg.type="button";tg.textContent=window.__kaboGuideSmall?"▼ 説明を見る":"▲ 説明を小さく";
+ var tg=document.createElement("button");tg.type="button";tg.textContent=window.__kaboGuideSmall?({ja:"▼ 説明を見る",en:"▼ Show explanation",km:"▼ មើលការណែនាំ",zh:"▼ 查看说明"}[LANG]||"▼ 説明を見る"):({ja:"▲ 説明を小さく",en:"▲ Hide explanation",km:"▲ បង្រួមការណែនាំ",zh:"▲ 收起说明"}[LANG]||"▲ 説明を小さく");
  tg.style.cssText="font:inherit;font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid #2E7DE9;background:#fff;color:#2E7DE9;cursor:pointer;margin-bottom:8px";
  tg.onclick=function(){window.__kaboGuideSmall=!window.__kaboGuideSmall;show()};
  bar.appendChild(tg);
