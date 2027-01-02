@@ -1725,7 +1725,7 @@ function show(){
  clearHl();
  var target=el(st[2]);
  if(idx===8&&target&&target.classList.contains("hidden"))target=el("qrBtn");
- if(idx===7||idx===8)window.__kaboGuideSmall=true;
+ if(idx===4||idx===7||idx===8)window.__kaboGuideSmall=true;
  if(idx===2||idx===4||idx===5){var d=document.getElementById("kabo-ai");if(d){d.hidden=false;d.open=true}
   try{if(window.kaboAI&&kaboAI.translate)kaboAI.translate()}catch(e){}
   var LB={ja:{title:"先生用・AIで教材を作る",safety:"AIは間違えることがあるよ。元の教材で確認してね。",prepare:"1. 質問を作る",question:"AIへの質問",copy:"質問をコピー",open:"2. AIを開く",send:"写真と一緒に質問を貼って送ってね。",return:"答えをコピーして戻ってきてね。",check:"3. 答えを確認する",paste:"AIの答えを貼る",review:"確認する",exit:"とじる",undo:"取り消す",warning:"注意"},
@@ -1788,7 +1788,7 @@ function show(){
  }
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
   var dd2=target;while(dd2){if(dd2.tagName==="DETAILS")dd2.open=true;dd2=dd2.parentElement}
-  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-20,behavior:"smooth"})},350);setTimeout(function(){var r2=target.getBoundingClientRect();if(r2.top>window.innerHeight*0.45)window.scrollBy({top:r2.top-20,behavior:"smooth"})},900);
+  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-140,behavior:"smooth"})},350);setTimeout(function(){var r2=target.getBoundingClientRect();if(r2.top>window.innerHeight*0.45)window.scrollBy({top:r2.top-140,behavior:"smooth"})},900);
   target.classList.add("kaboBlink");hl=target;}
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
