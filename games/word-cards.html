@@ -1679,7 +1679,7 @@ steps:[
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
 ["3. AIへの質問を作ろう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。種類を選んでね。質問のコピーは、写真を保存したあとでするよ。","aiTypes","aiCopy"],
 ["4. 写真を撮ってAIへ","下のボタンで教科書を撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「写真を端末に保存する」を押してね。次にAIを開いて、＋から写真を選んで、コピーした質問を貼り付けて送ってね。",null,null],
-["5. AIへ送ろう","まず「質問をコピー」を押してね。次に下のボタンでChatGPTかGeminiを開いて、＋から保存した写真を選び、コピーした質問を貼り付けて送ってね。答えが来たらコピーして、ここへ戻ってきてね。",null,null],
+["5. AIへ送ろう","まず「質問をコピー」を押してね。次に下のボタンでChatGPTかGeminiを開いて、＋から保存した写真を選び、コピーした質問を貼り付けて送ってね。答えが来たらコピーして、ここへ戻ってきてね。","aiCopy",null],
 ["6. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。","aiAnswer","aiCommit"],
 ["7. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
 ["8. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
@@ -1796,7 +1796,7 @@ function show(){
   var aiRow=document.createElement("div");
   var cp=document.createElement("button");cp.type="button";cp.textContent="📋 質問をコピー";
   cp.style.cssText="width:100%;font:inherit;font-weight:800;padding:14px;border-radius:999px;border:3px solid #2E7DE9;background:#2E7DE9;color:#fff;cursor:pointer;margin-bottom:8px";
-  cp.classList.add("kaboBlink");
+  cp.style.display="none";
   cp.onclick=function(){var ap=document.getElementById("aiPrompt");if(!ap)return;
    function ok(){cp.textContent="✓ コピーできたよ";cp.classList.remove("kaboBlink");var r=document.getElementById("guideAiRow");if(r)r.classList.add("kaboBlink")}
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ap.value).then(ok,ok);else ok();};
@@ -1876,7 +1876,7 @@ function show(){
   vb.classList.add("kaboBlink");vb.style.cssText="width:100%;margin-bottom:8px;background:#2E7DE9;color:#fff;font:inherit;font-weight:800;padding:14px 16px;border-radius:999px;border:3px solid #2E7DE9;cursor:pointer;display:"+(window.__kaboPhoto?"block":"none");
   bar.appendChild(vb);
   inp.addEventListener("change",function(){vb.style.display="block"});
-  var db=btn(t.photoDone,function(){next()},false);db.style.width="100%";bar.appendChild(db);
+  var db=btn(t.photoDone,function(){next()},false);db.style.display="none";bar.appendChild(db);
  }
  if(idx===5){
   var IB={ja:"📥 貼った答えを取り込む",en:"📥 Import the pasted answer",km:"📥 នាំចូលចម្លើយដែលបានបិទភ្ជាប់",zh:"📥 导入粘贴的答案"};
@@ -1922,8 +1922,10 @@ function start(){
    var before=(typeof cards!=="undefined")?cards.length:0;
    setTimeout(function(){
     var after=(typeof cards!=="undefined")?cards.length:0;
-    if(after>before)next();
-    else alert({ja:"まだ取り込めていないよ。「入れる先」と、貼った言葉を確認してね。",en:"Not imported yet. Check the destination and the pasted words.",km:"មិនទាន់នាំចូលទេ។",zh:"还没有导入。请检查导入位置和粘贴的单词。"}[typeof LANG!=="undefined"?LANG:"ja"]||"Not imported yet.");
+    var res=document.getElementById("importMsg");
+    var resTxt=res?res.textContent:"";
+    if(after>before||/追加|Added|បានបន្ថែម|已添加/.test(resTxt))next();
+    else alert({ja:"まだ取り込めていないよ。同じ言葉がもう入っているか、「入れる先」と貼った言葉を確認してね。",en:"Not imported yet. The words may already be in, or check the destination and pasted words.",km:"មិនទាន់នាំចូលទេ។",zh:"还没有导入。单词可能已经有了，或请检查导入位置和粘贴的单词。"}[typeof LANG!=="undefined"?LANG:"ja"]||"Not imported yet.");
    },700);
    return;
   }
@@ -2096,10 +2098,7 @@ fixLabels();setTimeout(fixLabels,800);setTimeout(fixLabels,2000);
 (function(){
  document.addEventListener("click",function(e){
   var t=e.target;
-  if(t.closest&&t.closest("#aiTypes button")){
-   var c=document.getElementById("aiCopy");
-   if(c){c.classList.add("kaboBlink");setTimeout(function(){var r=c.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},60)}
-  }
+
   if(t.id==="aiCopy"){
    var row=document.getElementById("guideAiRow");
    if(row){row.classList.add("kaboBlink")}
