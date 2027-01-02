@@ -1677,7 +1677,7 @@ ja:{btn:"🪄 単語帳をいっしょに作ろう（案内つき）",skip:"こ�
 steps:[
 ["1. 単語帳の名前","名前を入れて、光っている「新しい単語帳を作る」を押してね。もうある単語帳に入れるときは飛ばしてね。","deckNewBtn","deckNewBtn"],
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
-["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「撮り終えた」を押してね。",null,null],
+["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「この写真をAIアプリへ送る」でChatGPTやGeminiへ送れるよ。送ったら「撮り終えた」を押してね。",null,null],
 ["4. AIに頼もう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。種類を選んで「コピー」を押し、AIのアプリで写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
 ["5. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。取り込めたら、QRへ進むよ。","aiAnswer","aiCommit"],
 ["6. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
@@ -1789,6 +1789,16 @@ function show(){
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
  bar.appendChild(h);bar.appendChild(b);
+ if(idx===3||idx===4){
+  var aiRow=document.createElement("div");
+  aiRow.style.cssText="display:flex;gap:8px;margin:0 0 10px";
+  [["ChatGPTを開く","https://chatgpt.com"],["Geminiを開く","https://gemini.google.com"]].forEach(function(pair){
+   var a=document.createElement("a");a.textContent=pair[0];a.href=pair[1];a.target="_blank";a.rel="noopener";
+   a.style.cssText="flex:1;text-align:center;font-weight:800;padding:12px;border-radius:999px;border:3px solid #2E7DE9;color:#2E7DE9;background:#eaf3ff;text-decoration:none";
+   aiRow.appendChild(a);
+  });
+  bar.appendChild(aiRow);
+ }
  if(idx===1){
   var VL={ja:["この単語帳の読み上げ","表（単語）","裏（意味）","ことばのヒント","共通設定に合わせる"],en:["Voice settings for this book","Front (word)","Back (meaning)","Word hint","Use default"],km:["ការកំណត់សំឡេងអាន","ខាងមុខ (ពាក្យ)","ខាងក្រោយ (អត្ថន័យ)","ពាក្យគន្លឹះ","តាមការកំណត់រួម"],zh:["本词本的朗读设置","正面（单词）","背面（意思）","单词提示","使用默认设置"]};
   var vl=VL[typeof LANG!=="undefined"?LANG:"ja"]||VL.ja;
@@ -1839,9 +1849,16 @@ function show(){
   var img=document.createElement("img");img.style.cssText="max-width:100%;max-height:180px;border-radius:12px;display:"+(photoUrl?"block":"none")+";margin-bottom:10px";
   if(photoUrl)img.src=photoUrl;bar.appendChild(img);
   var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.style.display="none";
-  inp.onchange=function(){var f=inp.files&&inp.files[0];if(f){photoUrl=URL.createObjectURL(f);img.src=photoUrl;img.style.display="block"}};
+  inp.onchange=function(){var f=inp.files&&inp.files[0];if(f){window.__kaboPhoto=f;photoUrl=URL.createObjectURL(f);img.src=photoUrl;img.style.display="block";sb.style.display="block"}};
   bar.appendChild(inp);
   var pb=btn(t.photo,function(){inp.click()},true);pb.classList.add("kaboBlink");pb.style.width="100%";pb.style.marginBottom="8px";bar.appendChild(pb);
+  var sb=btn("📤 この写真をAIアプリへ送る",function(){
+   var f=window.__kaboPhoto;if(!f)return;
+   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}
+   else{var a=document.createElement("a");a.href=photoUrl;a.download="textbook.jpg";a.click()}
+  },false);
+  sb.style.cssText="width:100%;margin-bottom:8px;display:"+(window.__kaboPhoto?"block":"none");
+  bar.appendChild(sb);
   var db=btn(t.photoDone,function(){next()},false);db.style.width="100%";bar.appendChild(db);
  }
  if(idx===4){
