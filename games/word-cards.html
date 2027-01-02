@@ -709,7 +709,10 @@ function renderList(){
   renderDecks();
   cards.forEach(function(c,i){
     if((c.deck||"")!==currentDeck)return;
-    var row=document.createElement("div");
+    var dl=document.createElement("datalist");dl.id="kaboLangList";
+ ["Japanese","Khmer","English","Chinese","Korean","Spanish","French","German","Portuguese","Italian","Russian","Arabic","Hindi","Thai","Vietnamese","Indonesian","Malay","Burmese","Lao","Tagalog","Bengali","Urdu","Persian","Turkish","Dutch","Polish","Ukrainian","Swahili","Mongolian","Nepali","Sinhala"].forEach(function(n){var o=document.createElement("option");o.value=n;dl.appendChild(o)});
+ document.body.appendChild(dl);ml.setAttribute("list","kaboLangList");
+ var row=document.createElement("div");
     row.className="cardrow"+(c.learned?" learned":"");
     var txt=document.createElement("div");txt.className="cardtxt";
     var w=document.createElement("div");w.className="cw";w.textContent=c.w;
@@ -1940,6 +1943,27 @@ if(rb){rb.textContent=L().btn;rb.addEventListener("click",start);
 if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("pack")){
  setTimeout(start,2500);
 }
+
+/* meaning language: remember last + quick chips (2027-01-02) */
+(function(){
+ var ml=document.getElementById("meaningLang");if(!ml)return;
+ try{var saved=localStorage.getItem("kaboMeaningLang");if(saved&&!ml.value)ml.value=saved}catch(e){}
+ ml.addEventListener("change",function(){try{localStorage.setItem("kaboMeaningLang",ml.value.trim())}catch(e){}});
+ var row=document.createElement("div");
+ row.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0";
+ [["日本語","Japanese"],["ខ្មែរ","Khmer"],["English","English"],["中文","Chinese"]].forEach(function(pair){
+  var b=document.createElement("button");b.type="button";b.textContent=pair[0];
+  b.style.cssText="padding:4px 12px;border-radius:999px;border:2px solid #e8a33d;background:#fff7e8;font-weight:bold;cursor:pointer";
+  b.addEventListener("click",function(){
+   ml.value=pair[1];
+   try{localStorage.setItem("kaboMeaningLang",pair[1])}catch(e){}
+   ml.dispatchEvent(new Event("input",{bubbles:true}));
+   ml.dispatchEvent(new Event("change",{bubbles:true}));
+  });
+  row.appendChild(b);
+ });
+ ml.closest("label").after(row);
+})();
 })();
 </script>
 </body></html>
