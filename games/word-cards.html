@@ -2038,6 +2038,19 @@ fixLabels();setTimeout(fixLabels,800);setTimeout(fixLabels,2000);
  d.textContent=t[typeof LANG!=="undefined"?LANG:"ja"]||t.ja;
  ml.closest("label").before(d);
 })();
+
+/* study button order: next near top (2027-01-02) */
+(function(){
+ var fc=document.getElementById("flashcard");if(!fc)return;
+ var rows=[["prevBtn","speakBtn","nextBtn"],["reverseBtn","shuffleBtn","meanFirstBtn"],["practiceBtn","markLearnedBtn","starBtn"]];
+ var anchor=fc;
+ rows.forEach(function(ids){
+  var row=document.createElement("div");
+  row.style.cssText="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0";
+  ids.forEach(function(id){var b=document.getElementById(id);if(b)row.appendChild(b)});
+  anchor.after(row);anchor=row;
+ });
+})();
 })();
 </script>
 </body></html>
