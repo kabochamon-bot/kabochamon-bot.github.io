@@ -196,8 +196,6 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
   <div class="startcard">
     <img src="../assets/kabo-face.png" width="120" alt="Kabochamon" style="height:auto">
       <button type="button" class="nextbtn big primary" id="studyBtn" data-i18n="study_btn">📖 カードで勉強する</button>
-      <button type="button" class="nextbtn big" id="guideBtn" style="width:100%;background:#2E7DE9;color:#fff;border-color:#2E7DE9">🪄 単語帳を作る</button>
-      <button type="button" class="nextbtn big" id="recvBtn" style="width:100%">📖 受け取った人の案内</button>
     <a id="playLink" data-nt="play_link" href="word-play.html?lang=ja" style="display:block;text-align:center;margin:10px 0;padding:14px;border-radius:12px;border:3px solid #43A047;background:#E8F5E9;color:#2E7D32;font-weight:bold;font-size:19px;text-decoration:none">🎲 この単語帳であそぶ</a>
     <div class="actiongrid">
       <button type="button" class="nextbtn big sub" id="reviewBtn">🔁 今日の復習</button><div style="margin:10px 0"><span data-nt="exam">📅 テストの日 </span><input type="date" id="examDate" style="padding:8px;border-radius:10px;border:2px solid #1E88E5"> <span id="examInfo" style="font-weight:bold"></span></div>
@@ -208,6 +206,9 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" class="nextbtn big sub" id="weakBtn">🎯 弱点だけテスト</button>
     </div>
     <div class="addmsg" id="listenMsg"></div>
+      <button type="button" class="nextbtn big" id="recvBtn" style="width:100%">📖 受け取った人の案内</button>
+      <button type="button" class="nextbtn big" id="guideBtn" style="width:100%;background:#2E7DE9;color:#fff;border-color:#2E7DE9">🪄 単語帳を作る</button>
+
     <p class="hint" data-i18n="srs_help">覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。</p>
     <p class="how" data-i18n="how1">単語と意味を入れて、「追加」を押してね！</p>
     <p class="how" data-i18n="how2">カードをタップしてめくって、覚えよう！</p>
@@ -1898,25 +1899,25 @@ ja:{btn:"📖 受け取った人の案内",next:"つぎへ →",back:"← もど
 steps:[
 ["1. 勉強を始めよう","光っている「カードで勉強する」を押してね。単語帳はもう入っているよ。","studyBtn"],
 ["2. カードをめくろう","カードをタップすると裏返って、意味が見えるよ。もう一度タップで戻るね。","flashcard"],
-["3. 覚えたら押そう","覚えたら「覚えた！」、まだなら「まだ」を押してね。覚えた言葉は、あとで復習に出てくるよ。","markLearnedBtn"],
+["3. 覚えたら押そう","覚えたら、光っている「覚えた！」を押してね。まだなら、何も押さなくて大丈夫。そのまま「まだ」に残るよ。覚えた言葉は、あとで復習に出てくるよ。","markLearnedBtn"],
 ["4. 遊んで覚えよう","光っているところから、ゲームやテストもできるよ。今日はここまでで大丈夫。おつかれさま！","playLink"]]},
 en:{btn:"📖 Guide for Receivers",next:"Next →",back:"← Back",close:"Stop",done:"Done!",
 steps:[
 ["1. Start studying","Tap the glowing Study with Cards button. Your word book is already here.","studyBtn"],
 ["2. Flip the card","Tap the card to see the meaning. Tap again to flip back.","flashcard"],
-["3. Mark what you know","Tap Learned! if you know it, or Not yet. Learned words come back for review later.","markLearnedBtn"],
+["3. Mark what you know","Tap the glowing Learned! if you know it. If not yet, press nothing — it stays in Not yet. Learned words come back for review later.","markLearnedBtn"],
 ["4. Play and learn","Games and quizzes are here too. That is enough for today. Well done!","playLink"]]},
 km:{btn:"📖 មគ្គុទេសក៍សម្រាប់អ្នកទទួល",next:"បន្ទាប់ →",back:"← ត្រឡប់",close:"ឈប់",done:"រួចរាល់!",
 steps:[
 ["1. ចាប់ផ្តើមរៀន","ចុចប៊ូតុងរៀនជាមួយកាតពាក្យដែលភ្លឺ។ សៀវភៅពាក្យចូលរួចហើយ។","studyBtn"],
 ["2. ត្រឡប់កាត","ចុចលើកាតដើម្បីមើលអត្ថន័យ។","flashcard"],
-["3. សម្គាល់ពាក្យដែលចេះ","បើចេះ ចុច «ចេះហើយ!» បើមិនទាន់ ចុច «មិនទាន់ចេះ»។","markLearnedBtn"],
+["3. សម្គាល់ពាក្យដែលចេះ","បើចេះ ចុច «ចេះហើយ!» ដែលភ្លឺ។ បើមិនទាន់ចេះ មិនបាច់ចុចអ្វីទេ។","markLearnedBtn"],
 ["4. លេង និងរៀន","មានល្បែង និងតេស្តផងដែរ។ ថ្ងៃនេះប៉ុណ្ណេះគ្រប់គ្រាន់ហើយ។","playLink"]]},
 zh:{btn:"📖 接收者指南",next:"下一步 →",back:"← 返回",close:"停止",done:"完成！",
 steps:[
 ["1. 开始学习","点击发光的「用单词卡学习」按钮。单词本已经在这里了。","studyBtn"],
 ["2. 翻卡片","点一下卡片就能看到词义，再点一下翻回来。","flashcard"],
-["3. 标记掌握情况","记住了点「已掌握！」，还没记住点「待学习」。","markLearnedBtn"],
+["3. 标记掌握情况","记住了点发光的「已掌握！」。还没记住的话，什么都不用点，它会留在「待学习」里。","markLearnedBtn"],
 ["4. 边玩边学","这里还有游戏和测验。今天到这里就够了，辛苦了！","playLink"]]}
 };
 var idx=-1,bar=null,hl=null;
