@@ -221,7 +221,14 @@ html[lang="km"] .how,html[lang="km"] .hint,html[lang="km"] li,html[lang="km"] .c
       <button type="button" class="nextbtn big sub" id="weakBtn">🎯 弱点だけテスト</button>
     </div>
     <div class="addmsg" id="listenMsg"></div>
-      <button type="button" class="nextbtn big" id="recvBtn" style="width:100%">📖 受け取った人の案内</button>
+      <details id="qrHowtoWrap" style="margin:12px 0"><summary style="font-weight:900;font-size:17px;cursor:pointer;padding:12px;border:3px solid #2E7DE9;border-radius:16px;background:#eaf3ff;color:#0D47A1">📷 QRコードの開き方（最初だけ）</summary><div id="qrHowto" style="border:3px solid #2E7DE9;border-radius:16px;padding:14px;margin:12px 0;background:#eaf3ff">
+<div style="font-weight:900;font-size:18px;margin-bottom:8px">📷 QRコードの開き方</div>
+<div style="font-size:16px;line-height:1.7"><b>紙のQR</b>：カメラで写してね。出てきたリンクを押すと、単語帳が入るよ。<br><b>SNSのQR</b>：画像を長押しして開いてね。開けないときは、保存してから写真を長押ししてね。<br><b>2枚あるとき</b>：両方開いてね。全部そろうと1つの単語帳になるよ。</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<a href="https://kabochamon.com/games/word-cards.html?lang=ja#kc2=r5Z5wj29gFsNMKc-6yRHeRntiez9puvSHyU-U_5KwzM.0PTHyrfanQ_D.1.2.eJyLrlYqV7JSUEosKMhJVdJRUMoF8R43dT1umvy4cYpSrY4CVEVKfjpCvrHlceMaJMnkxBIk" style="flex:1;text-align:center;font-weight:800;padding:12px;border-radius:999px;border:3px solid #2E7DE9;color:#2E7DE9;background:#fff;text-decoration:none">サンプルQR 1/2 を開く</a>
+<a href="https://kabochamon.com/games/word-cards.html?lang=ja#kc2=r5Z5wj29gFsNMKc-6yRHeRntiez9puvSHyU-U_5KwzM.gxsP33LBaqEa.2.2.ybWPGycjSRaX5iFJzgdpbup43NiGpCQ3Px9ZzZLHjb3IBpQkFiHJ7n7cOF2pNhYAUNBAvg" style="flex:1;text-align:center;font-weight:800;padding:12px;border-radius:999px;border:3px solid #2E7DE9;color:#2E7DE9;background:#fff;text-decoration:none">サンプルQR 2/2 を開く</a>
+</div></div>
+<button type="button" class="nextbtn big" id="recvBtn" style="width:100%">📖 受け取った人の案内</button></details>
       <button type="button" class="nextbtn big" id="guideBtn" style="width:100%;background:#2E7DE9;color:#fff;border-color:#2E7DE9">🪄 単語帳をいっしょに作ろう（案内つき）</button>
 
     <p class="hint" data-i18n="srs_help">覚えた単語は、1日後・3日後・7日後・14日後・30日後に復習で出てくるよ。</p>
