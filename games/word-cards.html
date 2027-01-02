@@ -1662,7 +1662,7 @@ steps:[
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
 ["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「撮り終えた」を押してね。",null,null],
 ["4. AIに頼もう","光っているところで種類を選んで、「コピー」を押してね。そのあとAIのアプリを開いて、撮った写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
-["5. 答えを戻そう","AIの答えをコピーして、光っている欄に貼り付けてね。確認して入れたら、つぎへ進むよ。","aiAnswer","aiCommit"],
+["5. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。取り込めたら、QRへ進むよ。","aiAnswer","aiCommit"],
 ["6. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
 ["7. 渡そう","光っているボタンでQR画像を保存したり送ったりしてね。受け取った人は読み取って勉強できるよ。おつかれさま！","qrShareBtn",null]]},
 en:{btn:"🪄 Create a Word Book",skip:"Skip this step",next:"Next →",back:"← Back",close:"Stop",done:"Done!",photo:"📷 Photograph the textbook",photoDone:"Photo done →",
@@ -1814,6 +1814,23 @@ function show(){
   var pb=btn(t.photo,function(){inp.click()},true);pb.classList.add("kaboBlink");pb.style.width="100%";pb.style.marginBottom="8px";bar.appendChild(pb);
   var db=btn(t.photoDone,function(){next()},false);db.style.width="100%";bar.appendChild(db);
  }
+ if(idx===4){
+  var IB={ja:"📥 貼った答えを取り込む",en:"📥 Import the pasted answer",km:"📥 នាំចូលចម្លើយដែលបានបិទភ្ជាប់",zh:"📥 导入粘贴的答案"};
+  var ib=btn(IB[typeof LANG!=="undefined"?LANG:"ja"]||IB.ja,function(){
+   var aa=document.getElementById("aiAnswer");
+   var txt=aa?aa.value.trim():"";
+   if(!txt){alert("AIの答えを欄に貼ってから押してね。");return}
+   txt=txt.replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");
+   txt=txt.split(/\r?\n/).filter(function(l){return !/^KABO-END\s+\d+\s*$/.test(l.trim())}).join("\n");
+   var ta=document.getElementById("importTa");if(ta)ta.value=txt;
+   var dest=document.getElementById("importDest");
+   if(dest){try{dest.value=currentDeck}catch(e){}}
+   var btnImp=document.getElementById("importBtn");if(btnImp)btnImp.click();
+   setTimeout(next,800);
+  },true);
+  ib.classList.add("kaboBlink");ib.style.width="100%";ib.style.marginBottom="8px";ib.style.fontSize="18px";ib.style.padding="14px";
+  bar.appendChild(ib);
+ }
  var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap";
  row.appendChild(btn(t.close,end,false));
  if(idx>0)row.appendChild(btn(t.back,function(){idx--;show()},false));
@@ -1852,9 +1869,9 @@ var T={
 ja:{btn:"📖 受け取った人の案内",next:"つぎへ →",back:"← もどる",close:"やめる",done:"おわり！",
 steps:[
 ["1. 勉強を始めよう","光っている「カードで勉強する」を押してね。単語帳はもう入っているよ。","studyBtn"],
-["3. カードをめくろう","カードをタップすると裏返って、意味が見えるよ。もう一度タップで戻るね。",null],
-["4. 覚えたら押そう","覚えたら「覚えた！」、まだなら「まだ」を押してね。覚えた言葉は、あとで復習に出てくるよ。",null],
-["5. 遊んで覚えよう","光っているところから、ゲームやテストもできるよ。今日はここまでで大丈夫。おつかれさま！","playLink"]]},
+["2. カードをめくろう","カードをタップすると裏返って、意味が見えるよ。もう一度タップで戻るね。","flashcard"],
+["3. 覚えたら押そう","覚えたら「覚えた！」、まだなら「まだ」を押してね。覚えた言葉は、あとで復習に出てくるよ。","markLearnedBtn"],
+["4. 遊んで覚えよう","光っているところから、ゲームやテストもできるよ。今日はここまでで大丈夫。おつかれさま！","playLink"]]},
 en:{btn:"📖 Guide for Receivers",next:"Next →",back:"← Back",close:"Stop",done:"Done!",
 steps:[
 ["1. Start studying","Tap the glowing Study with Cards button. Your word book is already here.","studyBtn"],
@@ -1882,6 +1899,8 @@ function btn(label,fn,primary){var x=document.createElement("button");x.type="bu
  x.onclick=fn;return x}
 function show(){
  var t=L(),st=t.steps[idx];clearHl();
+ if(idx===1||idx===2){try{buildDeck(true)}catch(e){} try{showView("study")}catch(e){}}
+ if(idx===3){try{showView("home")}catch(e){}}
  var target=st[2]?document.getElementById(st[2]):null;
  if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("kaboBlink");hl=target}
  bar.innerHTML="";
