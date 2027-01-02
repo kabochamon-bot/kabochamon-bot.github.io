@@ -1783,7 +1783,8 @@ function show(){
   }
  }
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
-  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},60);
+  var dd2=target;while(dd2){if(dd2.tagName==="DETAILS")dd2.open=true;dd2=dd2.parentElement}
+  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},350);
   target.classList.add("kaboBlink");hl=target;}
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
