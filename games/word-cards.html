@@ -1663,7 +1663,7 @@ steps:[
 ["1. 単語帳の名前","名前を入れて、光っている「新しい単語帳を作る」を押してね。もうある単語帳に入れるときは飛ばしてね。","deckNewBtn","deckNewBtn"],
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
 ["3. 教科書を撮ろう","下のボタンを押して、教科書のページを撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「撮り終えた」を押してね。",null,null],
-["4. AIに頼もう","光っているところで種類を選んで、「コピー」を押してね。そのあとAIのアプリを開いて、撮った写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
+["4. AIに頼もう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。種類を選んで「コピー」を押し、AIのアプリで写真と一緒に貼り付けて送ってね。","aiCopy","aiCopy"],
 ["5. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。取り込めたら、QRへ進むよ。","aiAnswer","aiCommit"],
 ["6. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
 ["7. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
@@ -1768,8 +1768,7 @@ function show(){
   }
  }
  if(target){var dd=target.closest("details");if(dd)dd.open=true;
-  target.scrollIntoView({behavior:"smooth",block:"center"});
-  setTimeout(function(){window.scrollBy(0,-160)},450);
+  setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},60);
   target.classList.add("kaboBlink");hl=target;}
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
@@ -1931,7 +1930,7 @@ function show(){
  if(idx===1||idx===2){try{buildDeck(true)}catch(e){} try{showView("study")}catch(e){}}
  if(idx===3){try{showView("home")}catch(e){}}
  var target=st[2]?document.getElementById(st[2]):null;
- if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("kaboBlink");hl=target}
+ if(target){setTimeout(function(){var r=target.getBoundingClientRect();window.scrollBy({top:r.top-80,behavior:"smooth"})},60);target.classList.add("kaboBlink");hl=target}
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="📖 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
@@ -1966,7 +1965,7 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
  row.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0";
  [["日本語","Japanese"],["ខ្មែរ","Khmer"],["English","English"],["中文","Chinese"]].forEach(function(pair){
   var b=document.createElement("button");b.type="button";b.textContent=pair[0];
-  b.style.cssText="padding:4px 12px;border-radius:999px;border:2px solid #e8a33d;background:#fff7e8;font-weight:bold;cursor:pointer";
+  b.style.cssText="width:auto;padding:4px 16px;border-radius:999px;border:2px solid #e8a33d;background:#fff7e8;font-weight:bold;cursor:pointer";
   b.addEventListener("click",function(){
    ml.value=pair[1];
    try{localStorage.setItem("kaboMeaningLang",pair[1])}catch(e){}
@@ -1976,6 +1975,47 @@ if(location.hash.indexOf("kc2=")>=0||new URLSearchParams(location.search).has("p
   row.appendChild(b);
  });
  ml.closest("label").after(row);
+})();
+
+/* clearer AI section labels (2027-01-02) */
+(function(){
+ var ja=(typeof LANG!=="undefined"?LANG:"ja")==="ja";
+ document.querySelectorAll("h2,h3,h4,legend,strong").forEach(function(e){
+  if(e.textContent.trim()==="1 教材を選ぶ"||e.textContent.trim()==="1. 教材を選ぶ")
+   e.textContent=ja?"1 どんな単語帳にしたい？":"1 What kind of word book?";
+ });
+ var ml=document.querySelector('[data-nt="meaningLabel"]');
+ if(ml&&ja)ml.textContent="意味は、どの言葉で書く？";
+ var hq=document.querySelector('[data-nt="hint_q"]');
+ if(hq&&ja)hq.textContent="ヒントに何を入れる？（なくてもOK）";
+ var hw=document.getElementById("hintWhat");
+ if(hw&&ja&&!hw.dataset.chips){
+  hw.dataset.chips="1";
+  var row=document.createElement("div");
+  row.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0";
+  ["発音記号","日本語の読み方","覚え方","反対語"].forEach(function(v){
+   var b=document.createElement("button");b.type="button";b.textContent=v;
+   b.style.cssText="padding:4px 12px;border-radius:999px;border:2px solid #e8a33d;background:#fff7e8;font-weight:bold;cursor:pointer";
+   b.addEventListener("click",function(){hw.value=v;hw.dispatchEvent(new Event("input",{bubbles:true}));hw.dispatchEvent(new Event("change",{bubbles:true}))});
+   row.appendChild(b);
+  });
+  hw.closest("label").after(row);
+ }
+})();
+
+/* live preview of meaning language (2027-01-02) */
+(function(){
+ var ml=document.getElementById("meaningLang");if(!ml)return;
+ var pv=document.createElement("div");
+ pv.style.cssText="margin:8px 0;padding:10px 14px;border:2px dashed #e8a33d;border-radius:12px;background:#fffdf5;font-weight:bold;text-align:center";
+ var samples={Japanese:"りんご",Khmer:"ផ្លែប៉ោម",English:"an apple",Chinese:"苹果",Spanish:"manzana",French:"pomme",German:"Apfel",Korean:"사과",Vietnamese:"quả táo",Thai:"แอปเปิล",Portuguese:"maçã",Italian:"mela",Russian:"яблоко"};
+ function upd(){
+  var v=ml.value.trim();
+  var lang=v||{ja:"Japanese",en:"English",km:"Khmer",zh:"Chinese"}[typeof LANG!=="undefined"?LANG:"ja"]||"Japanese";
+  pv.textContent="apple = "+(samples[lang]||("("+lang+")"));
+ }
+ ml.addEventListener("input",upd);ml.addEventListener("change",upd);upd();
+ ml.closest("label").after(pv);
 })();
 })();
 </script>
