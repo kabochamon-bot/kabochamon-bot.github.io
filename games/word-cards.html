@@ -1791,7 +1791,12 @@ function show(){
  bar.innerHTML="";
  var h=document.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:4px";h.textContent="🪄 "+st[0]+"　("+(idx+1)+"/"+t.steps.length+")";
  var b=document.createElement("div");b.style.cssText="font-size:16px;line-height:1.6;margin-bottom:10px";b.textContent=st[1];
- bar.appendChild(h);bar.appendChild(b);
+ bar.appendChild(h);
+ var tg=document.createElement("button");tg.type="button";tg.textContent=window.__kaboGuideSmall?"▼ 説明を見る":"▲ 説明を小さく";
+ tg.style.cssText="font:inherit;font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid #2E7DE9;background:#fff;color:#2E7DE9;cursor:pointer;margin-bottom:8px";
+ tg.onclick=function(){window.__kaboGuideSmall=!window.__kaboGuideSmall;show()};
+ bar.appendChild(tg);
+ if(!window.__kaboGuideSmall)bar.appendChild(b);
  if(idx===4){
   var aiRow=document.createElement("div");
   var cp=document.createElement("button");cp.type="button";cp.textContent="📋 質問をコピー";
