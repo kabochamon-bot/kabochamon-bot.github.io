@@ -836,15 +836,7 @@ function refreshImportDest(forceCurrent){window.kaboAI?.books();refreshMergeDest
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="practiceBtn"){practiceMode=!practiceMode;e.target.textContent=nt(practiceMode?"practicing":"practice");e.target.style.background=practiceMode?"#E3F2FD":"";}});
 
 document.addEventListener("click",function(e){
- if(e.target&&e.target.id==="printBtn"){var w=window.open("","_blank");var rows=deckCards(currentDeck).map(c=>"<tr><td style='border:1px solid #999;padding:12px'>"+esc(c.w)+"</td><td style='border:1px solid #999;padding:12px'>"+esc(c.m)+"</td></tr>").join("");w.document.write("<html><head><title>Word Cards</title></head><body><h2>"+esc(deckName(currentDeck))+"</h2><table style='border-collapse:collapse;width:100%;font-size:18px'>"+rows+"</table><script>window.print()<\/script>
-<script>
-(function(){window.__kaboQrLang=function(){var T={"en": ["📷 How to open a QR code (first time only)", "<b>Paper QR</b>: point your camera at it. Tap the link and the word book will be added.<br><b>SNS QR</b>: long-press the image to open it. If that does not work, save it and long-press the photo.<br><b>If there are two</b>, open both. Together they make one word book.", "Open sample QR 1/2", "Open sample QR 2/2", "Kabochamon: \"It's OK, I'll guide you. Let's make it together!\""], "km": ["📷 របៀបប្រើកូដ QR (សម្រាប់លើកដំបូងប៉ុណ្ណោះ)", "<b>កូដ QR លើក្រដាស</b>៖ ប្រើកាមេរ៉ាទូរសព្ទស្កេនកូដ QR។ រួចចុចលើតំណភ្ជាប់ដែលបង្ហាញ ដើម្បីបន្ថែមសៀវភៅពាក្យ។<br><b>កូដ QR នៅលើបណ្ដាញសង្គម</b>៖ ចុចសង្កត់លើរូបភាព ដើម្បីបើកកូដ QR។ បើបើកមិនបាន សូមរក្សាទុករូបភាពក្នុងទូរសព្ទសិន រួចចុចសង្កត់លើរូបភាពដែលបានរក្សាទុក។<br><b>បើមានកូដ QR ពីរ</b> សូមបើកទាំងពីរ។ ពេលបើកបានទាំងពីរ វានឹងបញ្ចូលគ្នាជាសៀវភៅពាក្យតែមួយ។", "បើកកូដ QR គំរូ 1/2", "បើកកូដ QR គំរូ 2/2", "កាបូឆាម៉ុង៖ «កុំបារម្ភអី! ខ្ញុំនឹងណែនាំអ្នកមួយជំហានម្តងៗ។ តោះ យើងធ្វើសៀវភៅពាក្យជាមួយគ្នា!»"], "zh": ["📷 二维码使用方法（仅首次）", "<b>纸质二维码</b>：用手机相机扫一扫，再点击出现的链接，就能添加单词本啦！<br><b>社交平台上的二维码</b>：长按图片识别二维码。如果打不开，就先保存图片，再到手机相册里长按这张图片试试。<br><b>如果有两张二维码</b>，记得两张都打开哦！这样就能合成一本完整的单词本啦！", "打开示例二维码 1/2", "打开示例二维码 2/2", "南瓜萌：“别担心！我来一步一步教你。我们一起做单词本吧！”"]};var L=(typeof LANG!=="undefined"?LANG:"ja");if(!T[L])return;var t=T[L];
-var sum=document.querySelector("#qrHowtoWrap summary");if(sum)sum.textContent=t[0];
-var box=document.getElementById("qrHowto");if(box){box.children[0].textContent=t[0];box.children[1].innerHTML=t[1];var a=box.querySelectorAll("a");if(a[0])a[0].textContent=t[2];if(a[1])a[1].textContent=t[3];}
-var ch=document.getElementById("kaboCheerText");if(ch)ch.textContent=t[4];
-};window.__kaboQrLang();})();
-</script>
-</body></html>");w.document.close();}
+ if(e.target&&e.target.id==="printBtn"){var w=window.open("","_blank");var rows=deckCards(currentDeck).map(c=>"<tr><td style='border:1px solid #999;padding:12px'>"+esc(c.w)+"</td><td style='border:1px solid #999;padding:12px'>"+esc(c.m)+"</td></tr>").join("");w.document.write("<html><head><title>Word Cards</title></head><body><h2>"+esc(deckName(currentDeck))+"</h2><table style='border-collapse:collapse;width:100%;font-size:18px'>"+rows+"</table><script>window.print()<\/script></body></html>");w.document.close();}
 });
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="starBtn"&&deck.length){var c=cards[deck[pos]];c.star=!c.star;saveCards();renderStudy();}if(e.target&&e.target.id==="reverseBtn"){reverseMode=!reverseMode;flipped=false;renderStudy();}});
 /* ---- QR pack ---- */
@@ -2129,5 +2121,13 @@ fixLabels();setTimeout(fixLabels,800);setTimeout(fixLabels,2000);
  },true);
 })();
 })();
+</script>
+
+<script>
+(function(){window.__kaboQrLang=function(){var T={"en": ["📷 How to open a QR code (first time only)", "<b>Paper QR</b>: point your camera at it. Tap the link and the word book will be added.<br><b>SNS QR</b>: long-press the image to open it. If that does not work, save it and long-press the photo.<br><b>If there are two</b>, open both. Together they make one word book.", "Open sample QR 1/2", "Open sample QR 2/2", "Kabochamon: \"It's OK, I'll guide you. Let's make it together!\""], "km": ["📷 របៀបប្រើកូដ QR (សម្រាប់លើកដំបូងប៉ុណ្ណោះ)", "<b>កូដ QR លើក្រដាស</b>៖ ប្រើកាមេរ៉ាទូរសព្ទស្កេនកូដ QR។ រួចចុចលើតំណភ្ជាប់ដែលបង្ហាញ ដើម្បីបន្ថែមសៀវភៅពាក្យ។<br><b>កូដ QR នៅលើបណ្ដាញសង្គម</b>៖ ចុចសង្កត់លើរូបភាព ដើម្បីបើកកូដ QR។ បើបើកមិនបាន សូមរក្សាទុករូបភាពក្នុងទូរសព្ទសិន រួចចុចសង្កត់លើរូបភាពដែលបានរក្សាទុក។<br><b>បើមានកូដ QR ពីរ</b> សូមបើកទាំងពីរ។ ពេលបើកបានទាំងពីរ វានឹងបញ្ចូលគ្នាជាសៀវភៅពាក្យតែមួយ។", "បើកកូដ QR គំរូ 1/2", "បើកកូដ QR គំរូ 2/2", "កាបូឆាម៉ុង៖ «កុំបារម្ភអី! ខ្ញុំនឹងណែនាំអ្នកមួយជំហានម្តងៗ។ តោះ យើងធ្វើសៀវភៅពាក្យជាមួយគ្នា!»"], "zh": ["📷 二维码使用方法（仅首次）", "<b>纸质二维码</b>：用手机相机扫一扫，再点击出现的链接，就能添加单词本啦！<br><b>社交平台上的二维码</b>：长按图片识别二维码。如果打不开，就先保存图片，再到手机相册里长按这张图片试试。<br><b>如果有两张二维码</b>，记得两张都打开哦！这样就能合成一本完整的单词本啦！", "打开示例二维码 1/2", "打开示例二维码 2/2", "南瓜萌：“别担心！我来一步一步教你。我们一起做单词本吧！”"]};var L=(typeof LANG!=="undefined"?LANG:"ja");if(!T[L])return;var t=T[L];
+var sum=document.querySelector("#qrHowtoWrap summary");if(sum)sum.textContent=t[0];
+var box=document.getElementById("qrHowto");if(box){box.children[0].textContent=t[0];box.children[1].innerHTML=t[1];var a=box.querySelectorAll("a");if(a[0])a[0].textContent=t[2];if(a[1])a[1].textContent=t[3];}
+var ch=document.getElementById("kaboCheerText");if(ch)ch.textContent=t[4];
+};window.__kaboQrLang();})();
 </script>
 </body></html>
