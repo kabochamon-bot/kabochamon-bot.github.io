@@ -604,7 +604,7 @@ document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggl
 document.querySelectorAll("a[data-back]").forEach(function(a){a.href=a.getAttribute("data-back")+"?lang="+LANG+a.getAttribute("data-hash");});
 if(STR.title)document.title=t("title");
 var pl=document.getElementById("playLink");if(pl)pl.href="word-play.html?lang="+LANG;
-applyNewLang();window.kaboAI?.translate();if(window.onLangChange)onLangChange();
+applyNewLang();window.kaboAI?.translate();if(window.onLangChange)onLangChange();if(window.__kaboQrLang)window.__kaboQrLang();
 }
 function setLang(l){LANG=(l==="en"||l==="km"||l==="zh")?l:"ja";applyLang();if(window.__kaboQrLang)window.__kaboQrLang();}
 document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"));});});
