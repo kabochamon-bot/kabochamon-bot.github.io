@@ -1679,7 +1679,7 @@ steps:[
 ["2. 言葉を選ぼう","光っているところで、単語・意味・ことばのヒントの読み上げ言語を選んでね。ここで選ぶと、QRを受け取る人は何もしなくて大丈夫だよ。選び終わったら「つぎへ」を押してね。","voiceW",null],
 ["3. AIへの質問を作ろう","意味は、今の言語で自動で書かれるよ。自分の母語など、ほかの言葉で読みたいときは「意味は、どの言葉で書く？」で選んでね。種類を選んでね。質問のコピーは、写真を保存したあとでするよ。","aiTypes","aiCopy"],
 ["4. 写真を撮ってAIへ","下のボタンで教科書を撮ってね。明るく、まっすぐ、文字が大きく写るようにね。撮れたら「写真を端末に保存する」を押してね。次にAIを開いて、＋から写真を選んで、コピーした質問を貼り付けて送ってね。",null,null],
-["5. AIへ送ろう","まず「質問をコピー」を押してね。次に下のボタンでChatGPTかGeminiを開いて、＋から保存した写真を選び、コピーした質問を貼り付けて送ってね。答えが来たらコピーして、ここへ戻ってきてね。","aiCopy",null],
+["5. AIへ送ろう","まず「質問をコピー」を押してね。次に下のボタンでChatGPTかGeminiを開いて、＋から保存した写真を選び、コピーした質問を貼り付けて送ってね。答えが来たらコピーして、画面下の■ボタン（最近のアプリ）からブラウザを選んで、ここへ戻ってきてね。","aiCopy",null],
 ["6. 答えを戻そう","AIの答えを光っている欄に貼ってね。貼れたら、下の青い「貼った答えを取り込む」を押してね。","aiAnswer","aiCommit"],
 ["7. インポートしよう","光っている「インポート」を押してね。言葉が単語帳に入るよ。入れた先が今の単語帳になっているか見てね。","importBtn","importBtn"],
 ["8. QRを作ろう","光っている「QRコードを作る」を押してね。何枚かに分かれても、全部読み取れば1つの単語帳になるよ。","qrBtn","qrBtn"],
@@ -1802,7 +1802,7 @@ function show(){
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ap.value).then(ok,ok);else ok();};
   bar.appendChild(cp);
   aiRow.id="guideAiRow";aiRow.style.cssText="display:flex;gap:8px;margin:0 0 10px";
-  [["ChatGPTを開く","https://chatgpt.com"],["Geminiを開く","https://gemini.google.com"]].forEach(function(pair){
+  [["ChatGPTを開く（おすすめ）","https://chatgpt.com"],["Geminiを開く","https://gemini.google.com"]].forEach(function(pair){
    var a=document.createElement("a");a.textContent=pair[0];a.href=pair[1];a.target="_blank";a.rel="noopener";
    a.style.cssText="flex:1;text-align:center;font-weight:800;padding:12px;border-radius:999px;border:3px solid #2E7DE9;color:#2E7DE9;background:#eaf3ff;text-decoration:none";
    aiRow.appendChild(a);
